@@ -1,0 +1,221 @@
+from __future__ import annotations
+
+import json
+import urllib.error
+import urllib.request
+from pathlib import Path
+from unittest import mock
+
+import pytest
+
+from core import evren_api, ui_server
+from core import platform_info as pi
+
+
+def _test_info(tmp_path: Path) -> pi.PlatformInfo:
+    home = tmp_path / "home"
+    home.mkdir(exist_ok=True)
+    return pi.PlatformInfo(
+        key="linux",
+        label="Windows 11",
+        arch="AMD64",
+        native_arch="x64",
+        is_64bit_os=True,
+        home=home,
+        config_dir=home / ".config" / "evren-code",
+        cache_dir=home / ".cache" / "evren-code",
+        install_dir=home / ".local" / "share" / "evren-code",
+        claude_dirs=(home / ".local" / "bin",),
+    )
+
+
+def _api_call(base_url: str, path: str, token: str | None, method: str = "GET", body: dict | None = None):
+    headers = {"Accept": "application/json"}
+    if token:
+        headers["X-Evren-Token"] = token
+    raw_body = None
+    if body is not None:
+        headers["Content-Type"] = "application/json"
+        raw_body = json.dumps(body).encode("utf-8")
+    req = urllib.request.Request(base_url + path, data=raw_body, headers=headers, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=10) as r:
+            return r.status, json.loads(r.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        return e.code, json.loads(e.read().decode("utf-8"))
+
+
+def test_ui_server_rejects_unauthenticated_api_requests_and_never_leaks_secret(tmp_path: Path):
+    info = _test_info(tmp_path)
+    secret = "evren_llm_secret_never_leak_999999"
+
+    srv = ui_server.EvrenUiServer(info)
+    srv.start()
+    try:
+        # 1. Missing token -> 403
+        st_no_tok, _ = _api_call(srv.base_url, "/api/state", token=None)
+        assert st_no_tok == 403
+
+        # 2. Wrong token -> 403
+        st_bad_tok, _ = _api_call(srv.base_url, "/api/state", token="wrong")
+        assert st_bad_tok == 403
+
+        # 3. Valid token -> 200 and state contains zero secret value
+        with mock.patch("core.keystore.read_key", return_value=secret), \
+             mock.patch("core.evren_api.list_models") as mlist:
+            mlist.return_value = evren_api.ApiResult(
+                200,
+                {"data": [{"id": "glm-5.3", "task": "chat", "context_length": 200000, "capabilities": {"tools": True}}]},
+            )
+            st_ok, payload = _api_call(srv.base_url, "/api/state", token=srv.token)
+
+        assert st_ok == 200
+        dumped = json.dumps(payload)
+        assert secret not in dumped
+        assert payload["has_key"] is True
+        assert payload["models"][0]["id"] == "glm-5.3"
+    finally:
+        srv.stop()
+
+
+def test_ui_server_quota_uses_saved_key_and_only_returns_display_fields(tmp_path: Path):
+    srv = ui_server.EvrenUiServer(_test_info(tmp_path))
+    saved_key = "evren_llm_saved_test_key"
+    quota = evren_api.ApiResult(200, {
+        "daily_remaining_tokens": 0, "remaining_cr": "0.0000", "internal": saved_key,
+        "used_tokens": 250, "cap": 250, "window_minutes": 5, "reset_at": "2026-12-10T16:24:00Z",
+    })
+    srv.start()
+    try:
+        with mock.patch("core.keystore.read_key", return_value=saved_key), \
+             mock.patch("core.evren_api.get_quota", return_value=quota) as get_quota:
+            unauthorized, _ = _api_call(srv.base_url, "/api/quota", None, "POST", {})
+            assert unauthorized == 403
+            get_quota.assert_not_called()
+
+            status, response = _api_call(srv.base_url, "/api/quota", srv.token, "POST", {})
+            assert status == 200
+            assert response["status"] == "ok"
+            for field, value in quota.data.items():
+                if field != "internal":
+                    assert response["quota"][field] == value
+            assert response["quota"]["daily_limit_tokens"] is None
+            assert response["quota"]["model_concurrency_limit"] is None
+            assert saved_key not in json.dumps(response)
+            get_quota.assert_called_once_with(saved_key)
+            assert _api_call(srv.base_url, "/api/quota", srv.token, "POST", {"model": "model-a"})[0] == 200
+            get_quota.assert_called_with(saved_key, "model-a")
+    finally:
+        srv.stop()
+
+
+def test_quick_state_routes_a_ready_installation_before_fetching_models(tmp_path):
+    srv = ui_server.EvrenUiServer(_test_info(tmp_path))
+    srv.start()
+    try:
+        with mock.patch("core.keystore.read_key", return_value="fixture"), \
+             mock.patch("core.platform_info.find_claude", return_value=Path("/fixture/claude")), \
+             mock.patch("core.evren_api.list_models") as list_models:
+            status, state = _api_call(srv.base_url, "/api/state?quick=1", srv.token)
+            assert status == 200
+            assert state["ready"] and state["models"] == []
+            list_models.assert_not_called()
+    finally:
+        srv.stop()
+
+
+def test_unsupported_permission_mode_is_rejected_before_launch(tmp_path):
+    srv = ui_server.EvrenUiServer(_test_info(tmp_path))
+    with mock.patch("core.claude_setup.launch") as launch:
+        _, result = srv.handle_post("/api/launch", {"permission_mode": "unexpected"})
+        assert result["status"] == "error"
+        launch.assert_not_called()
+
+
+def test_model_details_distinguish_reported_and_named_parameters():
+    caps = {"tools": True, "video": True, "max_videos_per_request": 1}
+    models = ui_server._serialize_models([
+        {"id": "a", "task": "chat", "capabilities": caps, "parameter_count": 7_000_000_000},
+        {"id": "b", "task": "vision_chat", "capabilities": caps, "source_model": "org/example-30b-a3b"},
+        {"id": "c-v4.1-flash", "task": "chat", "capabilities": caps},
+        {"id": "ocr", "task": "ocr", "capabilities": caps},
+    ])
+    by_id = {model["id"]: model for model in models}
+    assert set(by_id) == {"a", "b", "c-v4.1-flash"}
+    assert by_id["a"]["parameter_count"] == 7_000_000_000
+    assert not by_id["a"]["parameters_from_name"]
+    assert by_id["b"]["parameter_count"] == 30_000_000_000
+    assert by_id["b"]["parameters_from_name"]
+    assert by_id["b"]["active_parameters_from_name"] == 3_000_000_000
+    assert by_id["b"]["capabilities"]["max_videos_per_request"] == 1
+    assert by_id["c-v4.1-flash"]["parameter_count"] is None
+
+
+def test_saved_key_requires_session_token_and_fresh_os_authentication(tmp_path: Path):
+    srv = ui_server.EvrenUiServer(_test_info(tmp_path))
+    saved_key = "evren_llm_saved_test_key"
+    route = "/api/reveal-key"
+    srv.start()
+    try:
+        with mock.patch("core.platform_auth.verify_password", side_effect=[False, True, True]) as verify, \
+             mock.patch("core.keystore.read_key", return_value=saved_key) as read_key:
+            assert _api_call(srv.base_url, route, None, "POST", {"password": "test"})[0] == 403
+            _, empty = _api_call(srv.base_url, route, srv.token, "POST", {})
+            assert empty["status"] == "error"
+            verify.assert_not_called()
+
+            _, denied = _api_call(srv.base_url, route, srv.token, "POST", {"password": "wrong"})
+            assert denied["status"] == "error"
+            assert saved_key not in json.dumps(denied)
+            _, throttled = _api_call(srv.base_url, route, srv.token, "POST", {"password": "test"})
+            assert throttled["status"] == "error"
+            read_key.assert_not_called()
+            verify.assert_called_once_with("linux", "wrong")
+
+            srv._key_auth_retry_at = 0.0
+            for _ in range(2):
+                _, revealed = _api_call(srv.base_url, route, srv.token, "POST", {"password": "test"})
+                assert revealed == {"status": "ok", "key": saved_key}
+            assert verify.call_count == 3
+            assert read_key.call_count == 2
+    finally:
+        srv.stop()
+
+
+def test_ui_server_verify_key_handles_terms_flow_and_saves_key(tmp_path: Path):
+    info = _test_info(tmp_path)
+    secret = "evren_llm_valid_test_key_123456789"
+    saved_holder: dict[str, str] = {}
+
+    def fake_save(inf, k):
+        saved_holder["key"] = k
+        return "Test Kasası"
+
+    srv = ui_server.EvrenUiServer(info)
+    srv.start()
+    try:
+        # Step A: Terms required
+        with mock.patch("core.evren_api.list_models", return_value=evren_api.ApiResult(403, {"error": {"code": "terms"}})), \
+             mock.patch("core.evren_api.terms_status", return_value=evren_api.ApiResult(200, {"current_version": 3, "accepted": False})), \
+             mock.patch("core.evren_api.terms_text", return_value=evren_api.ApiResult(200, {"version": 3, "content": "EVREN Kullanim Sartlari Metni"})):
+            st1, r1 = _api_call(srv.base_url, "/api/verify-key", srv.token, "POST", {"key": secret})
+
+        assert st1 == 200
+        assert r1["status"] == "terms_required"
+        assert r1["terms_version"] == 3
+        assert "Kullanim Sartlari" in r1["terms_content"]
+        assert secret not in json.dumps(r1)
+
+        # Step B: Accept terms -> saves key and returns models without exposing key
+        with mock.patch("core.evren_api.accept_terms", return_value=evren_api.ApiResult(200, {"accepted": True})), \
+             mock.patch("core.evren_api.list_models", return_value=evren_api.ApiResult(200, {"data": [{"id": "deepseek-v4.1-flash", "task": "chat", "context_length": 128000, "capabilities": {"tools": True}}]})), \
+             mock.patch("core.keystore.save_key", side_effect=fake_save):
+            st2, r2 = _api_call(srv.base_url, "/api/accept-terms", srv.token, "POST", {"version": 3, "agreed": True})
+
+        assert st2 == 200
+        assert r2["status"] == "ok"
+        assert saved_holder["key"] == secret
+        assert r2["models"][0]["id"] == "deepseek-v4.1-flash"
+        assert secret not in json.dumps(r2)
+    finally:
+        srv.stop()

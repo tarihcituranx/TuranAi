@@ -1,0 +1,61 @@
+name: Evren Code derle
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    tags: ["v*"]
+  release:
+    types: [published]
+jobs:
+  windows:
+    permissions:
+      contents: read
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Set release version and package tracked source
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: python scripts/package_release.py "$env:RELEASE_TAG" release/evren-code-source.zip
+      - run: python -m pip install -r requirements.txt pytest
+      - run: python -m pytest -v
+      - run: python main.py --selftest
+      - run: >
+          python -m PyInstaller --noconfirm --clean --onefile --windowed
+          --name EvrenCode-windows-x64 --icon assets/favicon.ico
+          --add-data "assets;assets" --add-data "ui;ui" --add-data "payload;payload" --add-data "VERSION;."
+          --hidden-import keyring.backends.Windows --hidden-import pystray._win32 --collect-all webview main.py
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: EvrenCode-windows
+          path: |
+            dist/EvrenCode-windows-x64.exe
+            release/evren-code-source.zip
+  publish-release-assets:
+    if: github.event_name == 'release'
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: EvrenCode-windows
+          path: packages
+      - name: Attach packages to the published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          assets="$(gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name')"
+          for package in packages/dist/EvrenCode-windows-x64.exe packages/release/evren-code-source.zip; do
+            if ! grep -Fxq "${package##*/}" <<< "$assets"; then
+              gh release upload "$RELEASE_TAG" "$package"
+            fi
+          done

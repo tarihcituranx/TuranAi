@@ -1,0 +1,150 @@
+# 6698 Sayılı Kişisel Verilerin Korunması Kanunu (KVKK) Kapsamında Kurumsal Tanımlar, Teknik Veri Akışı ve İhtiyati Aydınlatma Metni
+
+| KVKK Aydınlatma Metni Sürüm Bilgisi | Değer |
+| :--- | :--- |
+| **KVKK Metin Sürümü** | `v2.2.1` |
+| **İlk Yayın Tarihi** | `08 Aralık 2026` (`08.12.2026`) |
+| **Son Güncelleme Tarihi** | `10 Aralık 2026` (`10.12.2026`) |
+| **Açık Kaynak Proje Deposu** | `https://github.com/tarihcituranx/evren-code` |
+| **İlişkili Sorumluluk Reddi Belgesi** | [`KULLANIM_KOSULLARI_VE_SORUMLULUK_REDDI.md`](./KULLANIM_KOSULLARI_VE_SORUMLULUK_REDDI.md) |
+
+> **Önemli Ön Bilgilendirme (Tam Bağımsızlık ve Gayriresmî Topluluk Projesi Beyanı):**
+> **Evren Code**, bağımsız yazılım geliştiricisi **Turan KAYA** tarafından bireysel ve ticari olmayan açık kaynaklı bir topluluk aracı olarak sıfırdan kodlanmış **yerel (client-side)** bir kurulum ve başlatma sihirbazıdır.
+>
+> Evren Code, EVREN, SSB, SSYZ, SAYZEK, e-Devlet Kapısı ve Anthropic, PBC’den bağımsız bir projedir.
+>
+> Evren Code, Claude Code’u SSB bünyesinde geliştirilen EVREN hizmetine bağlayan yerel bir istemcidir. Geliştirici EVREN platformunu işletmez. Evren Code, API anahtarını kimlik doğrulaması için doğrudan EVREN’e gönderir ve geliştiriciye iletmez. Bu belgenin 5. ve 6. bölümleri geliştiriciyle doğrudan iletişime ilişkin aydınlatmayı içerir. Belge bilgilendirme amacıyla sunulur. Kabul veya açık rıza istenmez.
+
+---
+
+## 1. Kısaltmalar ve İlgili Kurumların Açık Tanımları
+
+Bu metinde geçen kısaltmaların tam açılımları ve sistemlerin bağlı oldukları kurum/kuruluşların hukuki kimlikleri aşağıdadır:
+
+| Kısaltma | Tam Açılımı |
+| :--- | :--- |
+| **SSB** | **T.C. Cumhurbaşkanlığı Savunma Sanayii Başkanlığı** (`https://www.ssb.gov.tr`) |
+| **SSYZ** | **Savunma Sanayii Yapay Zekâ Platformu** (`https://ssyz.org.tr`) |
+| **SAYZEK** | **Savunma Sanayii Yapay Zekâ Yetenek Kümelenmesi** (`https://www.sayzek.org.tr`) |
+| **EVREN** | SSB ve SSYZ bünyesinde işletilen **EVREN — Yapay Zekâ & Etiketleme Platformu** (`https://evren.ssyz.org.tr`) |
+| **KVKK** | **6698 sayılı Kişisel Verilerin Korunması Kanunu** |
+| **DPAPI** | **Windows Data Protection API** *(Windows Kullanıcı Verisi Koruma Şifreleme Arayüzü)* |
+
+1. **EVREN (`evren.ssyz.org.tr` / `evren-llmapi.ssyz.org.tr`):**
+   - **Bağlı Olduğu Kurum:** **T.C. Cumhurbaşkanlığı Savunma Sanayii Başkanlığı ("SSB", `https://www.ssb.gov.tr`)** bünyesinde ve koordinasyonunda yürütülen **Savunma Sanayii Yapay Zekâ Platformu ("SSYZ", `https://ssyz.org.tr`)** ile **Savunma Sanayii Yapay Zekâ Yetenek Kümelenmesi ("SAYZEK", `https://www.sayzek.org.tr`)** ekosistemi altında işletilen uçtan uca milli yapay zekâ, veri etiketleme, dağıtık GPU model eğitimi ve Büyük Dil Modeli (LLM) çıkarım platformudur (*resmî portal tanımıyla: "EVREN — Yapay Zekâ & Etiketleme Platformu / Savunma Sanayiinin Yapay Zekâ EVREN'i"*).
+   - **EVREN Kurumsal İletişim Bilgileri (Resmî Portal Kayıtlarına Göre):** T.C. Cumhurbaşkanlığı Savunma Sanayii Başkanlığı, Devlet Mah. Süleyman Emin Caddesi No: 6–7, 06420 Çankaya / Ankara — E-posta: `ssyz@ssb.gov.tr` — Web: `https://evren.ssyz.org.tr/` ve `https://www.ssb.gov.tr`.
+   - **Teknik İşlevi:** Türkiye sınırları içerisindeki egemen yüksek başarımlı hesaplama (HPC / GPU) altyapısı üzerinden `evren-llmapi.ssyz.org.tr/v1` adresinde OpenAI ve Anthropic mesaj protokolleriyle uyumlu LLM API geçidi (*EVREN LLM Gateway*) sunar.
+
+2. **Claude Code CLI (`claude.exe` / `claude`):**
+   - **Bağlı Olduğu Şirket:** Amerika Birleşik Devletleri (San Francisco, California) merkezli **Anthropic, PBC** (*Public Benefit Corporation*, `https://www.anthropic.com` / `https://claude.ai`) tarafından geliştirilen komut satırı tabanlı yapay zekâ kodlama ve dosya düzenleme asistanı yazılımıdır.
+   - **Evren Code İçindeki Rolü:** Normal şartlarda Anthropic'in kendi bulutuna bağlanan Claude Code CLI aracı, kendi resmi `ANTHROPIC_BASE_URL` ve `apiKeyHelper` kurumsal geçit ayarları sayesinde **Anthropic bulutu yerine doğrudan Türkiye'deki EVREN LLM Geçidine (`https://evren-llmapi.ssyz.org.tr`)** bağlanacak şekilde yapılandırılır.
+
+3. **Evren Code (Bu Açık Kaynak Yazılım):**
+   - **Geliştiricisi:** **Turan KAYA** (`tarihcituranx@proton.me`, `https://github.com/tarihcituranx`).
+   - **Teknik İşlevi:** Teknik bilgisi olmayan kullanıcıların kendi bilgisayarlarına resmi Claude Code CLI aracını indirmesini, kendi EVREN API anahtarlarını işletim sisteminin şifreli kasasına kaydetmesini ve Claude Code'u EVREN geçidine bağlı olarak tek tıkla başlatmasını sağlayan **ücretsiz, sunucusuz, açık kaynaklı yerel kurulum sihirbazıdır**.
+
+---
+
+## 2. Geliştirici / Muhatap Kimliği ve Hukuki Statü (KVKK m.3/1-ı ve m.10/1-a)
+
+Uygulamanın EVREN ile kurduğu bağlantı geliştiricinin sunucusundan geçmez. E-posta veya GitHub üzerinden proje hakkında doğrudan iletişime geçildiğinde, geliştiriciye ulaşan yazışmalar bakımından veri sorumlusu Turan Kaya’dır.
+
+- **Geliştirici / Muhatap:** Turan KAYA *(Bağımsız Açık Kaynak Yazılım Geliştiricisi — Gerçek Kişi)*
+- **Ülke:** Türkiye
+- **KVKK ve Resmi İletişim E-Posta Adresi:** `tarihcituranx@proton.me`
+- **Açık Kaynak Depo Adresi:** `https://github.com/tarihcituranx`
+
+KVKK başvuru usulü ve iletişim kanalları 6. bölümde açıklanır.
+
+---
+
+## 3. Kaynak Kodlara Göre Cihaz İçinde Kalan Veriler ve Teknik Tedbirler (KVKK m.12)
+
+Bu tablo cihazda yapılan işlemleri ve geliştiriciye veri aktarımı olup olmadığını gösterir. Üçüncü taraf hizmetleriyle ağ bağlantıları 4. bölümde açıklanır.
+
+| Yerel İşlem / Veri | Kaynak Kod Modülü | Cihaz İçindeki Korunma Biçimi | Geliştiriciye Aktarım |
+| :--- | :--- | :--- | :--- |
+| **EVREN API anahtarı** | `core/keystore.py` | Windows’ta DPAPI, macOS’ta Anahtar Zinciri, Linux’ta Secret Service kullanılır. Linux’ta güvenli kasa kullanılamazsa anahtar yalnızca hesap sahibinin erişebildiği `0600` izinli yerel dosyada saklanır. | Yok |
+| **Yerel Masaüstü Arayüzü** | `core/ui_server.py` | Sunucu yalnızca `127.0.0.1` adresini dinler. API çağrılarında uygulama açılışında oluşturulan ve oturum boyunca kullanılan yerel oturum belirteci doğrulanır. | Yok |
+| **e-Devlet / SSB Kimlik Girişi** | `core/ui_server.py`, `ui/app.js` | Uygulama kendi içinde e-Devlet penceresi açmaz ve kimlik bilgisi istemez; yalnızca kullanıcının kendi varsayılan internet tarayıcısında `https://evren.ssyz.org.tr/` adresini açar. | **Yoktur (%0)** |
+| **İzole Claude Ayarları** | `core/claude_setup.py` | Kullanıcının mevcut `~/.claude/settings.json` dosyasına dokunulmaz; `%APPDATA%\EvrenCode\settings.json` (Unix'te `~/.config/evren-code/settings.json`) dosyası `0600` erişim izniyle yerel diskte üretilir. | **Yoktur (%0)** |
+| **Ortak Beceri ve Araç Tespiti** | `core/ai_ecosystem.py`, `core/bootstrap.py` | Bilgisayardaki `~/.agents/skills`, `~/.codex/skills`, `~/.gemini/config/skills` vb. klasörler ile `Git / Python / Node.js` varlığı yalnızca yerel diskte taranır ve Windows Junction / Unix Symlink ile bağlanır. | **Yoktur (%0)** |
+
+---
+
+## 4. Kullanıcının Bilgisayarından Doğrudan Bağlanılan Bağımsız Veri Sorumluları (KVKK m.8, m.9 ve m.10/1-c)
+
+Evren Code çalıştırıldığında, kullanıcının bilgisayarından geliştirici sunucusuna uğramaksızın **doğrudan** aşağıdaki kurum ve kuruluşların sunucularına HTTPS bağlantısı kurulur. Bu kurum ve kuruluşların her biri kendi sistemlerine ulaşan veriler bakımından **KVKK m.3/1-ı uyarınca ayrı ve bağımsız veri sorumlusudur**:
+
+### 4.1. T.C. Cumhurbaşkanlığı Savunma Sanayii Başkanlığı (SSB) — SSYZ / EVREN Platformu *(Yurt İçi)*
+- **Bağlanılan Sunucular:** `https://evren.ssyz.org.tr` (ve `kimlik.ssb.gov.tr`) ile `https://evren-llmapi.ssyz.org.tr/v1` (`core/evren_api.py` ve `core/claude_setup.py`).
+- **İletilen Veriler:** Kullanıcının kendi ürettiği EVREN API anahtarı (`X-API-Key` / `Authorization`), kullanım şartları sürüm kabulü (`POST /v1/terms/accept`), model ve kota sorguları (`/v1/models`, `/v1/quota`), Claude Code oturumunda asistana gönderilen tüm sohbet/kod istemleri (`/v1/messages`, `/v1/chat/completions`), çalışma klasöründe asistanın okumasına izin verilen dosya içerikleri ve bağlantı IP adresi.
+- **EVREN Tarafındaki Veri İşleme ve KVKK Mekanizması:** EVREN'in resmi *EVREN LLM Gateway — Kullanım Şartları ve Kabul Edilebilir Kullanım Politikası* (`GET /v1/terms/text`, Madde 2–4) uyarınca; istem ve yanıt verileri Türkiye içerisindeki egemen sunucularda 6698 sayılı KVKK kapsamında işlenmekte, içerik güvenliği (`content_guard`, `content_policy`), kredi muhasebesi (`CR`), organizasyon rızası (`llm_corpus_consent`) ve kullanıcı unutulma/silme hakkı (`llm_privacy_tombstone`) mekanizmaları bizzat EVREN / SSB altyapısı tarafından yürütülmektedir. Evren Code, kullanım şartlarını kullanıcı adına gizlice onaylamaz; metni canlı çekip kullanıcıya okutarak açık onayla iletir.
+- **İlgili Resmi Metinler:**
+  - EVREN Portalı ve Kullanım Şartları: `https://evren.ssyz.org.tr/` (`https://evren.ssyz.org.tr/terms`)
+  - T.C. Cumhurbaşkanlığı Savunma Sanayii Başkanlığı (SSB) KVKK ve Kurumsal Sayfası: `https://www.ssb.gov.tr`
+  - SSYZ ve SAYZEK KVKK Aydınlatma Metinleri: `https://ssyz.org.tr` ve `https://www.sayzek.org.tr`
+
+### 4.2. e-Devlet Kapısı *(Yurt İçi)*
+
+T.C. Cumhurbaşkanlığı Siber Güvenlik Başkanlığı e-Devlet Kapısı’nın kurulması ve yönetilmesinden sorumludur. Sistemin geliştirilmesi ve işletilmesi Türksat Uydu Haberleşme Kablo TV ve İşletme A.Ş. tarafından yürütülür. [e-Devlet Yasal Bildirimi](https://www.turkiye.gov.tr/bilgilendirme?konu=yasalBildirim)
+- **Bağlanılan Sunucular:** Kullanıcının kendi tarayıcısında EVREN portalına giriş yaparken yönlendirildiği `https://giris.turkiye.gov.tr` / `https://www.turkiye.gov.tr` kimlik doğrulama altyapısı (1 TCKN = 1 Hesap doğrulaması).
+- **İlgili Resmi Metinler:** e-Devlet Kapısı Gizlilik ve KVKK Aydınlatma Metni (`https://www.turkiye.gov.tr/bilgilendirme?konu=gizlilik`).
+
+### 4.3. Anthropic, PBC — Claude Code CLI Dağıtım Altyapısı *(Yurt Dışı — ABD / KVKK m.9)*
+- **Bağlanılan Sunucular:** `https://downloads.claude.ai/claude-code-releases/...` ve yedek kurulum durumunda `https://claude.ai/install.ps1` veya `install.sh` (`core/claude_setup.py`).
+- **İletilen Veriler ve KVKK m.9 (7499 s. Kanun Değişikliği) Bilgilendirmesi:** Kurulum adımında resmi `claude.exe` / `claude` ikili dosyasının ve SHA-256 doğrulama manifestosunun indirilmesi sırasında standart teknik HTTPS bağlantı verileri (IP adresi, işletim sistemi ve işlemci mimarisi) ABD merkezli Anthropic, PBC sunucularına iletilir. Oturum başladıktan sonra yapay zekâ model çağrıları `ANTHROPIC_BASE_URL` ile Türkiye'deki EVREN geçidine yönlendirilir (`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` uygulanır). Bununla birlikte Claude Code CLI yazılımı varsayılan olarak arka planda kendi sürüm güncelleme ve çalışma sağlığı kontrolleri için Anthropic sunucularına bağlanabilir *(bu arka plan trafiğini tamamen kapatmak isteyen kullanıcılar ayar ortamına `"CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"` ekleyebilir)*.
+- **İlgili Resmi Metinler:** Anthropic Gizlilik Politikası (`https://www.anthropic.com/legal/privacy`) ve Kullanım Şartları (`https://www.anthropic.com/legal/consumer-terms`).
+
+### 4.4. GitHub, Inc. *(Yurt Dışı — ABD / KVKK m.9)*
+- **Bağlanılan Sunucular:** Kullanıcının `github.com/tarihcituranx` deposunu ziyaret etmesi, hata bildirimi (Issue) / katkı (Pull Request) açması veya yalnızca `winget` bulunmayan eski Windows 10 cihazlarda kullanıcı "Git kur" komutunu seçtiğinde `https://api.github.com/repos/git-for-windows/git/releases/latest` sürüm sorgusu (`core/bootstrap.py`).
+- **İlgili Resmi Metin:** GitHub Genel Gizlilik Beyanı (`https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement`).
+
+### 4.5. Microsoft Corporation (`winget`) ve Python Software Foundation (`python.org`) *(Yurt Dışı / KVKK m.9 — İsteğe Bağlı)*
+- **Bağlanılan Sunucular:** Varsayılan kurulumda **çalışmaz**. Yalnızca kullanıcı **Uzman ve araçlar** çekmecesinden eksik geliştirici paketlerini (`Git`, `Python 3.12`, `Node.js LTS`) kurmayı bizzat tetiklerse Windows Paket Yöneticisi (`winget`) veya `https://www.python.org/ftp/python/...` resmi paket depolarına teknik indirme bağlantısı kurulur.
+- **İlgili Resmi Metinler:** Microsoft Gizlilik Bildirimi (`https://privacy.microsoft.com/tr-tr/privacystatement`) ve Python Software Foundation Gizlilik Politikası (`https://www.python.org/privacy/`).
+
+---
+
+## 5. Geliştiriciyle İletişim Halinde İşlenebilecek Sınırlı Veriler ve Hukuki Sebepler (KVKK m.4, m.5 ve m.10/1-b, ç)
+
+**Toplama yöntemi ve veriler:** Adınız veya kullanıcı adınız, e-posta adresiniz ve mesaj içeriğiniz, geliştiriciye gönderdiğiniz e-posta veya GitHub üzerinden yaptığınız bildirim, katkı ve yorumlar yoluyla elektronik ortamda elde edilir.
+
+**Amaç ve hukuki sebep:** Teknik geri bildirimi değerlendirmek, hataları gidermek ve size cevap vermek için gerekli veriler, temel hak ve özgürlüklerinize zarar verilmemesi şartıyla geliştiricinin meşru menfaati kapsamında işlenir (KVKK m.5/2-f). Kanuni başvuru ve bildirimlere cevap vermek için gerekli veriler, ilgili hukuki yükümlülük kapsamında işlenir (m.5/2-ç).
+
+**Alıcılar ve aktarım amacı:** İletişim ve yanıtlar, seçtiğiniz kanala göre e-posta hizmet sağlayıcısı (geliştiricinin posta kutusu için Proton Mail) veya GitHub üzerinden iletilir. Herkese açık GitHub bildirim ve yorumları diğer kullanıcılar da görebilir. Kanunen gerekli olduğunda ilgili veriler, yasal yükümlülüğü yerine getirmek için yetkili makamlara iletilebilir.
+
+**Saklama ve haklar:** Geliştiricinin elindeki yazışmalar, ilgili amacın ve varsa yasal saklama yükümlülüğünün gerektirdiği süreyle tutulur. Haklarınız ve başvuru yolları 6. bölümde yer alır.
+
+---
+
+## 6. İlgili Kişinin Hakları (KVKK m.11) ve Başvuru Kanalları (KVKK m.13 – m.14)
+
+**6698 sayılı KVKK m.11** uyarınca herkes ilgili veri sorumlusuna başvurarak kendisiyle ilgili:
+- **a)** Kişisel veri işlenip işlenmediğini öğrenme,
+- **b)** Kişisel verileri işlenmişse buna ilişkin bilgi talep etme,
+- **c)** Kişisel verilerin işlenme amacını ve bunların amacına uygun kullanılıp kullanılmadığını öğrenme,
+- **ç)** Yurt içinde veya yurt dışında kişisel verilerin aktarıldığı üçüncü kişileri bilme,
+- **d)** Kişisel verilerin eksik veya yanlış işlenmiş olması hâlinde bunların düzeltilmesini isteme,
+- **e)** KVKK m.7'de öngörülen şartlar çerçevesinde kişisel verilerin silinmesini veya yok edilmesini isteme,
+- **f)** (d) ve (e) bentleri uyarınca yapılan işlemlerin, kişisel verilerin aktarıldığı üçüncü kişilere bildirilmesini isteme,
+- **g)** İşlenen verilerin münhasıran otomatik sistemler vasıtasıyla analiz edilmesi suretiyle kişinin kendisi aleyhine bir sonucun ortaya çıkmasına itiraz etme,
+- **ğ)** Kişisel verilerin kanuna aykırı olarak işlenmesi sebebiyle zarara uğraması hâlinde zararın giderilmesini talep etme
+
+haklarına sahiptir.
+
+### Doğru Muhataba Başvuru Rehberi
+1. **EVREN hesabınız, e-Devlet kimlik doğrulamanız, krediniz (CR) veya yapay zekâya gönderdiğiniz mesaj kayıtlarıyla (`llm_privacy_tombstone` silme talepleri dâhil) ilgili başvurular için:** Bu veriler Evren Code geliştiricisinde bulunmadığından başvurunuzu doğrudan ilgili bağımsız veri sorumlusuna (**T.C. Cumhurbaşkanlığı Savunma Sanayii Başkanlığı / SSYZ EVREN Yönetimi — `ssyz@ssb.gov.tr` / `https://evren.ssyz.org.tr`**) iletmeniz gerekmektedir.
+2. **Anthropic (Claude Code CLI) veya GitHub hesap/indirme kayıtlarıyla ilgili başvurular için:** İlgili platformların yukarıda bağlantı verilen resmi gizlilik kanallarına başvurmanız gerekmektedir.
+3. **Geliştiriciyle e-posta veya GitHub yazışmalarına ilişkin başvurular:** Başvuru kanalı hakkında `tarihcituranx@proton.me` adresinden bilgi alabilirsiniz. Resmî başvurular için [Tebliğ’in 5. maddesindeki yöntemler](https://www.kvkk.gov.tr/Icerik/6938/Kurumumuza-Yapilan-Sikayetlerin-Usul-Sartlarina-Iliskin-Kamuoyu-Duyurusu) geçerlidir. E-posta yönteminde daha önce veri sorumlusuna bildirdiğiniz ve kayıtlı olan adresinizi kullanın. Usulüne uygun başvurular KVKK m.13 uyarınca en geç 30 gün içinde yanıtlanır. Kanunda belirtilen ücret istisnası ve m.14 kapsamındaki şikâyet hakkı saklıdır.
+
+---
+
+## 7. KVKK Aydınlatma Metni Sürüm ve Güncelleme Geçmişi
+
+| KVKK Sürümü | Yayın / Güncelleme Tarihi | Değişiklik Özeti |
+| :--- | :--- | :--- |
+| `v2.2.1` | `10.12.2026` | Geliştiriciyle iletişime ilişkin aydınlatmanın kapsamı, veri akışı ve başvuru yolları açıklığa kavuşturuldu. |
+| `v2.2.0` | `08.12.2026` | Tam kısaltmalar sözlüğü (`SSB`, `SSYZ = Savunma Sanayii Yapay Zekâ Platformu`, `SAYZEK`), KVKK sürüm/yürürlük bilgi tablosu ve kullanıcı sorumluluğu / geliştirici sorumsuzluk kaydı (`TCK m.20/1`, `TBK m.294`) eklendi. |
+| `v2.1.0` | `08.12.2026` | EVREN Platformunun bağlı olduğu T.C. Cumhurbaşkanlığı Savunma Sanayii Başkanlığı (SSB), SSYZ ve SAYZEK kurumsal kimlikleri, resmi EVREN LLM Gateway Kullanım Şartları (`v1`) veri işleme mekanizmaları ve tüm üçüncü taraf kurum unvanları açıkça eklendi. |
+| `v2.0.0` | `08.12.2026` | Evren Code v2 yerel WebView2 mimarisi ve DPAPI anahtar kasası doğrultusunda ilk yayım. |
