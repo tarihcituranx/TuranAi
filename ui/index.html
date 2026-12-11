@@ -318,7 +318,10 @@
                 </div>
                 <div>
                   <dt>Günlük yenileme</dt>
-                  <dd><time id="quotaDailyReset">—</time></dd>
+                  <dd>
+                    <time id="quotaDailyReset">—</time>
+                    <span class="quota-reset-countdown" id="quotaDailyCountdown" role="timer" aria-label="Günlük yenilenmeye kalan süre" hidden></span>
+                  </dd>
                 </div>
               </dl>
             </div>
@@ -352,9 +355,57 @@
                   <div><dt>Adil paylaşım</dt><dd id="quotaFairShare">—</dd></div>
                 </dl>
               </section>
+              <section class="quota-faq">
+                <h3>Kısaltmalar ve sık sorulanlar</h3>
+                <div class="quota-faq-list">
+                  <details>
+                    <summary>CR (kredi) nedir?</summary>
+                    <p>CR, EVREN platformunun kaynak kullanım ve ödüllendirme birimidir. Faturalandırma yerine katkı odaklı çalışır: veri seti yükleme, veri etiketleme, model paylaşma ve düzenli aktiviteyle CR kazanılır; model eğitimi (GPU), çıkarım/API istekleri ve veri işlemlerinde CR harcanır. Başlangıç kredisi e-Devlet kaydıyla tanımlanır.</p>
+                  </details>
+                  <details>
+                    <summary>Token nedir?</summary>
+                    <p>Token, modelin işlediği en küçük metin parçasıdır. Gönderdiğin istek (giriş) ve aldığın yanıt (çıkış) tokenları hem modelin bağlam penceresini hem de günlük token kotasını tüketir. Model kartındaki “varsayılan çıktı” değeri, tek yanıtta üretilebilecek en yüksek token sayısıdır.</p>
+                  </details>
+                  <details>
+                    <summary>Günlük kalan token nedir?</summary>
+                    <p>Günlük yenileme saatine kadar kullanabileceğin token kotasıdır. Sayaç sıfırlandığında kota yeniden dolar; “Günlük yenileme” altındaki canlı sayaç yenilenmeye kalan süreyi gösterir.</p>
+                  </details>
+                  <details>
+                    <summary>Kalan kredi (CR) nedir?</summary>
+                    <p>Hesabında harcanabilir kredi bakiyesidir. Her istek, modelin token ücretine ve varsa yoğun saat çarpanına göre CR düşürür. Model ve fiyat bilgileri EVREN platformunda listelenir.</p>
+                  </details>
+                  <details>
+                    <summary>Ayrılmış kredi (held CR) nedir?</summary>
+                    <p>Devam eden bir istek için geçici olarak kilitlenen kredidir. İstek tamamlanınca gerçek maliyete göre mahsup edilir; bu yüzden anlık olarak bakiyeden düşmüş gibi görünebilir.</p>
+                  </details>
+                  <details>
+                    <summary>Kullanım penceresi nedir?</summary>
+                    <p>Kısa vadeli (örneğin dakikalık) token sınırıdır. “Token sınırı doldu” uyarısı çıkarsa pencere yenilenene kadar yeni istekler sınırlanır; sayaç yenilenmeye kalan süreyi gösterir.</p>
+                  </details>
+                  <details>
+                    <summary>Eşzamanlı istek ve adil paylaşım nedir?</summary>
+                    <p>Eşzamanlı istek, aynı anda açabileceğin istek sayısıdır. Adil paylaşım ise yoğun saatlerde kaynakların kullanıcılar arasında dengeli dağıtılmasını sağlar.</p>
+                  </details>
+                  <details>
+                    <summary>Yoğun saat çarpanı nedir?</summary>
+                    <p>Yoğun saatlerde normal model ücretinin katı uygulanır. Örneğin 2× tarifede normalde 1 CR tutan istek 2 CR tutar. Güncel oranlar ve kurallar EVREN platformu tarafından belirlenir.</p>
+                  </details>
+                </div>
+                <p class="quota-faq-note">Güncel kredi oranları, başlangıç miktarları ve kota limitleri EVREN platformu kurallarına göre değişebilir. Ayrıntılar için <a href="https://evren.ssyz.org.tr/llm/models" target="_blank" rel="noopener noreferrer">EVREN model ve fiyat sayfasına</a> bakabilirsin.</p>
+              </section>
             </div>
             <p class="quota-status" id="quotaStatus" role="status" hidden></p>
           </section>
+
+          <fieldset class="launch-permissions">
+            <legend>Oturum izinleri</legend>
+            <div class="permission-options">
+              <label><input type="radio" name="launchPermission" value="plan"> Plan</label>
+              <label><input type="radio" name="launchPermission" value="manual" checked> Onaylı</label>
+              <label><input type="radio" name="launchPermission" value="bypassPermissions"> Tam yetki</label>
+            </div>
+            <p id="permissionSummary" class="privacy-note" role="status">Kod düzenleme ve komutlar için Claude Code onay isteyebilir. Kontrol sende kalır, onaylar işi yavaşlatabilir.</p>
+          </fieldset>
 
           <div class="field-label-row launch-model-heading">
             <div>
@@ -410,16 +461,6 @@
               <button type="button" class="btn btn-secondary btn-small" id="btnPickFolder">Klasör seç</button>
             </div>
           </div>
-
-          <fieldset class="launch-permissions">
-            <legend>Oturum izinleri</legend>
-            <div class="permission-options">
-              <label><input type="radio" name="launchPermission" value="plan"> Plan</label>
-              <label><input type="radio" name="launchPermission" value="manual" checked> Onaylı</label>
-              <label><input type="radio" name="launchPermission" value="bypassPermissions"> Tam yetki</label>
-            </div>
-            <p id="permissionSummary" class="privacy-note" role="status">Kod düzenleme ve komutlar için Claude Code onay isteyebilir. Kontrol sende kalır, onaylar işi yavaşlatabilir.</p>
-          </fieldset>
 
           <div class="inline-feedback" id="launchFeedback" hidden></div>
         </div>

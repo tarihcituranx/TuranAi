@@ -450,6 +450,44 @@ input, pre, .terms-scroll, .status-val, .log-view {
   font-size: 11px;
 }
 
+.quota-reset-countdown {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: var(--cyan);
+  white-space: nowrap;
+}
+
+.quota-reset-countdown::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 9px currentColor;
+  vertical-align: 1px;
+  animation: quotaPulse 1.8s ease-in-out infinite;
+}
+
+.quota-reset-countdown.is-done {
+  color: var(--ok);
+}
+
+@keyframes quotaPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quota-reset-countdown::before { animation: none; }
+}
+
 .quota-rate {
   display: flex;
   justify-content: space-between;
@@ -519,6 +557,84 @@ input, pre, .terms-scroll, .status-val, .log-view {
   font-size: 12px;
   text-align: right;
   overflow-wrap: anywhere;
+}
+
+.quota-details .quota-faq {
+  grid-column: 1 / -1;
+  border-left: 0;
+  border-top: 1px solid #263b5d;
+}
+
+.quota-faq-list {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.quota-faq-list details {
+  border: 1px solid #263b5d;
+  border-radius: 8px;
+  background: rgba(17, 32, 70, 0.55);
+  overflow: hidden;
+}
+
+.quota-faq-list summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 11px;
+  color: var(--ink-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.quota-faq-list summary::-webkit-details-marker {
+  display: none;
+}
+
+.quota-faq-list summary::after {
+  content: "+";
+  color: var(--cyan);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 1;
+  transition: transform 0.18s ease;
+}
+
+.quota-faq-list details[open] summary::after {
+  content: "−";
+  transform: rotate(180deg);
+}
+
+.quota-faq-list summary:hover {
+  color: var(--ink);
+}
+
+.quota-faq-list details[open] summary {
+  color: var(--ink);
+  border-bottom: 1px solid #263b5d;
+}
+
+.quota-faq-list p {
+  margin: 0;
+  padding: 9px 11px 11px;
+  color: var(--ink-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.quota-faq-note {
+  margin: 10px 0 0;
+  color: var(--ink-dim);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.quota-faq-note a {
+  color: var(--cyan);
 }
 
 .panel-footer {

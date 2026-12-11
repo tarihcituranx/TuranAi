@@ -12,6 +12,7 @@
     termsVersion: 1,
     quotaRequest: 0,
     quotaTimer: null,
+    quotaDailyTimer: null,
     lastQuotaCheck: 0,
   };
 
@@ -130,7 +131,10 @@
     state.step = n;
     $("startupStatus").hidden = true;
     if (n > state.maxReachedStep) state.maxReachedStep = n;
-    if (previous === 5 && n !== 5) clearTimeout(state.quotaTimer);
+    if (previous === 5 && n !== 5) {
+      clearTimeout(state.quotaTimer);
+      clearTimeout(state.quotaDailyTimer);
+    }
 
     for (let i = 1; i <= 5; i++) {
       const panel = $(`step-${i}`);
@@ -672,6 +676,41 @@
     tick();
   }
 
+  function renderDailyCountdown(resetTs) {
+    clearTimeout(state.quotaDailyTimer);
+    const element = $("quotaDailyCountdown");
+    if (!Number.isFinite(resetTs) || resetTs <= Date.now()) {
+      element.hidden = true;
+      element.textContent = "";
+      element.classList.remove("is-done");
+      return;
+    }
+
+    const pad = (value) => String(value).padStart(2, "0");
+    let refreshed = false;
+    const tick = () => {
+      const left = Math.ceil((resetTs - Date.now()) / 1000);
+      if (left <= 0) {
+        element.hidden = false;
+        element.classList.add("is-done");
+        element.textContent = "Yenilenme zamanı geldi";
+        if (!refreshed && state.step === 5 && !$("btnRefreshQuota").disabled) {
+          refreshed = true;
+          refreshQuota();
+        }
+        return;
+      }
+      const hours = Math.floor(left / 3600);
+      const minutes = Math.floor((left % 3600) / 60);
+      const seconds = left % 60;
+      element.hidden = false;
+      element.classList.remove("is-done");
+      element.textContent = `${hours} sa ${pad(minutes)} dk ${pad(seconds)} sn sonra yenilenir`;
+      state.quotaDailyTimer = setTimeout(tick, Math.min(1000, resetTs - Date.now()));
+    };
+    tick();
+  }
+
   function renderQuota(quota) {
     const remaining = quotaNumber(quota.daily_remaining_tokens);
     const limit = quotaNumber(quota.daily_limit_tokens);
@@ -686,8 +725,9 @@
     $("quotaMeterWrap").hidden = !hasMeter;
     if (hasMeter) $("quotaMeter").value = Math.max(0, Math.min(100, 100 * remaining / limit));
     $("quotaCredit").textContent = quotaValue(quota.remaining_cr, quotaCredit);
-    quotaTime("quotaDailyReset", quota.daily_reset_at);
+    const dailyReset = quotaTime("quotaDailyReset", quota.daily_reset_at);
     quotaTime("quotaWindowReset", quota.reset_at);
+    renderDailyCountdown(dailyReset);
 
     const levels = { ok: "Normal", warn: "Yüksek", critical: "Kritik", unknown: "Bilinmiyor" };
     const details = {

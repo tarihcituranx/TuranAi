@@ -86,6 +86,20 @@ Skill; chat, kota, model ve terms akışlarına odaklanır. Aynı taban ve `X-AP
 - `GET /quota?model=<id>`: temel alanlara ek olarak `model_concurrent_requests`, `model_concurrency_limit` ve `fair_share_active` döner.
 - `GET /terms/status`: `current_version`, `is_material`, `doc_path`, `accepted`.
 
+## Kredi, token ve kota terimleri (SSS)
+
+Kullanıcı "CR nedir, token ne demek, held CR / ayrılmış kredi ne, kullanım penceresi ne?" gibi sorular sorduğunda bu sabit açıklamaları kullan; canlı değerleri her zaman `overview`/`quota` çıktısından ver.
+
+- **CR (kredi):** EVREN platformunun kaynak kullanım ve ödüllendirme birimidir; faturalandırma yerine katkı odaklı çalışır. Veri seti yükleme, veri etiketleme, model paylaşma ve düzenli aktiviteyle CR kazanılır; model eğitimi (GPU), çıkarım/API istekleri ve veri işlemlerinde CR harcanır. Başlangıç kredisi e-Devlet kaydıyla tanımlanır.
+- **Token:** Modelin işlediği en küçük metin parçasıdır. Giriş (istek) ve çıkış (yanıt) tokenları hem modelin `context_length` bağlam penceresini hem de günlük token kotasını tüketir. `default_max_output_tokens` tek yanıtta üretilebilecek en yüksek çıkış tokenıdır.
+- **Günlük kalan token / günlük limit:** Günlük yenileme anına kadar kullanılabilen kota. `daily_reset_at` yenilenme zamanıdır; günlük kullanım `daily_used_tokens` ile izlenir.
+- **Kalan kredi (CR):** Hesaptaki harcanabilir bakiye (`remaining_cr`). Her istek, modelin 1M token başına CR fiyatına ve varsa yoğun saat çarpanına göre CR düşürür.
+- **Ayrılmış kredi (held CR):** Devam eden istek için geçici kilitlenen kredidir (`held_cr`); istek bitince gerçek maliyete göre mahsup edilir, bu yüzden anlık bakiyeden düşmüş görünebilir.
+- **Kullanım penceresi:** Kısa vadeli (ör. dakikalık) token sınırıdır (`window_minutes`, `used_tokens`, `cap`, `reset_at`). Dolduğunda pencere yenilenene kadar istekler sınırlanır; HTTP 429/503 yanıtındaki yenilenme zamanını kullanıcıya bildir.
+- **Eşzamanlı istek ve adil paylaşım:** `concurrent_requests`/`concurrency_limit` aynı anda açılabilecek istek sayısıdır; `fair_share_active` yoğun saatlerde kaynakların kullanıcılar arasında dengeli dağıtıldığını gösterir.
+- **Yoğun saat çarpanı:** `pricing.peak` yoğun saatlerde normal ücretin katını uygular (canlı örnekte hafta içi 09:00–18:00 Europe/Istanbul arası 2x). Güncel değeri her seferinde `/models/{id}` yanıtından doğrula.
+- **Not:** Güncel kredi oranları, başlangıç miktarları ve kota limitleri EVREN platformu kurallarına göre değişebilir.
+
 ## Current information workflow
 
 Whenever the user asks about current availability, quota, models, limits, or pricing, run `python3 scripts/evren_api.py overview`. This fetches `/v1/quota` and `/v1/models` and reports the account's live values. Do not rely on a previous response for current state.
