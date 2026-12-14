@@ -150,6 +150,7 @@ def test_detect_dev_tools_rejects_windows_store_python_stub(tmp_path: Path):
     assert pi.is_windows_store_stub(store_stub) is True
 
     with mock.patch("core.platform_info.find_working_python", return_value=(None, None)), \
+         mock.patch("core.bootstrap._probe_binary_version", return_value=(None, None)), \
          mock.patch("shutil.which", return_value=None):
         tools = bootstrap.detect_dev_tools(info)
 

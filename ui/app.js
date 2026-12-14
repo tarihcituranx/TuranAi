@@ -1050,8 +1050,44 @@
       manual: "Kod düzenleme ve komutlar için Claude Code onay isteyebilir. Kontrol sende kalır, onaylar işi yavaşlatabilir.",
       bypassPermissions: "Claude Code’un izin sorularını atlar. İş hızlı ilerler, hatalı değişiklikler ve komutlar da onay beklemeden uygulanabilir.",
     };
+    const remember = $("rememberPermission");
+    const readSaved = (key) => {
+      try {
+        return localStorage.getItem(key);
+      } catch (_) {
+        return null;
+      }
+    };
+    const writeSaved = (key, value) => {
+      try {
+        if (value === null) localStorage.removeItem(key);
+        else localStorage.setItem(key, value);
+      } catch (_) {}
+    };
+
+    remember.checked = readSaved("evren.permission.remember") !== "0";
+    const savedPermission = readSaved("evren.permission");
+    if (savedPermission && descriptions[savedPermission]) {
+      const input = document.querySelector(`input[name="launchPermission"][value="${savedPermission}"]`);
+      if (input) {
+        input.checked = true;
+        $("permissionSummary").textContent = descriptions[savedPermission];
+      }
+    }
+
     document.querySelector(".launch-permissions").addEventListener("change", (event) => {
-      $("permissionSummary").textContent = descriptions[event.target.value];
+      if (event.target.name === "launchPermission") {
+        $("permissionSummary").textContent = descriptions[event.target.value];
+        if (remember.checked) writeSaved("evren.permission", event.target.value);
+      }
+      if (event.target.id === "rememberPermission") {
+        writeSaved("evren.permission.remember", remember.checked ? "1" : "0");
+        if (remember.checked) {
+          writeSaved("evren.permission", document.querySelector('input[name="launchPermission"]:checked').value);
+        } else {
+          writeSaved("evren.permission", null);
+        }
+      }
     });
     $("btnMaximizeDetails").addEventListener("click", async () => {
       try {
@@ -1098,6 +1134,7 @@
   async function init() {
     state.app = await api("/api/state?quick=1");
     $("aboutVersion").textContent = "v" + state.app.app_version;
+    $("brandVersion").textContent = "v" + state.app.app_version;
     $("workdirInput").value = state.app.workdir || "";
     updateRailSkillPill(state.app.ecosystem);
     renderWelcome();
