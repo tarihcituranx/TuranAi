@@ -29,7 +29,17 @@ def _attach_windows_console_if_parent() -> None:
         pass
 
 
+def _force_utf8_stdio() -> None:
+    """Windows konsolu cp1252 kullansa bile Türkçe karakterlerin çökmesini önler."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError, OSError):
+            pass
+
+
 def selftest() -> int:
+    _force_utf8_stdio()
     info = pi.detect()
     print("Sistem:", info.label, f"({info.native_arch}, 64-bit={info.is_64bit_os})")
     print("Ayar klasörü:", info.config_dir)

@@ -32,11 +32,15 @@ jobs:
           fi
           if [ "$state" = "true" ]; then
             echo "Yarım kalan taslak $tag yeniden derlenecek."
-            gh release delete "$tag" --yes --cleanup-tag
+            gh release delete "$tag" --yes
           fi
-          gh release create "$tag" --draft --target "$GITHUB_SHA" \
-            --title "Evren Code $tag" \
-            --notes "Windows paketi ve kaynak arşivi bu sürüm için otomatik derlenir."
+          gh api -X DELETE "repos/$GH_REPO/git/refs/tags/$tag" >/dev/null 2>&1 || true
+          gh api -X POST "repos/$GH_REPO/releases" \
+            -f tag_name="$tag" \
+            -f target_commitish="$GITHUB_SHA" \
+            -f name="Evren Code $tag" \
+            -f body="Windows paketi ve kaynak arşivi bu sürüm için otomatik derlenir." \
+            -F draft=true >/dev/null
           echo "created=true" >> "$GITHUB_OUTPUT"
 
   windows:
