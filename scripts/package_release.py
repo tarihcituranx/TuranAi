@@ -7,6 +7,10 @@ import subprocess
 import zipfile
 from pathlib import Path
 
+# Kullanıcıya giden kaynak arşivinde geliştirme/CI dosyaları yer almaz.
+EXCLUDED_DIRS = (".github/", "tests/")
+EXCLUDED_FILES = (".gitignore", "build_windows.bat", "scripts/package_release.py")
+
 
 def main() -> None:
     parser = argparse.ArgumentParser()
@@ -23,6 +27,8 @@ def main() -> None:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(args.output, "w", compression=zipfile.ZIP_DEFLATED) as package:
         for relative in filter(None, tracked):
+            if relative in EXCLUDED_FILES or relative.startswith(EXCLUDED_DIRS):
+                continue
             path = root / relative
             if path.is_file() and not path.is_symlink():
                 package.write(path, f"evren-code/{relative}")
