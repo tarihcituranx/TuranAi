@@ -3,16 +3,17 @@
   --cosmos-rail: #071028;
   --surface: #0C1633;
   --surface-raised: #112046;
-  --surface-selected: #132857;
-  --line: #1B2D5C;
-  --line-strong: #2B4587;
+  --surface-selected: #14295A;
+  --line: #1E315F;
+  --line-strong: #35518F;
   --cyan: #22D3EE;
   --cyan-hover: #5CE1F5;
   --cyan-ink: #031322;
+  --cyan-soft: rgba(34, 211, 238, 0.12);
   --iris: #9B6BFF;
   --ink: #F4F7FC;
-  --ink-secondary: #C1D0E6;
-  --ink-dim: #9BAFCC;
+  --ink-secondary: #CBD8EA;
+  --ink-dim: #A7B9D4;
   --ok: #34D399;
   --ok-bg: rgba(52, 211, 153, 0.12);
   --warn: #FBBF24;
@@ -21,6 +22,7 @@
   --danger: #F87171;
   --danger-bg: rgba(248, 113, 113, 0.12);
   --danger-border: rgba(248, 113, 113, 0.38);
+  --focus-ring: 0 0 0 3px rgba(34, 211, 238, 0.28);
   --font-sans: "Noto Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-mono: "Cascadia Mono", "Consolas", ui-monospace, monospace;
 }
@@ -224,7 +226,10 @@ input, pre, .terms-scroll, .status-val, .log-view {
   height: 100vh;
   display: flex;
   flex-direction: column;
-  background: radial-gradient(circle at 88% 8%, rgba(34, 211, 238, 0.06), transparent 42%), var(--cosmos-canvas);
+  background:
+    radial-gradient(circle at 86% 4%, rgba(34, 211, 238, 0.09), transparent 40%),
+    radial-gradient(circle at 8% 96%, rgba(155, 107, 255, 0.07), transparent 44%),
+    var(--cosmos-canvas);
 }
 
 .panel {
@@ -247,6 +252,26 @@ input, pre, .terms-scroll, .status-val, .log-view {
   overflow-y: auto;
 }
 
+.panel-body::-webkit-scrollbar,
+.drawer-body::-webkit-scrollbar,
+.terms-scroll::-webkit-scrollbar {
+  width: 10px;
+}
+
+.panel-body::-webkit-scrollbar-thumb,
+.drawer-body::-webkit-scrollbar-thumb,
+.terms-scroll::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: var(--line-strong) padding-box;
+}
+
+.panel-body::-webkit-scrollbar-thumb:hover,
+.drawer-body::-webkit-scrollbar-thumb:hover,
+.terms-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-dim) padding-box;
+}
+
 .stage-title {
   margin: 0 0 8px;
   font-size: 24px;
@@ -261,6 +286,23 @@ input, pre, .terms-scroll, .status-val, .log-view {
   color: var(--ink-secondary);
   font-size: 15px;
   max-width: 62ch;
+}
+
+.stage-hint {
+  margin: -8px 0 20px;
+  padding: 10px 13px;
+  border: 1px solid var(--line-strong);
+  border-inline-start: 3px solid var(--cyan);
+  border-radius: 9px;
+  background: rgba(34, 211, 238, 0.06);
+  color: var(--ink-secondary);
+  font-size: 13px;
+  max-width: 68ch;
+}
+
+.stage-hint strong {
+  color: var(--ink);
+  font-weight: 650;
 }
 
 .intro-overview {
@@ -337,10 +379,10 @@ input, pre, .terms-scroll, .status-val, .log-view {
 .quota-panel {
   margin: 0 0 19px;
   overflow: hidden;
-  border: 1px solid #2e456a;
+  border: 1px solid var(--line-strong);
   border-radius: 16px;
-  background: #0b1730;
-  box-shadow: 0 12px 26px rgba(2, 7, 20, 0.2);
+  background: linear-gradient(180deg, #0D1A38 0%, #0A1530 100%);
+  box-shadow: 0 14px 32px rgba(2, 7, 20, 0.32);
 }
 
 .quota-header, .quota-actions {
@@ -352,8 +394,9 @@ input, pre, .terms-scroll, .status-val, .log-view {
 .quota-header {
   justify-content: space-between;
   flex-wrap: wrap;
-  padding: 9px 16px;
-  border-bottom: 1px solid #263b5d;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(34, 211, 238, 0.04);
 }
 
 .quota-header h2 {
@@ -440,7 +483,7 @@ input, pre, .terms-scroll, .status-val, .log-view {
   display: grid;
   gap: 7px;
   align-content: center;
-  border-left: 1px solid #263b5d;
+  border-left: 1px solid var(--line);
 }
 
 .quota-account dd {
@@ -535,7 +578,7 @@ input, pre, .terms-scroll, .status-val, .log-view {
 .quota-details {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-top: 1px solid #263b5d;
+  border-top: 1px solid var(--line);
 }
 
 .quota-details section {
@@ -544,7 +587,7 @@ input, pre, .terms-scroll, .status-val, .log-view {
 }
 
 .quota-details section + section {
-  border-left: 1px solid #263b5d;
+  border-left: 1px solid var(--line);
 }
 
 .quota-details h3 {
@@ -570,7 +613,7 @@ input, pre, .terms-scroll, .status-val, .log-view {
 .quota-details .quota-faq {
   grid-column: 1 / -1;
   border-left: 0;
-  border-top: 1px solid #263b5d;
+  border-top: 1px solid var(--line);
 }
 
 .quota-faq-list {
@@ -580,7 +623,7 @@ input, pre, .terms-scroll, .status-val, .log-view {
 }
 
 .quota-faq-list details {
-  border: 1px solid #263b5d;
+  border: 1px solid var(--line);
   border-radius: 8px;
   background: rgba(17, 32, 70, 0.55);
   overflow: hidden;
@@ -623,7 +666,7 @@ input, pre, .terms-scroll, .status-val, .log-view {
 
 .quota-faq-list details[open] summary {
   color: var(--ink);
-  border-bottom: 1px solid #263b5d;
+  border-bottom: 1px solid var(--line);
 }
 
 .quota-faq-list p {
@@ -653,7 +696,8 @@ input, pre, .terms-scroll, .status-val, .log-view {
   justify-content: space-between;
   gap: 12px;
   flex-shrink: 0;
-  background: rgba(4, 9, 26, 0.86);
+  background: rgba(5, 11, 30, 0.92);
+  backdrop-filter: blur(12px);
 }
 
 .panel-footer .btn-primary {
@@ -977,53 +1021,127 @@ input, pre, .terms-scroll, .status-val, .log-view {
 }
 
 .launch-permissions {
-  margin: 14px 0 0;
-  padding: 8px 12px 10px;
+  margin: 16px 0 0;
+  padding: 12px 14px 14px;
   border: 1px solid var(--line-strong);
-  border-radius: 10px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(17, 32, 70, 0.55) 0%, rgba(12, 22, 51, 0.55) 100%);
 }
 
 .launch-permissions legend {
-  padding: 0 4px;
+  padding: 0 6px;
   color: var(--ink);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.permission-scope {
+  margin: 0 0 10px;
+  color: var(--ink-secondary);
+  font-size: 12.5px;
+  line-height: 1.5;
+  max-width: 66ch;
+}
+
+.permission-scope strong {
+  color: var(--ink);
+  font-weight: 650;
 }
 
 .permission-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.permission-option {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.permission-options label {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 8px;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 11px;
   border: 1px solid var(--line-strong);
-  border-radius: 7px;
+  border-radius: 10px;
   background: var(--surface);
-  font-size: 13px;
   cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
 }
 
-.permission-options input {
+.permission-option:hover {
+  border-color: var(--ink-dim);
+  background: var(--surface-raised);
+}
+
+.permission-option.is-selected {
+  border-color: var(--cyan);
+  background: var(--surface-selected);
+  box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.35), 0 6px 16px rgba(2, 7, 20, 0.28);
+}
+
+.permission-option input {
+  margin-top: 3px;
   accent-color: var(--cyan);
+  flex-shrink: 0;
+}
+
+.permission-option-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.permission-name {
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.permission-tag {
+  color: var(--ink-dim);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.permission-option.is-selected .permission-tag {
+  color: var(--cyan-hover);
 }
 
 .permission-remember {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 8px;
+  margin-top: 11px;
   color: var(--ink-secondary);
-  font-size: 12px;
+  font-size: 12.5px;
   cursor: pointer;
 }
 
-.launch-permissions .privacy-note {
-  margin: 7px 0 0;
+.permission-remember input {
+  accent-color: var(--cyan);
+}
+
+.permission-summary {
+  margin: 9px 0 0;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: rgba(4, 9, 26, 0.55);
+  border: 1px solid var(--line);
+  color: var(--ink-secondary);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.permission-option:focus-within {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+@media (max-width: 620px) {
+  .permission-options {
+    grid-template-columns: 1fr;
+  }
 }
 
 .backup-confirm-label {
@@ -1218,6 +1336,7 @@ input, pre, .terms-scroll, .status-val, .log-view {
 .model-record.selected {
   background: var(--surface-selected);
   border-color: var(--cyan);
+  box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.22), 0 8px 20px rgba(2, 7, 20, 0.32);
 }
 
 .model-card > span:last-child {
@@ -1304,7 +1423,7 @@ input, pre, .terms-scroll, .status-val, .log-view {
 
 /* ---------- Düğmeler ---------- */
 .btn {
-  border-radius: 8px;
+  border-radius: 9px;
   padding: 9px 17px;
   font-family: inherit;
   font-size: 14px;
@@ -1313,12 +1432,18 @@ input, pre, .terms-scroll, .status-val, .log-view {
   white-space: nowrap;
   flex-shrink: 0;
   border: 1px solid transparent;
-  transition: background-color 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease,
+    box-shadow 0.14s ease, transform 0.1s ease, opacity 0.14s ease;
 }
 
 .btn:focus-visible, .rail-tool-btn:focus-visible, .model-card:focus-visible, .model-details summary:focus-visible {
   outline: 2px solid var(--cyan);
   outline-offset: 2px;
+  box-shadow: var(--focus-ring);
+}
+
+.btn:not(:disabled):active {
+  transform: translateY(1px);
 }
 
 .btn:disabled {
@@ -1332,22 +1457,26 @@ input, pre, .terms-scroll, .status-val, .log-view {
 }
 
 .btn-primary {
-  background: var(--cyan);
+  background: linear-gradient(180deg, #39E2F4 0%, #1FC6E2 100%);
   color: var(--cyan-ink);
+  box-shadow: 0 6px 16px rgba(34, 211, 238, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.32);
 }
 
 .btn-primary:not(:disabled):hover {
-  background: var(--cyan-hover);
+  background: linear-gradient(180deg, #5CE8F8 0%, #2ED2EC 100%);
+  box-shadow: 0 8px 22px rgba(34, 211, 238, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
 .btn-secondary {
-  background: var(--surface-raised);
+  background: linear-gradient(180deg, #15284F 0%, #101D3D 100%);
   border-color: var(--line-strong);
   color: var(--ink);
 }
 
 .btn-secondary:not(:disabled):hover {
   border-color: var(--cyan);
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(2, 7, 20, 0.35);
 }
 
 .btn-ghost {
@@ -1359,6 +1488,7 @@ input, pre, .terms-scroll, .status-val, .log-view {
 .btn-ghost:not(:disabled):hover {
   color: var(--ink);
   border-color: var(--line-strong);
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .inline-feedback {
@@ -1569,7 +1699,7 @@ input, pre, .terms-scroll, .status-val, .log-view {
   }
 
   .quota-details section + section {
-    border-top: 1px solid #263b5d;
+    border-top: 1px solid var(--line);
     border-left: 0;
   }
 

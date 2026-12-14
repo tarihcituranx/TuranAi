@@ -88,6 +88,7 @@ class EvrenUiServer:
         self._last_heartbeat: float = time.monotonic()
         self._httpd: ThreadingHTTPServer | None = None
         self._thread: threading.Thread | None = None
+        self._prefs: dict[str, Any] = self._read_prefs()
         self.port: int = 0
 
     @property
@@ -100,6 +101,41 @@ class EvrenUiServer:
 
     def attach_webview_window(self, win: Any) -> None:
         self._webview_window = win
+
+    # ---------- Kalıcı Arayüz Tercihleri ----------
+    # Arayüz her açılışta rastgele bir yerel portta servis edildiği için
+    # tarayıcı deposu (localStorage) oturumlar arasında korunmaz. Bu yüzden
+    # oturum izni gibi seçimler kullanıcının ayar klasöründeki JSON dosyasında
+    # tutulur ve arayüze /api/state üzerinden geri verilir.
+
+    def _prefs_path(self) -> Path:
+        return self.info.config_dir / "ui_prefs.json"
+
+    def _read_prefs(self) -> dict[str, Any]:
+        try:
+            raw = json.loads(self._prefs_path().read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            raw = {}
+        if not isinstance(raw, dict):
+            raw = {}
+        mode = raw.get("permission_mode")
+        if not isinstance(mode, str) or mode not in claude_setup.PERMISSION_MODES:
+            mode = "manual"
+        remember = raw.get("remember_permission")
+        if not isinstance(remember, bool):
+            remember = True
+        return {"permission_mode": mode, "remember_permission": remember}
+
+    def _write_prefs(self) -> bool:
+        path = self._prefs_path()
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = path.with_name(path.name + ".tmp")
+            tmp.write_text(json.dumps(self._prefs, ensure_ascii=False, indent=2), encoding="utf-8")
+            os.replace(tmp, path)
+        except OSError:
+            return False
+        return True
 
     def start(self) -> None:
         server_ref = self
@@ -330,6 +366,7 @@ class EvrenUiServer:
             "ready": ready,
             "desktop_window": self._webview_window is not None,
             "workdir": str(self._workdir),
+            "prefs": dict(self._prefs),
             "models": self._public_models(),
             "ecosystem": self._ecosystem_dict(force_sync=False),
             "dev_tools": [
@@ -732,6 +769,23 @@ class EvrenUiServer:
                 permission_mode=permission_mode,
             )
             return 200, {"status": "ok"}
+
+        if route == "/api/prefs":
+            mode = payload.get("permission_mode")
+            remember = payload.get("remember_permission")
+            if mode is not None and (not isinstance(mode, str) or mode not in claude_setup.PERMISSION_MODES):
+                return 200, {"status": "error", "message": "Geçerli bir izin modu seçin."}
+            if remember is not None and not isinstance(remember, bool):
+                return 200, {"status": "error", "message": "Geçersiz hatırlama değeri."}
+            with self._lock:
+                if isinstance(mode, str):
+                    self._prefs["permission_mode"] = mode
+                if isinstance(remember, bool):
+                    self._prefs["remember_permission"] = remember
+                if not self._write_prefs():
+                    return 200, {"status": "error", "message": "Tercih kaydedilemedi."}
+                prefs = dict(self._prefs)
+            return 200, {"status": "ok", "prefs": prefs}
 
         return 404, {"status": "error", "message": "Bilinmeyen uç nokta"}
 

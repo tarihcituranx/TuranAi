@@ -289,6 +289,9 @@
               <p class="stage-lead">
                 Bir model seçip çalışma klasörünüzde Evren Code’u başlatın.
               </p>
+              <p class="stage-hint">
+                <strong>Nereden bakacağım?</strong> Hesap kotası kartındaki <strong>Ayrıntılar</strong> düğmesiyle kalan krediyi, günlük token penceresini ve model limitlerini açabilirsiniz. Pencere darsa alttaki <strong>Ayrıntılar için büyüt</strong> düğmesi tüm seçenekleri geniş görünüme taşır.
+              </p>
             </div>
           </div>
 
@@ -400,19 +403,40 @@
 
           <fieldset class="launch-permissions">
             <legend>Oturum izinleri</legend>
+            <p class="permission-scope">
+              Evren Code, Claude Code’u MCP üzerinden çalıştırmaz. Bilgisayarınızdaki resmî <strong>Claude Code</strong> CLI’sini bir ayar dosyasıyla <strong>EVREN API</strong> adresine yönlendirip başlatır: yanıtları seçtiğiniz EVREN modeli üretir; komutlar, terminal arayüzü ve izin bayrakları Claude Code’e aittir. Anthropic’in resmî modelleri kullanılmaz. Aşağıdaki seçim, bu oturumun dosya ve komut işlemleri için ne kadar onay isteyeceğini belirler.
+            </p>
             <div class="permission-options">
-              <label><input type="radio" name="launchPermission" value="plan"> Plan</label>
-              <label><input type="radio" name="launchPermission" value="manual" checked> Onaylı</label>
-              <label><input type="radio" name="launchPermission" value="bypassPermissions"> Tam yetki</label>
+              <label class="permission-option">
+                <input type="radio" name="launchPermission" value="plan">
+                <span class="permission-option-body">
+                  <span class="permission-name">Plan</span>
+                  <span class="permission-tag">Yalnızca inceler</span>
+                </span>
+              </label>
+              <label class="permission-option">
+                <input type="radio" name="launchPermission" value="manual" checked>
+                <span class="permission-option-body">
+                  <span class="permission-name">Onaylı</span>
+                  <span class="permission-tag">Her adımda izin</span>
+                </span>
+              </label>
+              <label class="permission-option">
+                <input type="radio" name="launchPermission" value="bypassPermissions">
+                <span class="permission-option-body">
+                  <span class="permission-name">Tam yetki</span>
+                  <span class="permission-tag">İzin sormaz</span>
+                </span>
+              </label>
             </div>
             <label class="permission-remember"><input type="checkbox" id="rememberPermission" checked> Seçimimi hatırla</label>
-            <p id="permissionSummary" class="privacy-note" role="status">Kod düzenleme ve komutlar için Claude Code onay isteyebilir. Kontrol sende kalır, onaylar işi yavaşlatabilir.</p>
+            <p id="permissionSummary" class="permission-summary" role="status">Claude Code dosya düzenlemeleri, komutlar ve terminal işlemleri için izin ister; her adımı siz onaylarsınız. Günlük kullanım için önerilen mod budur, ancak onay istemleri işi yavaşlatabilir.</p>
           </fieldset>
 
           <div class="field-label-row launch-model-heading">
             <div>
               <h2 class="model-heading" id="modelHeading">Modeller</h2>
-              <p class="model-scope">Yalnızca Claude Code ile uyumlu modeller listelenir.</p>
+              <p class="model-scope">Modeller EVREN API kataloğundan gelir; Claude Code yalnızca istemci ve terminal arayüzü olarak kullanılır.</p>
             </div>
             <div class="key-actions">
               <button type="button" class="btn btn-secondary btn-small" id="btnRevealKey">Anahtarı göster</button>

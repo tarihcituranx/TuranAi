@@ -1046,49 +1046,58 @@
 
   function bindLaunchOptions() {
     const descriptions = {
-      plan: "Dosyaları inceler ve plan önerir. Kod değişikliklerine başlamak için çalışma moduna geçmen gerekir.",
-      manual: "Kod düzenleme ve komutlar için Claude Code onay isteyebilir. Kontrol sende kalır, onaylar işi yavaşlatabilir.",
-      bypassPermissions: "Claude Code’un izin sorularını atlar. İş hızlı ilerler, hatalı değişiklikler ve komutlar da onay beklemeden uygulanabilir.",
+      plan: "Claude Code dosyaları okur, arama yapar ve bir çalışma planı hazırlar; dosyaları değiştirmez ve komut çalıştırmaz. Kodu düzenlemeye başlamak için Onaylı veya Tam yetki moduna geçmeniz gerekir.",
+      manual: "Claude Code dosya düzenlemeleri, komutlar ve terminal işlemleri için izin ister; her adımı siz onaylarsınız. Günlük kullanım için önerilen mod budur, ancak onay istemleri işi yavaşlatabilir.",
+      bypassPermissions: "Claude Code izin sorularını atlar ve önerdiği işlemleri doğrudan uygular. İş hızlı ilerler; ancak yanlış bir dosya değişikliği veya komut da onay beklemeden çalışır. Yalnızca güvendiğiniz bir klasörde kullanın.",
     };
+    const fieldset = document.querySelector(".launch-permissions");
     const remember = $("rememberPermission");
-    const readSaved = (key) => {
-      try {
-        return localStorage.getItem(key);
-      } catch (_) {
-        return null;
-      }
-    };
-    const writeSaved = (key, value) => {
-      try {
-        if (value === null) localStorage.removeItem(key);
-        else localStorage.setItem(key, value);
-      } catch (_) {}
+    const radios = [...fieldset.querySelectorAll('input[name="launchPermission"]')];
+    const optionLabels = [...fieldset.querySelectorAll(".permission-option")];
+    const prefs = state.app?.prefs || {};
+
+    const savePrefs = (body) => {
+      api("/api/prefs", "POST", body).catch(() => {});
     };
 
-    remember.checked = readSaved("evren.permission.remember") !== "0";
-    const savedPermission = readSaved("evren.permission");
-    if (savedPermission && descriptions[savedPermission]) {
-      const input = document.querySelector(`input[name="launchPermission"][value="${savedPermission}"]`);
-      if (input) {
-        input.checked = true;
-        $("permissionSummary").textContent = descriptions[savedPermission];
-      }
-    }
+    const syncSelected = () => {
+      optionLabels.forEach((label) => {
+        label.classList.toggle("is-selected", Boolean(label.querySelector("input")?.checked));
+      });
+    };
 
-    document.querySelector(".launch-permissions").addEventListener("change", (event) => {
+    const selectMode = (mode) => {
+      const input = radios.find((radio) => radio.value === mode) || radios.find((radio) => radio.value === "manual");
+      if (input) input.checked = true;
+      $("permissionSummary").textContent = descriptions[input?.value] || descriptions.manual;
+      syncSelected();
+    };
+
+    // Seçim sunucudaki ui_prefs.json dosyasından geri yüklenir; böylece
+    // uygulama her açılışta farklı bir yerel port kullansa da korunur.
+    remember.checked = prefs.remember_permission !== false;
+    selectMode(remember.checked ? (prefs.permission_mode || "manual") : "manual");
+
+    fieldset.addEventListener("change", (event) => {
       if (event.target.name === "launchPermission") {
-        $("permissionSummary").textContent = descriptions[event.target.value];
-        if (remember.checked) writeSaved("evren.permission", event.target.value);
+        $("permissionSummary").textContent = descriptions[event.target.value] || descriptions.manual;
+        syncSelected();
+        savePrefs({
+          permission_mode: event.target.value,
+          remember_permission: remember.checked,
+        });
       }
       if (event.target.id === "rememberPermission") {
-        writeSaved("evren.permission.remember", remember.checked ? "1" : "0");
-        if (remember.checked) {
-          writeSaved("evren.permission", document.querySelector('input[name="launchPermission"]:checked').value);
-        } else {
-          writeSaved("evren.permission", null);
-        }
+        if (!remember.checked) selectMode("manual");
+        savePrefs({
+          remember_permission: remember.checked,
+          permission_mode: remember.checked
+            ? document.querySelector('input[name="launchPermission"]:checked').value
+            : "manual",
+        });
       }
     });
+
     $("btnMaximizeDetails").addEventListener("click", async () => {
       try {
         if (state.app.desktop_window) {

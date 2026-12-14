@@ -219,3 +219,25 @@ def test_ui_server_verify_key_handles_terms_flow_and_saves_key(tmp_path: Path):
         assert secret not in json.dumps(r2)
     finally:
         srv.stop()
+
+
+def test_permission_preference_survives_a_new_server_instance(tmp_path: Path):
+    info = _test_info(tmp_path)
+    srv = ui_server.EvrenUiServer(info)
+    _, result = srv.handle_post("/api/prefs", {"permission_mode": "plan", "remember_permission": True})
+    assert result["status"] == "ok"
+    assert result["prefs"] == {"permission_mode": "plan", "remember_permission": True}
+
+    # Arayüz her açılışta yeni (rastgele portlu) bir sunucu başlatır; seçim
+    # ayar klasöründen geri okunmalıdır.
+    restarted = ui_server.EvrenUiServer(info)
+    assert restarted._prefs["permission_mode"] == "plan"
+    assert restarted._prefs["remember_permission"] is True
+
+
+def test_invalid_permission_preference_is_rejected_and_not_saved(tmp_path: Path):
+    srv = ui_server.EvrenUiServer(_test_info(tmp_path))
+    _, result = srv.handle_post("/api/prefs", {"permission_mode": "unexpected"})
+    assert result["status"] == "error"
+    assert srv._prefs["permission_mode"] == "manual"
+    assert not srv._prefs_path().exists()

@@ -2,6 +2,8 @@
 
 Evren Code, **Turan Kaya** tarafından geliştirilen bağımsız bir model ve oturum yöneticisidir. Uygulama Claude Code CLI’yi kullanıcının kendi EVREN hesabıyla başlatır. Model seçimi, izin modu, kota ve yerel sohbet yedekleri için bir masaüstü arayüzü sunar.
 
+Evren Code, Claude Code’u MCP üzerinden çalıştırmaz. Resmî Claude Code CLI’sini bir ayar dosyasıyla EVREN API adresine yönlendirir: yanıtları EVREN kataloğundan seçilen model üretir; komutlar, terminal arayüzü ve izin bayrakları Claude Code’e aittir. Anthropic’in resmî modelleri kullanılmaz.
+
 Evren Code gayriresmî bir topluluk projesidir. EVREN, SSYZ, SAYZEK, Savunma Sanayii Başkanlığı ve Anthropic ile kurumsal ilişkisi veya bu kuruluşlardan alınmış bir onayı yoktur. Ürün adları ilgili hak sahiplerine aittir.
 
 ## Kurulum
