@@ -18,6 +18,29 @@ export const FEATURES = {
   stop: "Durdurma dizisi",
 };
 
+// EVREN'in verdiği kaynak model adının ilk parçası (ör. "deepseek/...") geliştiriciyi gösterir.
+const DEVELOPERS = {
+  deepseek: "DeepSeek",
+  zai: "Z.ai (Zhipu)",
+  "zai-org": "Z.ai (Zhipu)",
+  thudm: "Z.ai (Zhipu)",
+  qwen: "Qwen (Alibaba)",
+  google: "Google",
+  meta: "Meta",
+  "meta-llama": "Meta",
+  mistralai: "Mistral AI",
+  microsoft: "Microsoft",
+  openai: "OpenAI",
+  moonshotai: "Moonshot AI",
+  nvidia: "NVIDIA",
+};
+
+export function developer(model) {
+  const prefix = (model.metadata?.source_model || "").split("/")[0].toLowerCase();
+  if (!prefix || prefix === model.metadata?.source_model?.toLowerCase()) return null;
+  return DEVELOPERS[prefix] || prefix;
+}
+
 const make = (tag, className, text) => {
   const el = document.createElement(tag);
   if (className) el.className = className;
@@ -67,11 +90,12 @@ function buildModelDetails(model) {
   const aliases = Object.entries(caps.reasoning_effort_aliases || {}).map(([from, to]) => `${from} → ${to}`);
   const modalities = { text: "Metin", image: "Görsel", audio: "Ses" };
   const rows = [
+    ["Geliştirici", developer(model)],
     ["Kaynak model", metadata.source_model],
-    ["Yayıncı", metadata.owned_by],
+    ["Sunan", metadata.owned_by === "evren" ? "EVREN" : metadata.owned_by],
     ["Mimari", metadata.architecture],
     ["Hassasiyet", metadata.precision],
-    ["Lisans", metadata.license],
+    ["Lisans", metadata.license && metadata.license.toUpperCase()],
     ["Parametre sayısı", parameters && `${parameters}${model.parameters_from_name ? " (model adından)" : ""}`],
     ["Etkin parametre", active && `${active} (model adından)`],
     ["Kipler", (model.modalities || []).map((item) => modalities[item] || item).join(", ")],
@@ -131,7 +155,9 @@ function modelCard(model, models, recommended) {
   radio.setAttribute("aria-hidden", "true");
   const info = make("span", "model-info");
   const params = fmt.parameters(model.parameter_count);
+  const maker = developer(model);
   const specs = [
+    maker && `Geliştirici: ${maker}`,
     Number.isFinite(model.context_length) && `${fmt.count.format(model.context_length)} token bağlam`,
     Number.isFinite(model.default_max_output_tokens) && `${fmt.count.format(model.default_max_output_tokens)} varsayılan çıktı`,
     params && `${params} parametre${model.parameters_from_name ? " (model adından)" : ""}`,
