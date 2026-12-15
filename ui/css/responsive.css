@@ -145,7 +145,16 @@
 }
 
 .model-task {
-  border-color: #3a4f78;
+  appearance: none;
+  border: 1px solid #3a4f78;
+  background: #111c36;
+  color: var(--ink-secondary);
+  font-weight: 600;
+}
+
+.model-task:hover {
+  border-color: var(--iris);
+  color: var(--ink);
 }
 
 .model-task[aria-pressed="true"] {

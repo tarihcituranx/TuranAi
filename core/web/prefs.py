@@ -14,7 +14,12 @@ from typing import Any
 
 from .. import claude_setup
 
-DEFAULTS: dict[str, Any] = {"permission_mode": "manual", "remember_permission": True}
+DEFAULTS: dict[str, Any] = {
+    "permission_mode": "manual",
+    "remember_permission": True,
+    "model_id": None,
+    "workdir": None,
+}
 
 
 class PrefsStore:
@@ -36,6 +41,12 @@ class PrefsStore:
             values["permission_mode"] = mode
         if isinstance(raw.get("remember_permission"), bool):
             values["remember_permission"] = raw["remember_permission"]
+        model = raw.get("model_id")
+        if isinstance(model, str) and 0 < len(model) <= 200:
+            values["model_id"] = model
+        workdir = raw.get("workdir")
+        if isinstance(workdir, str) and Path(workdir).is_absolute():
+            values["workdir"] = workdir
         return values
 
     def snapshot(self) -> dict[str, Any]:

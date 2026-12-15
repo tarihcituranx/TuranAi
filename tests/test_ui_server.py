@@ -244,7 +244,8 @@ def test_permission_preference_survives_a_new_server_instance(tmp_path: Path):
     srv = ui_server.EvrenUiServer(info)
     _, result = srv.handle_post("/api/prefs", {"permission_mode": "plan", "remember_permission": True})
     assert result["status"] == "ok"
-    assert result["prefs"] == {"permission_mode": "plan", "remember_permission": True}
+    assert result["prefs"]["permission_mode"] == "plan"
+    assert result["prefs"]["remember_permission"] is True
 
     # Arayüz her açılışta yeni (rastgele portlu) bir sunucu başlatır; seçim
     # ayar klasöründen geri okunmalıdır.
@@ -259,3 +260,54 @@ def test_invalid_permission_preference_is_rejected_and_not_saved(tmp_path: Path)
     assert result["status"] == "error"
     assert srv.prefs.snapshot()["permission_mode"] == "manual"
     assert not srv.prefs.path.exists()
+
+
+def test_model_list_is_cached_on_disk_and_used_at_startup(tmp_path, monkeypatch):
+    """Açılışta EVREN beklenmeden son model listesi diskten gösterilir."""
+    info = _test_info(tmp_path)
+    raw = [{"id": "m1", "context_length": 1000, "capabilities": {"tools": True}}]
+    srv = ui_server.EvrenUiServer(info)
+    srv.set_models(raw)
+    srv._save_models_cache(raw)
+
+    restarted = ui_server.EvrenUiServer(info)
+    assert restarted._load_models_cache()
+    assert [m["id"] for m in restarted.public_models()] == [m["id"] for m in srv.public_models()]
+
+
+def test_corrupt_model_cache_is_ignored(tmp_path):
+    info = _test_info(tmp_path)
+    info.config_dir.mkdir(parents=True, exist_ok=True)
+    (info.config_dir / "models-cache.json").write_text("{bozuk", encoding="utf-8")
+    srv = ui_server.EvrenUiServer(info)
+    assert not srv._load_models_cache()
+    assert srv.public_models() == []
+
+
+def test_model_and_workdir_survive_a_new_server_instance(tmp_path: Path):
+    """Seçilen model ve çalışma klasörü yeni sürümde/açılışta korunur."""
+    info = _test_info(tmp_path)
+    folder = tmp_path / "proje"
+    folder.mkdir()
+    srv = ui_server.EvrenUiServer(info)
+    _, result = srv.handle_post("/api/prefs", {"model_id": "glm-5.3"})
+    assert result["status"] == "ok"
+    srv.prefs.update(workdir=str(folder))
+
+    restarted = ui_server.EvrenUiServer(info)
+    assert restarted.prefs.snapshot()["model_id"] == "glm-5.3"
+    assert restarted.workdir == folder
+
+
+def test_saved_workdir_that_no_longer_exists_falls_back_to_default(tmp_path: Path):
+    info = _test_info(tmp_path)
+    srv = ui_server.EvrenUiServer(info)
+    default = srv.workdir
+    srv.prefs.update(workdir=str(tmp_path / "silindi"))
+    assert ui_server.EvrenUiServer(info).workdir == default
+
+
+def test_bad_model_preference_is_rejected(tmp_path: Path):
+    srv = ui_server.EvrenUiServer(_test_info(tmp_path))
+    _, result = srv.handle_post("/api/prefs", {"model_id": 5})
+    assert result["status"] == "error"

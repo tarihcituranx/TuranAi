@@ -7,6 +7,7 @@ Bu dosya yalnız sunucunun durumunu tutar ve parçaları birbirine bağlar:
 """
 from __future__ import annotations
 
+import json
 import secrets
 import threading
 import time
@@ -40,6 +41,9 @@ class EvrenUiServer:
         self.jobs = JobRegistry()
         self.prefs = PrefsStore(info.config_dir)
         self.workdir: Path = claude_setup.default_workdir(info)
+        saved_workdir = self.prefs.snapshot().get("workdir")
+        if saved_workdir and Path(saved_workdir).is_dir():
+            self.workdir = Path(saved_workdir)
         self.webview_window: Any = None
         self.pending_key: str | None = None
         self.key_auth_lock = threading.Lock()
@@ -89,14 +93,54 @@ class EvrenUiServer:
         with self._models_lock:
             return models.public(self._models)
 
-    def load_models(self, key: str) -> bool:
+    @property
+    def _models_cache(self) -> Path:
+        return self.info.config_dir / "models-cache.json"
+
+    def load_models(self, key: str, refresh: bool = False) -> bool:
         with self._models_lock:
-            if self._models:
+            if self._models and not refresh:
                 return True
         result = evren_api.list_models(key)
         if result.ok:
-            self.set_models(result.data.get("data") or [])
+            raw = result.data.get("data") or []
+            self.set_models(raw)
+            self._save_models_cache(raw)
         return result.ok
+
+    def _save_models_cache(self, raw: list[dict]) -> None:
+        # Yalnız herkese açık model kataloğu yazılır; anahtar ya da kişisel bilgi yok.
+        try:
+            self.info.config_dir.mkdir(parents=True, exist_ok=True)
+            temp = self._models_cache.with_suffix(".tmp")
+            temp.write_text(json.dumps(raw, ensure_ascii=False), encoding="utf-8")
+            temp.replace(self._models_cache)
+        except (OSError, TypeError, ValueError):
+            pass
+
+    def _load_models_cache(self) -> bool:
+        try:
+            raw = json.loads(self._models_cache.read_text(encoding="utf-8"))
+            if isinstance(raw, list) and raw:
+                with self._models_lock:
+                    if not self._models:
+                        self._models = models.serialize_models(raw)
+                return True
+        except (OSError, ValueError, TypeError, KeyError):
+            pass
+        return False
+
+    def warm_up(self) -> None:
+        """Pencere açılırken arka planda: son model listesi diskten hemen yüklenir,
+        anahtar okunur (Windows'ta yavaş), EVREN'den güncel liste çekilir."""
+        self._load_models_cache()
+        try:
+            key = keystore.read_key(self.info)
+            if key:
+                self.load_models(key, refresh=True)
+            self._quick_ecosystem_report()
+        except Exception:
+            pass
 
     def find_model(self, model_id: str) -> dict | None:
         with self._models_lock:
@@ -212,7 +256,9 @@ class EvrenUiServer:
 
 def run_desktop_ui(info: PlatformInfo) -> int:
     srv = EvrenUiServer(info)
+    srv._load_models_cache()
     srv.start()
+    threading.Thread(target=srv.warm_up, daemon=True, name="ui-warm-up").start()
     try:
         srv.updater.start()
         return desktop.run(info, srv)

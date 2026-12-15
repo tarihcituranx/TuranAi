@@ -19,6 +19,7 @@ def _saved(server: "EvrenUiServer", key: str, models: list[dict]) -> Response:
     how = keystore.save_key(server.info, key)
     server.pending_key = None
     server.set_models(models)
+    server._save_models_cache(models)
     return 200, {"status": "ok", "storage_method": how, "models": server.public_models()}
 
 

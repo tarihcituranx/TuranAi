@@ -60,6 +60,11 @@ def launch(server: "EvrenUiServer", payload: dict) -> Response:
         server.info, claude_bin, claude_setup.build_settings(server.info, model), workdir,
         f"TuranX Code — {model['id']}", synced_skills=skills.all_claude_skills, permission_mode=mode,
     )
+    # Son kullanılan model, klasör ve (hatırla açıksa) izin bir sonraki açılışta geri gelir.
+    remembered = {"model_id": model["id"], "workdir": str(workdir)}
+    if server.prefs.snapshot().get("remember_permission"):
+        remembered["permission_mode"] = mode
+    server.prefs.update(**remembered)
     return 200, {"status": "ok"}
 
 
@@ -70,6 +75,7 @@ def pick_folder(server: "EvrenUiServer", payload: dict) -> Response:
     picked = dialogs.pick_folder(server.info, server.webview_window, initial, "Çalışma klasörünü seçin")
     if picked:
         server.workdir = Path(picked)
+        server.prefs.update(workdir=str(server.workdir))
     return 200, {"path": picked}
 
 
@@ -77,11 +83,18 @@ def pick_folder(server: "EvrenUiServer", payload: dict) -> Response:
 def prefs(server: "EvrenUiServer", payload: dict) -> Response:
     mode = payload.get("permission_mode")
     remember = payload.get("remember_permission")
+    model_id = payload.get("model_id")
+    if model_id is not None and (not isinstance(model_id, str) or not 0 < len(model_id) <= 200):
+        return error("Geçersiz model adı.")
     if mode is not None and (not isinstance(mode, str) or mode not in claude_setup.PERMISSION_MODES):
         return error("Geçerli bir izin modu seçin.")
     if remember is not None and not isinstance(remember, bool):
         return error("Geçersiz hatırlama değeri.")
-    changes = {name: value for name, value in (("permission_mode", mode), ("remember_permission", remember)) if value is not None}
+    changes = {
+        name: value
+        for name, value in (("permission_mode", mode), ("remember_permission", remember), ("model_id", model_id))
+        if value is not None
+    }
     saved = server.prefs.update(**changes)
     if saved is None:
         return error("Tercih kaydedilemedi.")

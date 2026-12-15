@@ -115,6 +115,7 @@ export function chooseModel(id) {
   if (!id || state.selectedModelId === id) return;
   state.selectedModelId = id;
   updateModelSelection();
+  api("/api/prefs", "POST", { model_id: id }).catch(() => {});
   if (state.step === 5) refreshQuota();
 }
 

@@ -43,6 +43,8 @@ async function init() {
   $("aboutVersion").textContent = version;
   $("brandVersion").textContent = version;
   $("workdirInput").value = state.app.workdir || "";
+  // Son seçilen model listede hâlâ varsa seçili gelir.
+  state.selectedModelId = state.app.prefs?.model_id || null;
   updateRailSkillPill(state.app.ecosystem);
   renderWelcome();
 

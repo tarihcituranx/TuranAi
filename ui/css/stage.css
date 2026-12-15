@@ -471,8 +471,7 @@
   justify-content: space-between;
   gap: 12px;
   flex-shrink: 0;
-  background: rgba(5, 11, 30, 0.92);
-  backdrop-filter: blur(12px);
+  background: #050B1E;
 }
 
 .panel-footer .btn-primary {
