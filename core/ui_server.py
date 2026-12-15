@@ -605,7 +605,7 @@ class EvrenUiServer:
                 rep = ai_ecosystem.sync_skills(self.info)
                 self._ecosystem_cache = rep
                 if rep.imported_skills:
-                    log(f"{len(rep.imported_skills)} mevcut beceri Evren Code'a bağlandı.")
+                    log(f"{len(rep.imported_skills)} mevcut beceri TuranX Code'a bağlandı.")
                 log(f"Toplam aktif beceri sayısı: {len(rep.all_claude_skills)}")
                 progress(100, "Kurulum tamamlandı")
                 return {
@@ -725,11 +725,11 @@ class EvrenUiServer:
                 claude_bin,
                 settings,
                 workdir,
-                f"Evren Code — Ortam Kurulumu ({model_obj['id']})",
+                f"TuranX Code — Ortam Kurulumu ({model_obj['id']})",
                 initial_prompt=prompt,
                 synced_skills=rep.all_claude_skills,
             )
-            return 200, {"status": "launched", "message": "Evren Code ortam kurulum göreviyle yeni pencerede açıldı."}
+            return 200, {"status": "launched", "message": "TuranX Code ortam kurulum göreviyle yeni pencerede açıldı."}
 
         if route == "/api/launch":
             permission_mode = payload.get("permission_mode", "manual")
@@ -751,7 +751,7 @@ class EvrenUiServer:
                 claude_bin,
                 settings,
                 workdir,
-                f"Evren Code — {model_obj['id']}",
+                f"TuranX Code — {model_obj['id']}",
                 synced_skills=rep.all_claude_skills,
                 permission_mode=permission_mode,
             )
@@ -848,7 +848,7 @@ def run_desktop_ui(info: PlatformInfo) -> int:
             import webview
 
             win = webview.create_window(
-                "Evren Code",
+                pi.APP_NAME,
                 srv.launch_url,
                 width=900,
                 height=640,

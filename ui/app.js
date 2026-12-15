@@ -795,7 +795,7 @@
         showFeedback("launchFeedback", res.message || "Başlatılamadı.", true);
         return;
       }
-      showFeedback("launchFeedback", "Evren Code yeni terminal penceresinde açıldı. Bu pencereyi kapatabilirsiniz.");
+      showFeedback("launchFeedback", "TuranX Code yeni terminal penceresinde açıldı. Bu pencereyi kapatabilirsiniz.");
     } catch (err) {
       showFeedback("launchFeedback", `Başlatma hatası: ${err.message}`, true);
     } finally {
@@ -827,7 +827,7 @@
     const line1 = document.createElement("div");
     const strong1 = document.createElement("strong");
     strong1.textContent = `${eco.total_skills || 0} aktif beceri`;
-    line1.append(strong1, ` Evren Code içinde kullanıma hazır.`);
+    line1.append(strong1, ` TuranX Code içinde kullanıma hazır.`);
 
     const line2 = document.createElement("div");
     line2.style.marginTop = "4px";
@@ -1122,9 +1122,9 @@
         scheduled: "Sonraki güncelleme denetimi arka planda yapılacak.",
         checking: "Güncellemeler denetleniyor…",
         installing: `v${result.version} arka planda kuruluyor…`,
-        ready: `v${result.version} kuruldu. Evren Code’u yeniden açınca kullanıma hazır.`,
+        ready: `v${result.version} kuruldu. TuranX Code’u yeniden açınca kullanıma hazır.`,
         unavailable: `v${result.version} için doğrulanabilir paket bekleniyor.`,
-        current: "Evren Code güncel.",
+        current: "TuranX Code güncel.",
         disabled: "Bu kopyada otomatik güncelleme kapalı.",
         error: "Güncelleme tamamlanamadı. Arka planda yeniden denenecek.",
       };
@@ -1369,6 +1369,6 @@
 
   init().catch((err) => {
     $("startupStatus").hidden = false;
-    $("startupStatus").textContent = `Evren Code başlatılamadı. ${err.message}`;
+    $("startupStatus").textContent = `TuranX Code başlatılamadı. ${err.message}`;
   });
 })();

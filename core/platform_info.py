@@ -9,7 +9,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-APP_NAME = "Evren Code"
+APP_NAME = "TuranX Code"
 EXE_STEM = "EvrenCode"
 
 

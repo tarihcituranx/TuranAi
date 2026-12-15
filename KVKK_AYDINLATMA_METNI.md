@@ -2,18 +2,18 @@
 
 | KVKK Aydınlatma Metni Sürüm Bilgisi | Değer |
 | :--- | :--- |
-| **KVKK Metin Sürümü** | `v2.2.1` |
+| **KVKK Metin Sürümü** | `v2.2.2` |
 | **İlk Yayın Tarihi** | `08 Aralık 2026` (`08.12.2026`) |
-| **Son Güncelleme Tarihi** | `10 Aralık 2026` (`10.12.2026`) |
-| **Açık Kaynak Proje Deposu** | `https://github.com/tarihcituranx/evren-code` |
+| **Son Güncelleme Tarihi** | `15 Aralık 2026` (`15.12.2026`) |
+| **Açık Kaynak Proje Deposu** | `https://github.com/tarihcituranx/TuranAi` |
 | **İlişkili Sorumluluk Reddi Belgesi** | [`KULLANIM_KOSULLARI_VE_SORUMLULUK_REDDI.md`](./KULLANIM_KOSULLARI_VE_SORUMLULUK_REDDI.md) |
 
 > **Önemli Ön Bilgilendirme (Tam Bağımsızlık ve Gayriresmî Topluluk Projesi Beyanı):**
-> **Evren Code**, bağımsız yazılım geliştiricisi **Turan KAYA** tarafından bireysel ve ticari olmayan açık kaynaklı bir topluluk aracı olarak sıfırdan kodlanmış **yerel (client-side)** bir kurulum ve başlatma sihirbazıdır.
+> **TuranX Code**, bağımsız yazılım geliştiricisi **Turan KAYA** tarafından bireysel ve ticari olmayan açık kaynaklı bir topluluk aracı olarak sıfırdan kodlanmış **yerel (client-side)** bir kurulum ve başlatma sihirbazıdır.
 >
-> Evren Code, EVREN, SSB, SSYZ, SAYZEK, e-Devlet Kapısı ve Anthropic, PBC’den bağımsız bir projedir.
+> TuranX Code’un EVREN yönetimi, SSB, SSYZ, SAYZEK, e-Devlet Kapısı ve Anthropic, PBC ile resmî veya kurumsal bağı yoktur. Proje bu kuruluşlar adına yürütülmez ve onaylarını taşımaz.
 >
-> Evren Code, Claude Code’u SSB bünyesinde geliştirilen EVREN hizmetine bağlayan yerel bir istemcidir. Geliştirici EVREN platformunu işletmez. Evren Code, API anahtarını kimlik doğrulaması için doğrudan EVREN’e gönderir ve geliştiriciye iletmez. Bu belgenin 5. ve 6. bölümleri geliştiriciyle doğrudan iletişime ilişkin aydınlatmayı içerir. Belge bilgilendirme amacıyla sunulur. Kabul veya açık rıza istenmez.
+> TuranX Code, Claude Code’u SSB bünyesinde geliştirilen EVREN hizmetine bağlayan yerel bir istemcidir. Geliştirici EVREN platformunu işletmez. TuranX Code, API anahtarını kimlik doğrulaması için doğrudan EVREN’e gönderir ve geliştiriciye iletmez. Bu belgenin 5. ve 6. bölümleri geliştiriciyle doğrudan iletişime ilişkin aydınlatmayı içerir. Belge bilgilendirme amacıyla sunulur. Kabul veya açık rıza istenmez.
 
 ---
 
@@ -37,9 +37,9 @@ Bu metinde geçen kısaltmaların tam açılımları ve sistemlerin bağlı oldu
 
 2. **Claude Code CLI (`claude.exe` / `claude`):**
    - **Bağlı Olduğu Şirket:** Amerika Birleşik Devletleri (San Francisco, California) merkezli **Anthropic, PBC** (*Public Benefit Corporation*, `https://www.anthropic.com` / `https://claude.ai`) tarafından geliştirilen komut satırı tabanlı yapay zekâ kodlama ve dosya düzenleme asistanı yazılımıdır.
-   - **Evren Code İçindeki Rolü:** Normal şartlarda Anthropic'in kendi bulutuna bağlanan Claude Code CLI aracı, kendi resmi `ANTHROPIC_BASE_URL` ve `apiKeyHelper` kurumsal geçit ayarları sayesinde **Anthropic bulutu yerine doğrudan Türkiye'deki EVREN LLM Geçidine (`https://evren-llmapi.ssyz.org.tr`)** bağlanacak şekilde yapılandırılır.
+   - **TuranX Code İçindeki Rolü:** Normal şartlarda Anthropic'in kendi bulutuna bağlanan Claude Code CLI aracı, kendi resmi `ANTHROPIC_BASE_URL` ve `apiKeyHelper` kurumsal geçit ayarları sayesinde **Anthropic bulutu yerine doğrudan Türkiye'deki EVREN LLM Geçidine (`https://evren-llmapi.ssyz.org.tr`)** bağlanacak şekilde yapılandırılır.
 
-3. **Evren Code (Bu Açık Kaynak Yazılım):**
+3. **TuranX Code (Bu Açık Kaynak Yazılım):**
    - **Geliştiricisi:** **Turan KAYA** (`tarihcituranx@proton.me`, `https://github.com/tarihcituranx`).
    - **Teknik İşlevi:** Teknik bilgisi olmayan kullanıcıların kendi bilgisayarlarına resmi Claude Code CLI aracını indirmesini, kendi EVREN API anahtarlarını işletim sisteminin şifreli kasasına kaydetmesini ve Claude Code'u EVREN geçidine bağlı olarak tek tıkla başlatmasını sağlayan **ücretsiz, sunucusuz, açık kaynaklı yerel kurulum sihirbazıdır**.
 
@@ -74,12 +74,12 @@ Bu tablo cihazda yapılan işlemleri ve geliştiriciye veri aktarımı olup olma
 
 ## 4. Kullanıcının Bilgisayarından Doğrudan Bağlanılan Bağımsız Veri Sorumluları (KVKK m.8, m.9 ve m.10/1-c)
 
-Evren Code çalıştırıldığında, kullanıcının bilgisayarından geliştirici sunucusuna uğramaksızın **doğrudan** aşağıdaki kurum ve kuruluşların sunucularına HTTPS bağlantısı kurulur. Bu kurum ve kuruluşların her biri kendi sistemlerine ulaşan veriler bakımından **KVKK m.3/1-ı uyarınca ayrı ve bağımsız veri sorumlusudur**:
+TuranX Code çalıştırıldığında, kullanıcının bilgisayarından geliştirici sunucusuna uğramaksızın **doğrudan** aşağıdaki kurum ve kuruluşların sunucularına HTTPS bağlantısı kurulur. Bu kurum ve kuruluşların her biri kendi sistemlerine ulaşan veriler bakımından **KVKK m.3/1-ı uyarınca ayrı ve bağımsız veri sorumlusudur**:
 
 ### 4.1. T.C. Cumhurbaşkanlığı Savunma Sanayii Başkanlığı (SSB) — SSYZ / EVREN Platformu *(Yurt İçi)*
 - **Bağlanılan Sunucular:** `https://evren.ssyz.org.tr` (ve `kimlik.ssb.gov.tr`) ile `https://evren-llmapi.ssyz.org.tr/v1` (`core/evren_api.py` ve `core/claude_setup.py`).
 - **İletilen Veriler:** Kullanıcının kendi ürettiği EVREN API anahtarı (`X-API-Key` / `Authorization`), kullanım şartları sürüm kabulü (`POST /v1/terms/accept`), model ve kota sorguları (`/v1/models`, `/v1/quota`), Claude Code oturumunda asistana gönderilen tüm sohbet/kod istemleri (`/v1/messages`, `/v1/chat/completions`), çalışma klasöründe asistanın okumasına izin verilen dosya içerikleri ve bağlantı IP adresi.
-- **EVREN Tarafındaki Veri İşleme ve KVKK Mekanizması:** EVREN'in resmi *EVREN LLM Gateway — Kullanım Şartları ve Kabul Edilebilir Kullanım Politikası* (`GET /v1/terms/text`, Madde 2–4) uyarınca; istem ve yanıt verileri Türkiye içerisindeki egemen sunucularda 6698 sayılı KVKK kapsamında işlenmekte, içerik güvenliği (`content_guard`, `content_policy`), kredi muhasebesi (`CR`), organizasyon rızası (`llm_corpus_consent`) ve kullanıcı unutulma/silme hakkı (`llm_privacy_tombstone`) mekanizmaları bizzat EVREN / SSB altyapısı tarafından yürütülmektedir. Evren Code, kullanım şartlarını kullanıcı adına gizlice onaylamaz; metni canlı çekip kullanıcıya okutarak açık onayla iletir.
+- **EVREN Tarafındaki Veri İşleme ve KVKK Mekanizması:** EVREN'in resmi *EVREN LLM Gateway — Kullanım Şartları ve Kabul Edilebilir Kullanım Politikası* (`GET /v1/terms/text`, Madde 2–4) uyarınca; istem ve yanıt verileri Türkiye içerisindeki egemen sunucularda 6698 sayılı KVKK kapsamında işlenmekte, içerik güvenliği (`content_guard`, `content_policy`), kredi muhasebesi (`CR`), organizasyon rızası (`llm_corpus_consent`) ve kullanıcı unutulma/silme hakkı (`llm_privacy_tombstone`) mekanizmaları bizzat EVREN / SSB altyapısı tarafından yürütülmektedir. TuranX Code, kullanım şartlarını kullanıcı adına gizlice onaylamaz; metni canlı çekip kullanıcıya okutarak açık onayla iletir.
 - **İlgili Resmi Metinler:**
   - EVREN Portalı ve Kullanım Şartları: `https://evren.ssyz.org.tr/` (`https://evren.ssyz.org.tr/terms`)
   - T.C. Cumhurbaşkanlığı Savunma Sanayii Başkanlığı (SSB) KVKK ve Kurumsal Sayfası: `https://www.ssb.gov.tr`
@@ -97,7 +97,7 @@ T.C. Cumhurbaşkanlığı Siber Güvenlik Başkanlığı e-Devlet Kapısı’nı
 - **İlgili Resmi Metinler:** Anthropic Gizlilik Politikası (`https://www.anthropic.com/legal/privacy`) ve Kullanım Şartları (`https://www.anthropic.com/legal/consumer-terms`).
 
 ### 4.4. GitHub, Inc. *(Yurt Dışı — ABD / KVKK m.9)*
-- **Bağlanılan Sunucular:** Kullanıcının `github.com/tarihcituranx` deposunu ziyaret etmesi, hata bildirimi (Issue) / katkı (Pull Request) açması veya yalnızca `winget` bulunmayan eski Windows 10 cihazlarda kullanıcı "Git kur" komutunu seçtiğinde `https://api.github.com/repos/git-for-windows/git/releases/latest` sürüm sorgusu (`core/bootstrap.py`).
+- **Bağlantı ve veriler:** TuranX Code, sürüm denetimi ve paket indirme için GitHub API’sine ve GitHub’ın paket sunucularına doğrudan bağlanır. GitHub bu bağlantılarda IP adresi ve HTTP istek bilgilerini alır. Depo ziyaretleri, herkese açık hata bildirimleri ve katkılar GitHub üzerinden yürütülür. Kullanıcının başlattığı bazı Git kurulumları da GitHub yayınlarını sorgulayabilir.
 - **İlgili Resmi Metin:** GitHub Genel Gizlilik Beyanı (`https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement`).
 
 ### 4.5. Microsoft Corporation (`winget`) ve Python Software Foundation (`python.org`) *(Yurt Dışı / KVKK m.9 — İsteğe Bağlı)*
@@ -110,11 +110,11 @@ T.C. Cumhurbaşkanlığı Siber Güvenlik Başkanlığı e-Devlet Kapısı’nı
 
 **Toplama yöntemi ve veriler:** Adınız veya kullanıcı adınız, e-posta adresiniz ve mesaj içeriğiniz, geliştiriciye gönderdiğiniz e-posta veya GitHub üzerinden yaptığınız bildirim, katkı ve yorumlar yoluyla elektronik ortamda elde edilir.
 
-**Amaç ve hukuki sebep:** Teknik geri bildirimi değerlendirmek, hataları gidermek ve size cevap vermek için gerekli veriler, temel hak ve özgürlüklerinize zarar verilmemesi şartıyla geliştiricinin meşru menfaati kapsamında işlenir (KVKK m.5/2-f). Kanuni başvuru ve bildirimlere cevap vermek için gerekli veriler, ilgili hukuki yükümlülük kapsamında işlenir (m.5/2-ç).
+**Amaç ve hukuki sebep:** Teknik geri bildirimi değerlendirmek, hataları gidermek ve size cevap vermek için gerekli veriler, temel hak ve özgürlüklerinize zarar verilmemesi şartıyla geliştiricinin meşru menfaati kapsamında işlenir (KVKK m.5/2-f). Kanuni başvuru ve bildirimlere cevap vermek için gerekli veriler hukuki yükümlülük kapsamında işlenir (KVKK m.5/2-ç). Somut bir marka, telif veya içerik iddiasının incelenmesi ve bir hakkın tesisi, kullanılması veya korunması için zorunlu olan bildirim ve dayanak bilgileri bu amaçla işlenir (KVKK m.5/2-e).
 
 **Alıcılar ve aktarım amacı:** İletişim ve yanıtlar, seçtiğiniz kanala göre e-posta hizmet sağlayıcısı (geliştiricinin posta kutusu için Proton Mail) veya GitHub üzerinden iletilir. Herkese açık GitHub bildirim ve yorumları diğer kullanıcılar da görebilir. Kanunen gerekli olduğunda ilgili veriler, yasal yükümlülüğü yerine getirmek için yetkili makamlara iletilebilir.
 
-**Saklama ve haklar:** Geliştiricinin elindeki yazışmalar, ilgili amacın ve varsa yasal saklama yükümlülüğünün gerektirdiği süreyle tutulur. Haklarınız ve başvuru yolları 6. bölümde yer alır.
+**Saklama.** Teknik destek yazışmaları, bildirimi incelemek ve yanıtlamak için gerekli süreyle tutulur. Kanunen saklanması gereken kayıtlar ilgili yükümlülüğün öngördüğü süreyle tutulur. Somut bir uyuşmazlıkta bir hakkın kullanılması veya korunması için zorunlu yazışma ve belgeler, yalnızca o uyuşmazlık için gerekli olduğu sürece ve erişimi bu amaçla sınırlandırılarak muhafaza edilir. İlgili veriyi işlemeyi gerektiren şartların tamamı sona erdiğinde geliştiricinin sorumluluğundaki kayıtlar KVKK m.7 ve ilgili yönetmelik uyarınca silinir, yok edilir veya anonim hâle getirilir.
 
 ---
 
@@ -134,9 +134,13 @@ T.C. Cumhurbaşkanlığı Siber Güvenlik Başkanlığı e-Devlet Kapısı’nı
 haklarına sahiptir.
 
 ### Doğru Muhataba Başvuru Rehberi
-1. **EVREN hesabınız, e-Devlet kimlik doğrulamanız, krediniz (CR) veya yapay zekâya gönderdiğiniz mesaj kayıtlarıyla (`llm_privacy_tombstone` silme talepleri dâhil) ilgili başvurular için:** Bu veriler Evren Code geliştiricisinde bulunmadığından başvurunuzu doğrudan ilgili bağımsız veri sorumlusuna (**T.C. Cumhurbaşkanlığı Savunma Sanayii Başkanlığı / SSYZ EVREN Yönetimi — `ssyz@ssb.gov.tr` / `https://evren.ssyz.org.tr`**) iletmeniz gerekmektedir.
+1. **EVREN hesabınız, e-Devlet kimlik doğrulamanız, krediniz (CR) veya yapay zekâya gönderdiğiniz mesaj kayıtlarıyla (`llm_privacy_tombstone` silme talepleri dâhil) ilgili başvurular için:** Bu veriler TuranX Code geliştiricisinde bulunmadığından başvurunuzu doğrudan ilgili bağımsız veri sorumlusuna (**T.C. Cumhurbaşkanlığı Savunma Sanayii Başkanlığı / SSYZ EVREN Yönetimi — `ssyz@ssb.gov.tr` / `https://evren.ssyz.org.tr`**) iletmeniz gerekmektedir.
 2. **Anthropic (Claude Code CLI) veya GitHub hesap/indirme kayıtlarıyla ilgili başvurular için:** İlgili platformların yukarıda bağlantı verilen resmi gizlilik kanallarına başvurmanız gerekmektedir.
 3. **Geliştiriciyle e-posta veya GitHub yazışmalarına ilişkin başvurular:** Başvuru kanalı hakkında `tarihcituranx@proton.me` adresinden bilgi alabilirsiniz. Resmî başvurular için [Tebliğ’in 5. maddesindeki yöntemler](https://www.kvkk.gov.tr/Icerik/6938/Kurumumuza-Yapilan-Sikayetlerin-Usul-Sartlarina-Iliskin-Kamuoyu-Duyurusu) geçerlidir. E-posta yönteminde daha önce veri sorumlusuna bildirdiğiniz ve kayıtlı olan adresinizi kullanın. Usulüne uygun başvurular KVKK m.13 uyarınca en geç 30 gün içinde yanıtlanır. Kanunda belirtilen ücret istisnası ve m.14 kapsamındaki şikâyet hakkı saklıdır.
+
+### Silme veya yok etme talebi nasıl değerlendirilir?
+
+Başvuru, talebe konu veriler ve her veri için geçerli işleme şartları bakımından incelenir. Şartların tamamı sona ermişse mevzuata uygun imha işlemi yapılır. Geçerli bir işleme şartı devam ediyorsa ilgili veriler açısından gerekçesi açıklanır. Geliştiricinin aktardığı ve imha koşulları oluşan kişisel veriler için, aktarım yapılan üçüncü kişiye bildirim yapılır ve mevzuatın gerektirdiği işlemlerin yerine getirilmesi sağlanır. Sonuç, talebin niteliğine göre en kısa sürede ve en geç 30 gün içinde bildirilir. [Kişisel verilerin silinmesi, yok edilmesi veya anonim hâle getirilmesi hakkında yönetmelik](https://www.kvkk.gov.tr/Icerik/5441/KISISEL-VERILERIN-SILINMESI-YOK-EDILMESI-VEYA-ANONIM-HALE-GETIRILMESI-HAKKINDA-YONETMELIK)
 
 ---
 
@@ -144,6 +148,7 @@ haklarına sahiptir.
 
 | KVKK Sürümü | Yayın / Güncelleme Tarihi | Değişiklik Özeti |
 | :--- | :--- | :--- |
+| `v2.2.2` | `15.12.2026` | Saklama ve imha koşulları, içerik bildirimlerine ilişkin hukuki sebep ve GitHub güncelleme bağlantısı açıklandı. |
 | `v2.2.1` | `10.12.2026` | Geliştiriciyle iletişime ilişkin aydınlatmanın kapsamı, veri akışı ve başvuru yolları açıklığa kavuşturuldu. |
 | `v2.2.0` | `08.12.2026` | Tam kısaltmalar sözlüğü (`SSB`, `SSYZ = Savunma Sanayii Yapay Zekâ Platformu`, `SAYZEK`), KVKK sürüm/yürürlük bilgi tablosu ve kullanıcı sorumluluğu / geliştirici sorumsuzluk kaydı (`TCK m.20/1`, `TBK m.294`) eklendi. |
 | `v2.1.0` | `08.12.2026` | EVREN Platformunun bağlı olduğu T.C. Cumhurbaşkanlığı Savunma Sanayii Başkanlığı (SSB), SSYZ ve SAYZEK kurumsal kimlikleri, resmi EVREN LLM Gateway Kullanım Şartları (`v1`) veri işleme mekanizmaları ve tüm üçüncü taraf kurum unvanları açıkça eklendi. |

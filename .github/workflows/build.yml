@@ -1,4 +1,4 @@
-name: Evren Code derle
+name: TuranX Code derle
 on:
   workflow_dispatch:
   push:

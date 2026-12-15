@@ -69,7 +69,7 @@ class _GitHubRedirect(urllib.request.HTTPRedirectHandler):
 def latest_release(asset_name: str, current_version: str) -> Release | None:
     request = urllib.request.Request(
         f"https://api.github.com/repos/{REPOSITORY}/releases/latest",
-        headers={"Accept": "application/vnd.github+json", "User-Agent": "EvrenCode-Updater"},
+        headers={"Accept": "application/vnd.github+json", "User-Agent": "TuranXCode-Updater"},
     )
     opener = urllib.request.build_opener(_GitHubRedirect({"api.github.com"}))
     try:
@@ -238,7 +238,7 @@ def launch_prepared(info: PlatformInfo, args: list[str]) -> int | None:
             env = {**os.environ, "PYINSTALLER_RESET_ENVIRONMENT": "1"}
             return subprocess.call(_command(entry, args), env=env)
     except OSError:
-        _LOG.warning("Hazırlanan Evren Code sürümü başlatılamadı.", exc_info=True)
+        _LOG.warning("Hazırlanan TuranX Code sürümü başlatılamadı.", exc_info=True)
         return None
 
 
@@ -315,7 +315,7 @@ def _prepare_release(info: PlatformInfo, release: Release, versions: Path, asset
 
 
 def _desktop_notice(info: PlatformInfo, message: str) -> None:
-    title = "Evren Code"
+    title = "TuranX Code"
     if info.key == "windows" and info.powershell_exe:
         script = """
 Add-Type -AssemblyName System.Windows.Forms
@@ -324,7 +324,7 @@ $icon = New-Object System.Windows.Forms.NotifyIcon
 try {
     $icon.Icon = [System.Drawing.SystemIcons]::Information
     $icon.Visible = $true
-    $icon.ShowBalloonTip(5000, 'Evren Code', $env:EVREN_UPDATE_MESSAGE, [System.Windows.Forms.ToolTipIcon]::Info)
+    $icon.ShowBalloonTip(5000, 'TuranX Code', $env:EVREN_UPDATE_MESSAGE, [System.Windows.Forms.ToolTipIcon]::Info)
     Start-Sleep -Seconds 8
 } finally {
     $icon.Dispose()
@@ -333,7 +333,7 @@ try {
         command = [str(info.powershell_exe), "-NoProfile", "-NonInteractive", "-Command", script]
     elif info.key == "macos":
         command = ["osascript", "-e", "on run argv", "-e",
-                   'display notification (item 1 of argv) with title "Evren Code"', "-e", "end run", message]
+                   'display notification (item 1 of argv) with title "TuranX Code"', "-e", "end run", message]
     else:
         command = ["notify-send", "--app-name", title, "--icon", str(resource_path("assets/evren-48.png")), title, message]
     try:
@@ -424,7 +424,7 @@ class AutomaticUpdater:
                     self._check(versions)
                 except (OSError, ValueError, TypeError, KeyError, RuntimeError, zipfile.BadZipFile,
                         subprocess.SubprocessError):
-                    _LOG.warning("Otomatik Evren Code güncellemesi tamamlanamadı.", exc_info=True)
+                    _LOG.warning("Otomatik TuranX Code güncellemesi tamamlanamadı.", exc_info=True)
                     pending = self._pending(versions)
                     self._status = {"status": "ready", "version": pending[0]} if pending else {"status": "error"}
                     delay = _RETRY_INTERVAL
@@ -465,7 +465,7 @@ class AutomaticUpdater:
                 self._notice(f"v{release.version} bulundu. İndirme ve kurulum arka planda başladı.")
             _prepare_release(self.info, release, versions, self.asset)
             pending = (release.version, _entrypoint(versions / release.version, self.asset))
-            self._notice(f"v{release.version} kuruldu. Evren Code’u yeniden açınca yeni sürüm devreye girecek.")
+            self._notice(f"v{release.version} kuruldu. TuranX Code’u yeniden açınca yeni sürüm devreye girecek.")
             _prune_versions(versions, self.asset, self.info)
         if pending:
             self._status = {"status": "ready", "version": pending[0]}

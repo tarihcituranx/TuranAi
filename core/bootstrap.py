@@ -107,7 +107,7 @@ def write_bootstrap_md(
     tools: list[DevToolStatus],
     clis: list[ai_ecosystem.AiCliInfo],
 ) -> Path:
-    """Mevcut AI CLI veya Evren Code'un adım adım uygulayacağı dinamik ortam kurulum belgesi (gizli veri içermez)."""
+    """Mevcut AI CLI veya TuranX Code'un adım adım uygulayacağı dinamik ortam kurulum belgesi (gizli veri içermez)."""
     workdir.mkdir(parents=True, exist_ok=True)
     md_path = workdir / "ORTAM_KURULUMU.md"
 
@@ -123,7 +123,7 @@ def write_bootstrap_md(
     cli_lines = (
         [f"- **{c.name}**: `{c.path}` (Beceri dizini: `{c.skill_dir}`)" for c in installed_clis]
         if installed_clis
-        else ["- Ek AI CLI bulunamadı (Evren Code / Claude Code birincil asistan)."]
+        else ["- Ek AI CLI bulunamadı (TuranX Code / Claude Code birincil asistan)."]
     )
 
     if info.key == "windows":
@@ -142,13 +142,13 @@ def write_bootstrap_md(
         skills_preview += f" (+{len(ecosystem.all_claude_skills) - 25} diğer)"
 
     content = (
-        "# Evren Code — Otomatik Geliştirici Ortamı Kurulum Görevi\n\n"
-        "Bu belge Evren Code tarafından bilgisayardaki eksik kodlama araçlarını **adım adım, yönetici izni (UAC) "
+        "# TuranX Code — Otomatik Geliştirici Ortamı Kurulum Görevi\n\n"
+        "Bu belge TuranX Code tarafından bilgisayardaki eksik kodlama araçlarını **adım adım, yönetici izni (UAC) "
         "çıkarmadan** kurmak ve doğrulamak için üretilmiştir.\n\n"
         "## 1. Sistem Özeti\n"
         f"- **İşletim Sistemi:** {info.label} ({info.native_arch})\n"
         f"- **Ortak Beceri Merkezi:** `{ecosystem.shared_hub}`\n"
-        f"- **Evren Code Aktif Beceri Sayısı:** {len(ecosystem.all_claude_skills)} (`{skills_preview}`)\n\n"
+        f"- **TuranX Code Aktif Beceri Sayısı:** {len(ecosystem.all_claude_skills)} (`{skills_preview}`)\n\n"
         "## 2. Tespit Edilen AI Araçları\n"
         + "\n".join(cli_lines)
         + "\n\n## 3. Kodlama Araçları Durumu\n"
@@ -191,7 +191,7 @@ def launch_external_ai_bootstrap(
             cli.path,
             info.config_dir / "settings.json",
             workdir,
-            f"Evren Code Ortam Kurucu — {cli.name}",
+            f"TuranX Code Ortam Kurucu — {cli.name}",
             initial_prompt=prompt,
         )
         return
@@ -260,7 +260,7 @@ def _direct_windows_fallback_install(info: PlatformInfo, tool_id: str, log: Call
 
         if tool_id == "git":
             log("winget bulunamadı; resmî Git for Windows sürümü sorgulanıyor...")
-            req = urllib.request.Request(GIT_RELEASES_API, headers={"User-Agent": "EvrenCode/2.0"})
+            req = urllib.request.Request(GIT_RELEASES_API, headers={"User-Agent": "TuranXCode/2.0"})
             with urllib.request.urlopen(req, timeout=25) as r:
                 rel = json.loads(r.read().decode("utf-8"))
             arch_tag = "arm64.exe" if info.native_arch == "arm64" else "64-bit.exe"

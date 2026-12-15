@@ -1,63 +1,55 @@
-# Evren Code
+# TuranX Code
 
-Evren Code, **Turan Kaya** tarafından geliştirilen bağımsız bir model ve oturum yöneticisidir. Uygulama Claude Code CLI’yi kullanıcının kendi EVREN hesabıyla başlatır. Model seçimi, izin modu, kota ve yerel sohbet yedekleri için bir masaüstü arayüzü sunar.
+Kendi EVREN hesabınızla Claude Code oturumları açabileceğiniz bağımsız, açık kaynaklı bir masaüstü uygulaması. Modeli, çalışma klasörünü ve oturum izinlerini seçebilir, kotanızı takip edebilir ve sohbetlerinizi cihazınızda yedekleyebilirsiniz.
 
-Evren Code, Claude Code’u MCP üzerinden çalıştırmaz. Resmî Claude Code CLI’sini bir ayar dosyasıyla EVREN API adresine yönlendirir: yanıtları EVREN kataloğundan seçilen model üretir; komutlar, terminal arayüzü ve izin bayrakları Claude Code’e aittir. Anthropic’in resmî modelleri kullanılmaz.
+[Son sürümü indir](https://github.com/tarihcituranx/TuranAi/releases/latest) · [Sorun bildir veya öneri gönder](https://github.com/tarihcituranx/TuranAi/issues)
 
-Evren Code gayriresmî bir topluluk projesidir. EVREN, SSYZ, SAYZEK, Savunma Sanayii Başkanlığı ve Anthropic ile kurumsal ilişkisi veya bu kuruluşlardan alınmış bir onayı yoktur. Ürün adları ilgili hak sahiplerine aittir.
+> **Bağımsızlık beyanı.** TuranX Code, [Turan Kaya (tarihcituranx)](https://github.com/tarihcituranx) tarafından geliştirilir. SSB, SSYZ, SAYZEK, EVREN yönetimi, e-Devlet Kapısı ve Anthropic ile resmî veya kurumsal bağı yoktur. Uygulama bu kuruluşlar adına sunulmaz ve onaylarını taşımaz.
 
 ## Kurulum
 
-- **Windows x64** için doğrulanmış paketleri [GitHub yayımlarından](https://github.com/tarihcituranx/TuranAi/releases) edinin. Uygulama, gerekirse Claude Code CLI kurulumuna yönlendirir.
-- **Linux ve macOS** için yayımdaki kaynak paketini açıp Python 3.12 ile aşağıdaki komutları çalıştırın. Linux’ta yerel GTK penceresi için PyGObject ve WebKitGTK gerekir. Bu bileşenler bulunamadığında uygulama yerel arayüzü tarayıcıda açar.
-- Desteklenen ortamlarda Claude Code’u ayrıca [resmî Anthropic talimatlarıyla](https://code.claude.com/docs/en/overview) kurabilirsiniz.
+**Windows x64** için [son sürümün](https://github.com/tarihcituranx/TuranAi/releases/latest) **TuranX Code Windows x64** paketini çalıştırın. Claude Code CLI eksikse uygulama sizi kurulum adımına yönlendirir.
+
+**Linux ve macOS** için aynı sayfadaki **TuranX Code kaynak paketi** arşivini açın. Arşivdeki uygulama dizininde Python 3.12 ile şu komutları çalıştırın.
 
 ```sh
-python3 -m venv --system-site-packages .venv
+python3.12 -m venv --system-site-packages .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python main.py
 ```
 
-## Model, kota ve oturumlar
+Linux’ta PyGObject ve WebKitGTK varsa uygulama yerel pencere açar. Bu bileşenler bulunmadığında yerel arayüz tarayıcıda açılır.
 
-- Model seçicisinde araç çağrısını destekleyen sohbet modelleri bulunur. Özellikler EVREN model kataloğundan okunur. Parametre sayısı kayıtta yoksa model adında açıkça belirtilen değer ayrıca işaretlenir.
-- Kota paneli hesap ve model limitlerini gösterir. Pencere dolduğunda sayaç görünür. Uygulama açılışta ve açıkken saatte bir kota sorgular.
-- **Plan** modu dosyaları incelemek ve çalışma planı hazırlamak içindir. **Onaylı** modda Claude Code izin isteyen işlemleri kullanıcıya sorabilir. **Tam yetki** Claude Code izin sorularını atlar. Komutlar işletim sistemi hesabının erişimiyle çalışır. [Claude Code izin belgeleri](https://code.claude.com/docs/en/permissions)
-- Sistem tepsisinde son seçili model, günlük kota ve son sorgulama zamanı görünür. Yerel kullanım istatistikleri Claude Code sohbet kayıtlarından hesaplanır. EVREN’in faturalama veya hesap geçmişiyle bire bir eşleşmeyebilir. Windows ve macOS tepsi konumunu işletim sistemi yönetir.
-- Cinnamon panel göstergesini etkinleştirmek için `evren-code --install-panel` çalıştırılabilir. Bunun için Evren Code’un `~/.local/bin/evren-code` yolunda bir başlatıcısı olmalıdır.
-- **Sohbet yedeği**, Claude Code’un etkin yapılandırma dizinindeki JSONL kayıtlarını AES-256 şifreli ZIP’e alır. Arşivdeki `sohbetler.tar.gz` dosyası sohbetleri ve dizin yapısını içerir. Yedek dosyası seçilen yerel klasöre yazılır.
+## Neler yapabilirsiniz?
 
-## Sürümler ve güvenlik
+- **Model ve oturum seçin.** EVREN kataloğundan Claude Code’un araç çağrılarını destekleyen bir sohbet modeli seçin. **Plan** inceleme ve planlama içindir. **Onaylı** modda Claude Code izin isteyen işlemleri sorabilir. **Tam yetki** bu izin sorularını atlar. [Claude Code izin belgeleri](https://code.claude.com/docs/en/permissions)
+- **Kotayı takip edin.** Uygulama hesap ve model limitlerini gösterir. Cinnamon’da saatin yanındaki gösterge kalan günlük kotayı sayı ve yüzde olarak gösterir. Açılır menüde seçili model, sıfırlanmaya kalan süre ve yerel Claude Code kullanımı görünür. Göstergeyi kurmak için `~/.local/bin/evren-code` başlatıcısı mevcutken `evren-code --install-panel` çalıştırın.
+- **Sohbetleri yedekleyin.** Claude Code oturum kayıtlarını kendi seçtiğiniz klasöre AES-256 şifreli ZIP olarak aktarın. Yerel kullanım istatistikleri bu kayıtlardan hesaplanır. Faturalama ve hesap geçmişi EVREN üzerinden yönetilir.
 
-Evren Code açılışta ve açık kaldığı sürece GitHub sürümlerini arka planda denetler. Evren Code veya panel göstergesi çalışırken yeni sürüm bulunduğunda ve kurulum tamamlandığında masaüstü bildirimi gösterilir. Uygulama yeni paketin boyutunu ve SHA-256 özetini doğrular, paketi kullanıcı hesabına ait bir dizinde kurar. Uygulamayı bir sonraki açışınızda yeni sürüm devreye girer. Açık oturumlar çalışmaya devam eder. İndirme dosyaları kurulum tamamlandığında silinir. Kullanımdan çıkan eski otomatik kurulumlar sonraki denetimde temizlenir. İlerleme ve kurulu sürüm **Hakkında** bölümünde görünür.
+## Otomatik güncellemeler
 
-Otomatik güncelleme v2.3.3 ve sonraki dağıtım paketlerinde çalışır. Daha eski bir sürüm kullanıyorsanız otomatik güncellemeye geçmek için güncel paketi bir kez kurun. Git geliştirme kopyalarında otomatik güncelleme kapalıdır.
+TuranX Code, GitHub sürümlerini arka planda denetler. Yeni bir paket bulunduğunda indirme başlar. Uygulama paketin boyutunu ve SHA-256 özetini doğrulayıp kurulumu tamamlar. İndirme başladığında ve kurulum bittiğinde masaüstü bildirimi gösterilir. Yeni sürüm, TuranX Code’u bir sonraki açışınızda devreye girer. Kurulum artıkları ve kullanımdan çıkan eski otomatik kurulumlar temizlenir.
 
-API anahtarı işletim sisteminin güvenli kasasında tutulur. Linux’ta kasa kullanılamazsa uygulama yalnızca kullanıcıya açık bir dosyaya geçebilir. Kayıtlı anahtarı görüntülemek için işletim sistemi parolası doğrulanır. EVREN anahtarını ve sohbet içeriğini GitHub yedeğine, hata raporuna veya yerel ayar dosyalarını içeren bir commit’e eklemeyin. `.gitignore` anahtar, günlük, sohbet, yedek, sanal ortam ve derleme dosyalarını dışarıda tutar.
+**Evren Code’dan geçiş.** Projenin yeni adı TuranX Code. v2.3.3 ve sonraki dağıtım paketleri otomatik güncellenebilir. Daha eski sürümlerden geçmek için güncel paketi bir kez kurun. Mevcut ayarların ve otomatik güncellemelerin çalışması için `evren-code` başlatıcısı ve paketlerin teknik dosya adları korunur. Git geliştirme kopyalarında otomatik güncelleme kapalıdır.
+
+## Bağlantı ve gizlilik
+
+TuranX Code, bilgisayarınızdaki Claude Code CLI’yi bir ayar dosyasıyla EVREN API’ye yönlendirir. Yanıtları seçtiğiniz EVREN modeli üretir. Terminali, araç çağrılarını ve izinleri Claude Code yönetir. API anahtarı kimlik doğrulaması için doğrudan EVREN’e gönderilir ve cihazınızda saklanır. Linux’ta işletim sistemi kasası kullanılamazsa anahtar, yalnızca hesabınıza açık bir yerel dosyada tutulur.
+
+- [Gizlilik politikası](PRIVACY.md)
+- [KVKK aydınlatma metni](KVKK_AYDINLATMA_METNI.md)
+- [Kullanım koşulları ve sorumluluk sınırları](KULLANIM_KOSULLARI_VE_SORUMLULUK_REDDI.md)
+- [MIT lisansı ve üçüncü taraf marka notu](LICENSE)
+
+## Geliştirme
+
+Kurulum bölümündeki sanal ortamı oluşturduktan sonra şu komutlarla yerel kontrolleri çalıştırabilirsiniz.
 
 ```sh
-python main.py --version
-python main.py --selftest
-python main.py --api doctor
-python -m pytest -q
+.venv/bin/python -m pip install pytest
+.venv/bin/python -m pytest -q
+.venv/bin/python main.py --selftest
+.venv/bin/python main.py --version
 ```
 
-## Tam metinler
-
-- [Kullanım koşulları ve sorumluluk reddi](KULLANIM_KOSULLARI_VE_SORUMLULUK_REDDI.md)
-- [KVKK aydınlatma metni](KVKK_AYDINLATMA_METNI.md)
-- [Gizlilik politikası](PRIVACY.md)
-- [MIT lisansı ve marka istisnası](LICENSE)
-
-## Resmî kaynaklar
-
-- [EVREN portalı](https://evren.ssyz.org.tr/) ve [EVREN API şeması](https://evren-llmapi.ssyz.org.tr/openapi.json)
-- [Savunma Sanayii Başkanlığı’nın EVREN tanıtım duyurusu](https://www.ssb.gov.tr/haber/turk-savunma-sanayiinde-bu-hafta-neler-oldu-2026-07-07)
-- [Anthropic Claude Code belgeleri](https://code.claude.com/docs/en/overview)
-- [Kişisel Verileri Koruma Kurumu](https://www.kvkk.gov.tr/)
-
-## Geliştirici
-
-Turan Kaya, tarih araştırmalarının yanı sıra açık kaynak projeleriyle ilgileniyor. 3x-ui ve EasyEffects’e Türkçe çeviri katkısı yapıyor. Hakkında daha fazla bilgi ve diğer çalışmaları için [GitHub profiline](https://github.com/tarihcituranx) bakabilirsiniz.
-
-[GitHub](https://github.com/tarihcituranx) / [X](https://x.com/turanka1919) / [Instagram](https://www.instagram.com/tarihcituranx) / [Sorun bildir veya öneri yaz](https://github.com/tarihcituranx/TuranAi/issues)
+Teknik kaynaklar için [EVREN API şeması](https://evren-llmapi.ssyz.org.tr/openapi.json) ve [Claude Code belgeleri](https://code.claude.com/docs/en/overview) kullanılabilir.

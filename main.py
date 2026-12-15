@@ -1,4 +1,4 @@
-"""Evren Code — kurulum sihirbazı, başlatıcı ve gömülü `--api` CLI giriş noktası."""
+"""TuranX Code — kurulum sihirbazı, başlatıcı ve gömülü `--api` CLI giriş noktası."""
 from __future__ import annotations
 
 import ctypes
@@ -116,6 +116,10 @@ def run(info: pi.PlatformInfo, args: list[str]) -> int:
         return system_tray.run_tray(info)
     try:
         system_tray.launch_background(info)
+    except OSError:
+        pass
+    try:
+        claude_setup.refresh_windows_shortcuts(info)
     except OSError:
         pass
     return ui_server.run_desktop_ui(info)

@@ -6,6 +6,7 @@ const { Gio, GLib, Pango, St } = imports.gi;
 const LAUNCHER = GLib.build_filenamev([GLib.get_home_dir(), ".local", "bin", "evren-code"]);
 const CONFIG = GLib.build_filenamev([GLib.get_user_config_dir(), "evren-code"]);
 const CACHE = "panel-status.json";
+const APP_NAME = "TuranX Code";
 const SHORT_PERIODS = { day: "Bugün", hour: "Son 1 saat" };
 const OTHER_PERIODS = { week: "Bu hafta", month: "Bu ay", year: "Bu yıl" };
 const NUMBER = new Intl.NumberFormat("tr-TR");
@@ -142,11 +143,11 @@ class EvrenStatus extends Applet.TextIconApplet {
         this.feedback = label("evren-panel-secondary");
         footer.add(this.feedback);
         this.menu.addAction("Kotayı yenile", () => this.refresh());
-        this.menu.addAction("Evren Code’u aç", () => {
+        this.menu.addAction("TuranX Code’u aç", () => {
             try {
                 Gio.Subprocess.new([LAUNCHER], Gio.SubprocessFlags.NONE);
             } catch (error) {
-                this.feedback.text = "Evren Code başlatılamadı.";
+                this.feedback.text = "TuranX Code başlatılamadı.";
                 global.logError(error);
             }
         });
@@ -199,13 +200,13 @@ class EvrenStatus extends Applet.TextIconApplet {
         const remaining = s.daily_remaining_tokens;
         this.ratio = quotaRatio(remaining, s.daily_limit_tokens);
         const share = percent(this.ratio);
-        const compact = Number.isFinite(remaining) && remaining >= 0 ? COMPACT.format(remaining) : "EVREN";
+        const compact = Number.isFinite(remaining) && remaining >= 0 ? COMPACT.format(remaining) : APP_NAME;
         const panelShare = this.ratio > 0 && this.ratio < 0.01 ? "<%1" : share;
         this.set_applet_label(panelShare ? `${compact} (${panelShare})` : compact);
         this.quotaMeter.queue_repaint();
         const checked = lastCheck(s.checked_at);
         const tooltip = [
-            "Evren Code",
+            APP_NAME,
             `Günlük kalan: ${tokens(remaining)}${share ? ` (${share})` : ""}`,
             s.model ? `Model: ${s.model}` : "",
             checked ? `Son sorgu: ${checked}` : "",
@@ -220,7 +221,7 @@ class EvrenStatus extends Applet.TextIconApplet {
         this.context.text = tokens(s.context_length);
         for (const [key, value] of Object.entries(this.usage)) value.text = tokens(s.usage?.[key]?.tokens);
         this.feedback.text = this.running ? "Kota yenileniyor…"
-            : s.has_key === false ? "Kota için Evren Code’da hesabını bağla."
+            : s.has_key === false ? "Kota için TuranX Code’da hesabını bağla."
             : s.refresh_error ? "Kota yenilenemedi. Son kayıt gösteriliyor."
             : checked ? `Son sorgu ${checked}` : "Henüz kota bilgisi alınmadı.";
     }

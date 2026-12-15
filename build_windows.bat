@@ -1,5 +1,5 @@
 @echo off
-REM Evren Code v2 - Windows tek dosya EXE derleme (Python 3.10+ 64-bit kurulu olmalı)
+REM TuranX Code v2 - Windows tek dosya EXE derleme (Python 3.10+ 64-bit kurulu olmalı)
 python -m pip install -r requirements.txt || goto :err
 python main.py --selftest || goto :err
 python -m PyInstaller --noconfirm --clean --onefile --windowed ^

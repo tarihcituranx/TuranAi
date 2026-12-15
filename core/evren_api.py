@@ -45,7 +45,7 @@ def call(
     headers = {
         "X-API-Key": key,
         "Accept": "application/json",
-        "User-Agent": "EvrenCode/2.0",
+        "User-Agent": "TuranXCode/2.0",
     }
     body = None
     if payload is not None:
@@ -180,7 +180,7 @@ def _resolve_cli_key(info: pi.PlatformInfo) -> str:
     key = keystore.read_key(info) or keystore.clean_key(os.environ.get("EVREN_API_KEY", ""))
     if not key:
         raise RuntimeError(
-            "EVREN API anahtarı bulunamadı. Evren Code sihirbazından anahtarınızı kaydedin "
+            "EVREN API anahtarı bulunamadı. TuranX Code sihirbazından anahtarınızı kaydedin "
             "ya da EVREN_API_KEY ortam değişkenini tanımlayın."
         )
     return key
@@ -247,7 +247,7 @@ def _cli_doctor(info: pi.PlatformInfo) -> int:
 def run_cli(argv: list[str], info: pi.PlatformInfo | None = None) -> int:
     """Gömülü EVREN API CLI çalıştırıcısı (`EvrenCode.exe --api <komut>`)."""
     info = info or pi.detect()
-    parser = argparse.ArgumentParser(prog="EvrenCode --api", description="EVREN LLM API yardımcısı")
+    parser = argparse.ArgumentParser(prog=f"{pi.APP_NAME} --api", description="EVREN LLM API yardımcısı")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("overview", help="Canlı kota ve atanmış modelleri getir")
     sub.add_parser("models", help="Atanmış modelleri listele")

@@ -10,19 +10,30 @@ from datetime import datetime
 from pathlib import Path
 
 from . import panel_status, updates
-from .platform_info import PlatformInfo, no_window_flags, resource_path, try_file_lock
+from .platform_info import APP_NAME, PlatformInfo, no_window_flags, resource_path, try_file_lock
 
 _CINNAMON_ID = "evren-status@tarihcituranx"
+
+
+def _copy_cinnamon_applet(dest: Path) -> bool:
+    dest.mkdir(parents=True, exist_ok=True)
+    changed = False
+    sources = {name: f"ui/cinnamon-status/{name}" for name in ("applet.js", "metadata.json", "stylesheet.css")}
+    sources["icon.png"] = "assets/evren-48.png"
+    for name, resource in sources.items():
+        source = resource_path(resource)
+        target = dest / name
+        if not target.is_file() or target.read_bytes() != source.read_bytes():
+            shutil.copy2(source, target)
+            changed = True
+    return changed
 
 
 def install_cinnamon(info: PlatformInfo) -> None:
     from gi.repository import Gio, GLib
 
     dest = Path(GLib.get_user_data_dir()) / "cinnamon" / "applets" / _CINNAMON_ID
-    dest.mkdir(parents=True, exist_ok=True)
-    for name in ("applet.js", "metadata.json", "stylesheet.css"):
-        shutil.copy2(resource_path(f"ui/cinnamon-status/{name}"), dest / name)
-    shutil.copy2(resource_path("assets/evren-48.png"), dest / "icon.png")
+    _copy_cinnamon_applet(dest)
 
     settings = Gio.Settings.new("org.cinnamon")
     entries = settings.get_strv("enabled-applets")
@@ -59,7 +70,15 @@ def _command() -> list[str]:
 
 
 def launch_background(info: PlatformInfo) -> None:
-    if info.key in {"windows", "macos"}:
+    if info.key == "linux" and "cinnamon" in os.environ.get("XDG_CURRENT_DESKTOP", "").casefold():
+        dest = info.install_dir.parent / "cinnamon" / "applets" / _CINNAMON_ID
+        if (dest / "applet.js").is_file() and _copy_cinnamon_applet(dest):
+            subprocess.Popen(
+                ["gdbus", "call", "--session", "--dest", "org.Cinnamon", "--object-path", "/org/Cinnamon",
+                 "--method", "org.Cinnamon.ReloadXlet", _CINNAMON_ID, "APPLET"],
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            )
+    elif info.key in {"windows", "macos"}:
         subprocess.Popen(
             _command() + ["--panel-tray"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL, creationflags=no_window_flags(),
@@ -96,7 +115,7 @@ def _show_tray(info: PlatformInfo, tray, image) -> int:
         return f"{number(data.get('tokens'))} token" + (f" · {model}" if model else "")
 
     menu = tray.Menu(
-        item("Evren Code'u aç", lambda: subprocess.Popen(_command(), env={**os.environ, "PYINSTALLER_RESET_ENVIRONMENT": "1"}), default=True),
+        item(f"{APP_NAME}’u aç", lambda: subprocess.Popen(_command(), env={**os.environ, "PYINSTALLER_RESET_ENVIRONMENT": "1"}), default=True),
         item(lambda _: f"Model   {status.get('model') or '—'}", None, enabled=False),
         item(lambda _: f"Bağlam   {number(status.get('context_length'))} token", None, enabled=False),
         item(lambda _: f"Günlük kalan   {number(status.get('daily_remaining_tokens'))} token", None, enabled=False),
@@ -110,7 +129,7 @@ def _show_tray(info: PlatformInfo, tray, image) -> int:
         item("Göstergeyi kapat", lambda icon, _: icon.stop()),
     )
     with image.open(resource_path("assets/evren-48.png")) as logo:
-        icon = tray.Icon("Evren Code", logo.copy(), "Evren Code", menu)
+        icon = tray.Icon(APP_NAME, logo.copy(), APP_NAME, menu)
 
     def refresh():
         nonlocal status
@@ -118,7 +137,7 @@ def _show_tray(info: PlatformInfo, tray, image) -> int:
             return
         try:
             status = panel_status.refresh(info)
-            title = f"EVREN {number(status.get('daily_remaining_tokens'))} token"
+            title = f"{APP_NAME}\nEVREN kotası: {number(status.get('daily_remaining_tokens'))} token"
             icon.title = title
             if not stopped.is_set():
                 icon.update_menu()

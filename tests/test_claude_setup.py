@@ -85,6 +85,16 @@ def test_32bit_windows_rejected_with_clear_turkish_error(tmp_path: Path):
         claude_setup.install_claude(info, log=lambda _: None)
 
 
+def test_default_workdir_uses_the_new_name_and_preserves_existing_projects(tmp_path: Path):
+    info = _win_info(tmp_path)
+    documents = info.home / "Documents"
+    previous = documents / "Evren Code"
+    previous.mkdir(parents=True)
+    assert claude_setup.default_workdir(info) == previous
+    previous.rmdir()
+    assert claude_setup.default_workdir(info) == documents / "TuranX Code"
+
+
 def test_prepare_claude_onboarding_preserves_existing_and_recovers_corrupt(tmp_path: Path):
     info = _win_info(tmp_path)
     workdir = info.home / "Documents" / "Evren Code"

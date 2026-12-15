@@ -29,7 +29,7 @@ def _ps_exe(info: PlatformInfo) -> str:
 
 
 def _http_get_bytes(url: str, timeout: int = 30) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": "EvrenCode/2.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "TuranXCode/2.0"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.read()
 
@@ -70,7 +70,7 @@ def _direct_install_claude(
     for attempt in range(1, 4):
         try:
             log(f"Claude Code indiriliyor (deneme {attempt}/3)...")
-            req = urllib.request.Request(bin_url, headers={"User-Agent": "EvrenCode/2.0"})
+            req = urllib.request.Request(bin_url, headers={"User-Agent": "TuranXCode/2.0"})
             hasher = hashlib.sha256()
             downloaded = 0
             last_pct = -1
@@ -240,31 +240,13 @@ def persist_self_and_shortcuts(info: PlatformInfo, log: Callable[[str], None] | 
         if current_exe != target_exe.resolve():
             shutil.copy2(current_exe, target_exe)
             if log:
-                log(f"Evren Code kalıcı klasöre yerleştirildi: {target_exe}")
+                log(f"TuranX Code kalıcı klasöre yerleştirildi: {target_exe}")
     except OSError:
         target_exe = current_exe
 
-    exe_lit = keystore.ps_single_quote(str(target_exe))
-    wd_lit = keystore.ps_single_quote(str(target_exe.parent))
-    ps_lnk = (
-        "$ErrorActionPreference = 'SilentlyContinue'; "
-        "$ws = New-Object -ComObject WScript.Shell; "
-        "$locs = @([Environment]::GetFolderPath('Desktop'), "
-        "          (Join-Path ([Environment]::GetFolderPath('Programs')) '')); "
-        "foreach ($dir in $locs) { "
-        "  if ($dir -and (Test-Path -LiteralPath $dir)) { "
-        "    $lnk = $ws.CreateShortcut((Join-Path $dir 'Evren Code.lnk')); "
-        f"    $lnk.TargetPath = {exe_lit}; "
-        f"    $lnk.WorkingDirectory = {wd_lit}; "
-        f"    $lnk.IconLocation = {exe_lit}; "
-        "    $lnk.Description = 'Evren Code — Yapay Zeka Asistani'; "
-        "    $lnk.Save() "
-        "  } "
-        "}"
-    )
     try:
         subprocess.run(
-            [_ps_exe(info), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", ps_lnk],
+            _windows_shortcut_command(info, target_exe),
             capture_output=True,
             timeout=15,
             creationflags=no_window_flags(),
@@ -274,6 +256,40 @@ def persist_self_and_shortcuts(info: PlatformInfo, log: Callable[[str], None] | 
     except Exception:
         pass
     return target_exe
+
+
+def _windows_shortcut_command(info: PlatformInfo, target_exe: Path, *, preserve_existing: bool = False) -> list[str]:
+    exe_lit = keystore.ps_single_quote(str(target_exe))
+    wd_lit = keystore.ps_single_quote(str(target_exe.parent))
+    preserve = "    if (Test-Path -LiteralPath $newLink) { continue }; " if preserve_existing else ""
+    ps_lnk = (
+        "$ErrorActionPreference = 'SilentlyContinue'; "
+        "$ws = New-Object -ComObject WScript.Shell; "
+        "$locs = @([Environment]::GetFolderPath('Desktop'), "
+        "          (Join-Path ([Environment]::GetFolderPath('Programs')) '')); "
+        "foreach ($dir in $locs) { "
+        "  if ($dir -and (Test-Path -LiteralPath $dir)) { "
+        "    $newLink = Join-Path $dir 'TuranX Code.lnk'; "
+        f"{preserve}"
+        "    $lnk = $ws.CreateShortcut($newLink); "
+        f"    $lnk.TargetPath = {exe_lit}; "
+        f"    $lnk.WorkingDirectory = {wd_lit}; "
+        f"    $lnk.IconLocation = {exe_lit}; "
+        "    $lnk.Description = 'TuranX Code — Yapay Zeka Asistani'; "
+        "    $lnk.Save() "
+        "  } "
+        "}"
+    )
+    return [_ps_exe(info), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", ps_lnk]
+
+
+def refresh_windows_shortcuts(info: PlatformInfo) -> None:
+    if info.key == "windows" and getattr(sys, "frozen", False) and info.installed_exe.is_file():
+        subprocess.Popen(
+            _windows_shortcut_command(info, info.installed_exe, preserve_existing=True),
+            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            creationflags=no_window_flags(),
+        )
 
 
 def install_claude(
@@ -382,7 +398,7 @@ def ensure_workspace_guide(workdir: Path, synced_skills: list[str] | None = None
 
     content = (
         f"{AUTO_GUIDE_MARKER}\n"
-        "# Evren Code Çalışma Alanı Rehberi\n\n"
+        "# TuranX Code Çalışma Alanı Rehberi\n\n"
         "- Kullanıcıyla her zaman **sade, anlaşılır ve doğal Türkçeyle** iletişim kur.\n"
         "- Kullanıcı yapay zekâ ve kodlamayı ilk kez deneyimliyor olabilir: karmaşık teknik terimleri boğmadan, "
         "ne yaptığını kısaca açıklayarak adım adım ilerle.\n"
@@ -437,15 +453,13 @@ def build_settings(info: PlatformInfo, model: dict) -> Path:
 
 
 def default_workdir(info: PlatformInfo) -> Path:
-    for folder_name in ("Documents", "Belgeler"):
-        cand = info.home / folder_name
-        if cand.is_dir():
-            d = cand / "Evren Code"
-            d.mkdir(parents=True, exist_ok=True)
-            return d
-    d = info.home / "Evren Code"
-    d.mkdir(parents=True, exist_ok=True)
-    return d
+    documents = next((path for name in ("Documents", "Belgeler") if (path := info.home / name).is_dir()), info.home)
+    workdir = documents / pi.APP_NAME
+    previous = documents / "Evren Code"
+    if previous.is_dir() and not workdir.exists():
+        return previous
+    workdir.mkdir(parents=True, exist_ok=True)
+    return workdir
 
 
 def write_windows_launch_script(
@@ -489,8 +503,8 @@ def write_windows_launch_script(
         "$code = $LASTEXITCODE\n"
         "if ($code -ne 0) {\n"
         "    Write-Host ''\n"
-        "    Write-Host \"  [!] Evren Code beklenmedik bir durumla kapandi (kod: $code).\" -ForegroundColor Yellow\n"
-        "    Write-Host '  Internet baglantinizi veya Evren Code penceresindeki Sorun Giderme bolumunu kontrol edin.' -ForegroundColor Gray\n"
+        "    Write-Host \"  [!] TuranX Code beklenmedik bir durumla kapandi (kod: $code).\" -ForegroundColor Yellow\n"
+        "    Write-Host '  Internet baglantinizi veya TuranX Code penceresindeki Sorun Giderme bolumunu kontrol edin.' -ForegroundColor Gray\n"
         "    [void](Read-Host '  Pencereyi kapatmak icin Enter tusuna basin')\n"
         "}\n"
     )

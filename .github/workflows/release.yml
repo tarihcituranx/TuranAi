@@ -38,7 +38,7 @@ jobs:
           gh api -X POST "repos/$GH_REPO/releases" \
             -f tag_name="$tag" \
             -f target_commitish="$GITHUB_SHA" \
-            -f name="Evren Code $tag" \
+            -f name="TuranX Code $tag" \
             -f body="Windows paketi ve kaynak arşivi bu sürüm için otomatik derlenir." \
             -F draft=true >/dev/null
           echo "created=true" >> "$GITHUB_OUTPUT"
@@ -70,7 +70,7 @@ jobs:
         run: |
           $version = $env:RELEASE_TAG.TrimStart('v')
           $process = Start-Process -FilePath ./dist/EvrenCode-windows-x64.exe -ArgumentList "--update-probe", $version -PassThru -Wait
-          if ($process.ExitCode -ne 0) { throw "Evren Code paket doğrulaması başarısız: $($process.ExitCode)" }
+          if ($process.ExitCode -ne 0) { throw "TuranX Code paket doğrulaması başarısız: $($process.ExitCode)" }
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: EvrenCode-windows
@@ -97,6 +97,6 @@ jobs:
         run: |
           set -euo pipefail
           gh release upload "$RELEASE_TAG" \
-            packages/dist/EvrenCode-windows-x64.exe \
-            packages/release/evren-code-source.zip --clobber
+            "packages/dist/EvrenCode-windows-x64.exe#TuranX Code Windows x64" \
+            "packages/release/evren-code-source.zip#TuranX Code kaynak paketi" --clobber
           gh release edit "$RELEASE_TAG" --draft=false

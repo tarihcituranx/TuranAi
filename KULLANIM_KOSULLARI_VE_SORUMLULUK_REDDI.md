@@ -25,15 +25,15 @@
 
 ## 2. Yazılımın olduğu gibi sunulması ve sorumluluğun sınırları
 
-Evren Code, [MIT Lisansı](./LICENSE) kapsamında ücretsiz olarak ve olduğu gibi sunulur. Uygulanabilir emredici hükümlerden doğan hak ve yükümlülükler saklıdır. Özellikle ağır kusur için önceden sorumsuzluk öngörülemez. [TBK m.115](https://www.mevzuat.gov.tr/MevzuatMetin/1.5.6098.pdf)
+TuranX Code, [MIT Lisansı](./LICENSE) kapsamında ücretsiz olarak ve olduğu gibi sunulur. Uygulanabilir emredici hükümlerden doğan hak ve yükümlülükler saklıdır. Özellikle ağır kusur için önceden sorumsuzluk öngörülemez. [TBK m.115](https://www.mevzuat.gov.tr/MevzuatMetin/1.5.6098.pdf)
 
 ---
 
 ## 3. Asistan çıktıları ve komutlar
 
-Evren Code, kullanıcının bilgisayarındaki **Claude Code CLI** (Anthropic, PBC) aracını **EVREN LLM Geçidine** (`evren-llmapi.ssyz.org.tr`) bağlayan bağımsız bir yerel istemcidir. EVREN’in kendi kullanım şartları, hizmetin kabul istediği durumlarda ayrı ekranda gösterilir. Bu sayfa, uygulamanın kullanımına ilişkin bilgi verir.
+TuranX Code, kullanıcının bilgisayarındaki **Claude Code CLI** (Anthropic, PBC) aracını **EVREN LLM Geçidine** (`evren-llmapi.ssyz.org.tr`) bağlayan bağımsız bir yerel istemcidir. EVREN’in kendi kullanım şartları, hizmetin kabul istediği durumlarda ayrı ekranda gösterilir. Bu sayfa, uygulamanın kullanımına ilişkin bilgi verir.
 
-1. **İstemler ve çıktılar:** Evren Code, oturumlardaki istemleri ve model çıktılarını geliştiriciye iletmez. Yapay zekâ çıktıları hatalı veya eksik olabilir. Önemli kararlar ve işlemler için sonucu doğrulayın.
+1. **İstemler ve çıktılar:** TuranX Code, oturumlardaki istemleri ve model çıktılarını geliştiriciye iletmez. Yapay zekâ çıktıları hatalı veya eksik olabilir. Önemli kararlar ve işlemler için sonucu doğrulayın.
 2. **Dosya ve terminal işlemleri:** Claude Code, verilen izinlere göre dosya değiştirebilir ve terminal komutları çalıştırabilir. Çalışma klasörünü seçerken erişim kapsamına dikkat edin, önemli dosyaları yedekleyin ve önerilen işlemleri uygulamadan önce inceleyin.
 3. **Hukuka uygun kullanım:** Geçerli mevzuata, üçüncü kişilerin haklarına ve EVREN’in Kabul Edilebilir Kullanım Politikasına uyun.
 
@@ -49,4 +49,4 @@ Evren Code, kullanıcının bilgisayarındaki **Claude Code CLI** (Anthropic, PB
 
 ## 5. Resmi Olmama ve Yetkili Kurum Taleplerine Uyum
 
-Bu yazılım **T.C. Cumhurbaşkanlığı Savunma Sanayii Başkanlığı (SSB)**, **Savunma Sanayii Yapay Zekâ Platformu (SSYZ)**, **SAYZEK**, **e-Devlet Kapısı** veya **Anthropic, PBC**'nin resmî bir ürünü değildir. İlgili kurumların `tarihcituranx@proton.me` adresine ileteceği isim, görsel veya yayından kaldırma talepleri derhal yerine getirilir.
+TuranX Code’un **T.C. Cumhurbaşkanlığı Savunma Sanayii Başkanlığı (SSB)**, **Savunma Sanayii Yapay Zekâ Platformu (SSYZ)**, **SAYZEK**, **EVREN yönetimi**, **e-Devlet Kapısı** ve **Anthropic, PBC** ile resmî veya kurumsal bağı yoktur. Marka, telif veya içerik bildirimlerinin kanalı, gerekli bilgileri ve işlem kapsamı [Gizlilik Politikası’nın 5. bölümünde](./PRIVACY.md#5-marka-telif-ve-içerik-bildirimleri) yer alır.
