@@ -456,6 +456,13 @@
             </div>
           </div>
 
+          <div class="model-tasks">
+            <span class="field-label" id="modelTaskLabel">Ne yapacaksınız?</span>
+            <div class="model-task-list" id="modelTasks" role="group" aria-labelledby="modelTaskLabel"></div>
+            <p class="model-task-hint" id="modelTaskHint" role="status" hidden></p>
+            <p class="callout callout-warn model-task-warning" id="modelTaskWarning" hidden></p>
+          </div>
+
           <div class="model-toolbar">
             <div>
               <label class="field-label" for="modelSearch">Model ara</label>
@@ -566,7 +573,7 @@
   </dialog>
 
   <dialog class="key-dialog about-dialog" id="aboutDialog" aria-labelledby="aboutTitle">
-    <h2 id="aboutTitle">TuranX Code hakkında</h2>
+    <h2 id="aboutTitle" tabindex="-1" autofocus>TuranX Code hakkında</h2>
     <p class="about-version">Sürüm <strong id="aboutVersion">—</strong></p>
     <div class="about-profile">
       <img src="/assets/turan-github-avatar.png" width="70" height="70" alt="Turan Kaya’nın GitHub profil fotoğrafı">
@@ -587,18 +594,23 @@
       <li><strong>Anthropic, PBC</strong> — Claude Code’u geliştiren şirkettir.</li>
     </ul>
     <h3>İletişim</h3>
-    <p>Projelerimi ve açık kaynak katkılarımı GitHub’da görebilirsiniz. Hata bulursanız GitHub’da konu açın.</p>
+    <p>Projelerimi ve açık kaynak katkılarımı GitHub’da görebilirsiniz. Bir hata bulursanız ya da öneriniz varsa aşağıdan GitHub’a yazabilirsiniz.</p>
     <div class="about-links">
-      <button type="button" class="btn btn-secondary btn-small about-link" data-open-url="github">
-        <img src="/assets/github-mark.png" width="16" height="16" alt=""> GitHub
+      <button type="button" class="btn btn-secondary about-link" data-open-url="github" aria-label="GitHub: @tarihcituranx">
+        <img src="/assets/github-mark.png" width="20" height="20" alt="">
+        <span><strong>GitHub</strong><span class="about-handle">@tarihcituranx</span></span>
       </button>
-      <button type="button" class="btn btn-secondary btn-small about-link" data-open-url="x">
-        <img src="/assets/x-mark.png" width="16" height="16" alt=""> X
+      <button type="button" class="btn btn-secondary about-link" data-open-url="x" aria-label="X: @turanka1919">
+        <img src="/assets/x-mark.png" width="20" height="20" alt="">
+        <span><strong>X</strong><span class="about-handle">@turanka1919</span></span>
       </button>
-      <button type="button" class="btn btn-secondary btn-small about-link" data-open-url="instagram">
-        <img src="/assets/instagram-mark.png" width="16" height="16" alt=""> Instagram
+      <button type="button" class="btn btn-secondary about-link" data-open-url="instagram" aria-label="Instagram: @tarihcituranx">
+        <img src="/assets/instagram-mark.png" width="20" height="20" alt="">
+        <span><strong>Instagram</strong><span class="about-handle">@tarihcituranx</span></span>
       </button>
-      <button type="button" class="btn btn-ghost btn-small" id="btnOpenProjectIssues" data-open-url="issues">GitHub’da konu aç</button>
+    </div>
+    <div class="about-issues">
+      <button type="button" class="btn btn-ghost btn-small" id="btnOpenProjectIssues" data-open-url="issues">Sorun bildir veya öneri gönder</button>
     </div>
     <div class="about-updates">
       <p id="updateStatus" class="privacy-note" role="status" hidden></p>

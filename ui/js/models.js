@@ -3,6 +3,7 @@
 import { $, api, state } from "./core.js";
 import { bindChoiceMenu, selectChoice } from "./choice-menu.js";
 import * as fmt from "./format.js";
+import { describeFit, rankForTask, TASKS } from "./model-fit.js";
 import { refreshQuota } from "./quota.js";
 
 export const FEATURES = {
@@ -117,7 +118,7 @@ export function chooseModel(id) {
   if (state.step === 5) refreshQuota();
 }
 
-function modelCard(model) {
+function modelCard(model, models, recommended) {
   const record = make("article", "model-record");
   const card = make("button", "model-card");
   card.type = "button";
@@ -145,7 +146,15 @@ function modelCard(model) {
     badges.append(make("span", "badge badge-peak", model.peak_multiplier > 1
       ? `Yoğun saat ${fmt.credit.format(model.peak_multiplier)}×` : "Yoğun saat"));
   }
-  info.append(make("strong", "model-title", model.id), sub, badges);
+  const title = make("strong", "model-title", model.id);
+  if (recommended) {
+    const tag = make("span", "badge badge-pick", "Bu iş için önerilen");
+    title.append(" ", tag);
+  }
+  info.append(title, sub);
+  const fit = describeFit(model, models);
+  if (fit) info.append(make("span", "model-fit", fit));
+  info.append(badges);
   card.append(radio, info);
   card.addEventListener("click", () => chooseModel(model.id));
   record.append(card);
@@ -172,6 +181,14 @@ export function renderModels(models = state.app?.models || []) {
     (!search || [model.id, model.metadata?.source_model].some((name) => name?.toLocaleLowerCase("tr").includes(search)))
     && [...state.modelFeatures].every((feature) => model.capabilities?.[feature] === true)
   )).sort((a, b) => (sort === "name" ? 0 : score(b) - score(a)) || fmt.collator.compare(a.id, b.id));
+  // İş seçildiyse o işe en uygun model başa gelir.
+  let pick = null;
+  if (state.modelTask) {
+    const ranked = rankForTask(state.modelTask, models);
+    pick = ranked[0]?.id || null;
+    const order = new Map(ranked.map((model, index) => [model.id, index]));
+    filtered.sort((a, b) => order.get(a.id) - order.get(b.id));
+  }
 
   let summary = !models.length
     ? "Uyumlu model alınamadı. Anahtarınızı ve bağlantınızı kontrol edin."
@@ -185,7 +202,15 @@ export function renderModels(models = state.app?.models || []) {
     button.setAttribute("aria-pressed", String(state.modelFeatures.has(button.dataset.feature)));
   }
 
-  $("modelList").replaceChildren(...filtered.map(modelCard));
+  for (const button of $("modelTasks").querySelectorAll("button")) {
+    button.setAttribute("aria-pressed", String(button.dataset.task === state.modelTask));
+  }
+  const task = TASKS[state.modelTask];
+  $("modelTaskHint").textContent = task ? task.hint : "";
+  $("modelTaskHint").hidden = !task;
+  $("modelTaskWarning").textContent = task?.warning || "";
+  $("modelTaskWarning").hidden = !task?.warning;
+  $("modelList").replaceChildren(...filtered.map((model) => modelCard(model, models, model.id === pick)));
   updateModelSelection();
 }
 
@@ -215,7 +240,29 @@ export async function loadStartupModels() {
   }
 }
 
+function renderTaskButtons() {
+  $("modelTasks").replaceChildren(...Object.entries(TASKS).map(([task, def]) => {
+    const button = make("button", "btn btn-small model-task", def.label);
+    button.type = "button";
+    button.dataset.task = task;
+    button.setAttribute("aria-pressed", "false");
+    return button;
+  }));
+}
+
 export function bindModels() {
+  renderTaskButtons();
+  $("modelTasks").addEventListener("click", (event) => {
+    const task = event.target.closest("button")?.dataset.task;
+    if (!task) return;
+    state.modelTask = state.modelTask === task ? null : task;
+    renderModels();
+    // Önerilen model hemen seçilir; kullanıcı isterse başka modele geçer.
+    if (state.modelTask) {
+      const top = rankForTask(task, state.app?.models || [])[0];
+      if (top) chooseModel(top.id);
+    }
+  });
   // Her tuşta yeniden çizmek yerine yazmayı bitirmeyi kısa süre bekler.
   let searchTimer;
   $("modelSearch").addEventListener("input", () => {

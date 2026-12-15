@@ -132,3 +132,83 @@
 .about-dialog {
   width: min(520px, calc(100vw - 32px));
 }
+
+/* İş seçici ve model önerileri */
+.model-tasks {
+  margin: 10px 0 4px;
+}
+
+.model-task-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.model-task {
+  border-color: #3a4f78;
+}
+
+.model-task[aria-pressed="true"] {
+  border-color: var(--iris);
+  background: rgba(166, 139, 255, 0.16);
+  color: var(--ink);
+}
+
+.model-task-hint {
+  margin: 6px 0 0;
+  font-size: var(--fs-xs);
+  color: var(--ink-secondary);
+}
+
+.model-fit {
+  display: block;
+  margin-top: 4px;
+  max-width: 72ch;
+  color: var(--ink-secondary);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  white-space: normal;
+}
+
+.badge-pick {
+  background: rgba(166, 139, 255, 0.18);
+  border: 1px solid rgba(166, 139, 255, 0.55);
+  color: #D9CCFF;
+  vertical-align: 2px;
+}
+
+/* Hakkında: sosyal hesaplar kullanıcı adıyla */
+.about-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+
+.about-link {
+  justify-content: flex-start;
+  gap: 10px;
+  text-align: left;
+}
+
+.about-link strong,
+.about-handle {
+  display: block;
+}
+
+.about-handle {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--ink-secondary);
+}
+
+.about-issues {
+  margin-top: 10px;
+}
+
+#aboutTitle:focus {
+  outline: none;
+}
+
+.model-task-warning {
+  margin: 8px 0 0;
+  font-size: var(--fs-sm);
+}

@@ -8,6 +8,7 @@ export const state = {
   app: null,
   selectedModelId: null,
   modelFeatures: new Set(),
+  modelTask: null,
   termsVersion: 1,
   quotaRequest: 0,
   quotaTimer: null,

@@ -67,6 +67,7 @@ Bir düğmeye basıldığında olanlar:
 | `install.js` | Adım 2: kurulum ilerlemesi |
 | `key.js` | Adım 4: anahtar, kullanım şartları, kayıtlı anahtarı gösterme |
 | `models.js` | Model kataloğu: arama, süzgeç, sıralama, seçim |
+| `model-fit.js` | "Ne için uygun?" önerileri, iş seçici ve işe özel uyarılar (EVREN verisinden hesaplanır) |
 | `quota.js` | Hesap kotası kartı ve geri sayımlar |
 | `launch.js` | Adım 5: izin modu, çalışma klasörü, başlatma |
 | `expert.js` | Araçlar ve beceriler çekmecesi, sorun giderme |
