@@ -53,8 +53,25 @@ def test_local_usage_deduplicates_message_snapshots_and_counts_token_kinds(tmp_p
     entries = [message("one", seen, 3), message("one", seen, 5), message("older", now - timedelta(hours=2), 1)]
     (project / "session.jsonl").write_text("\n".join(map(json.dumps, entries)), encoding="utf-8")
     stats = panel_status.usage_statistics(tmp_path, now)
-    assert stats["hour"] == {"tokens": 11, "top_model": "fixture-model", "top_model_tokens": 11}
-    assert stats["day"]["tokens"] == 18
+    assert stats["hour"] == {"tokens": 11, "top_model": "fixture-model", "top_model_tokens": 11,
+                             "sent": 4, "cached": 2, "output": 5, "replies": 1}
+    assert stats["day"]["tokens"] == 18 and stats["day"]["replies"] == 2
+
+
+def test_local_usage_counts_only_evren_models(tmp_path):
+    project = tmp_path / "projects" / "fixture"
+    project.mkdir(parents=True)
+    now = datetime(2026, 12, 10, 14, tzinfo=timezone.utc)
+
+    def message(id_, model):
+        return {"type": "assistant", "timestamp": (now - timedelta(minutes=5)).isoformat(),
+                "message": {"id": id_, "model": model, "usage": {"input_tokens": 10, "output_tokens": 5}}}
+
+    entries = [message("a", "deepseek-v4.1-flash"), message("b", "claude-opus-5-5"), message("c", "<synthetic>"), message("d", "glm-5.3")]
+    (project / "session.jsonl").write_text("\n".join(map(json.dumps, entries)), encoding="utf-8")
+    assert panel_status.usage_statistics(tmp_path, now)["day"]["replies"] == 2
+    only = panel_status.usage_statistics(tmp_path, now, catalog={"deepseek-v4.1-flash"})["day"]
+    assert only["replies"] == 1 and only["tokens"] == 15 and only["top_model"] == "deepseek-v4.1-flash"
 
 
 def test_version_comparison_uses_numbers():

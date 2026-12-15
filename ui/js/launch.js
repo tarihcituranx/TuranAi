@@ -3,9 +3,9 @@
 import { $, api, errorText, showFeedback, state, withBusy } from "./core.js";
 
 const PERMISSION_TEXT = {
-  plan: "Claude Code dosyaları okuyup bir iş planı çıkarır. Hiçbir dosyayı değiştirmez, komut çalıştırmaz.",
-  manual: "Claude Code her dosya değişikliğinden ve komuttan önce size sorar. Günlük kullanım için bunu öneriyoruz.",
-  bypassPermissions: "Claude Code size sormadan dosyaları değiştirir ve komut çalıştırır. Hızlıdır ama hatalı bir değişiklik de onaysız uygulanır. Yalnız güvendiğiniz bir klasörde seçin.",
+  plan: "Claude Code dosyaları okur, inceler ve ne yapılması gerektiğini anlatan bir plan çıkarır. Hiçbir dosyayı değiştirmez, komut çalıştırmaz. Bir projeyi ilk kez tanırken ya da yalnız fikir almak istediğinizde seçin.",
+  manual: "Claude Code her dosya değişikliğinden ve komuttan önce ne yapacağını gösterip onayınızı bekler. Günlük kullanım için önerilen moddur.",
+  bypassPermissions: "Claude Code size sormadan dosyaları değiştirir ve komut çalıştırır. Hızlıdır, ama hatalı bir değişiklik de onaysız uygulanır. Yalnız güvendiğiniz ve yedeği olan bir klasörde seçin.",
 };
 
 function selectedPermission() {

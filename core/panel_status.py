@@ -28,17 +28,40 @@ def _assistant_usage(path: Path):
                     model = record["model"]
                     usage = record["usage"]
                     when = datetime.fromisoformat(item["timestamp"].replace("Z", "+00:00")).timestamp()
-                    tokens = sum(value for name in _TOKEN_FIELDS if isinstance((value := usage.get(name, 0)), int) and value >= 0)
-                    if isinstance(model, str) and model and tokens:
-                        yield record.get("id") or (path, index), model, when, tokens
+                    parts = {name: value if isinstance((value := usage.get(name, 0)), int) and value >= 0 else 0 for name in _TOKEN_FIELDS}
+                    if isinstance(model, str) and model and sum(parts.values()):
+                        yield record.get("id") or (path, index), model, when, parts
                 except (ValueError, TypeError, KeyError, AttributeError, OverflowError):
                     continue
     except OSError:
         return
 
 
-def usage_statistics(config_dir: Path, now: datetime | None = None) -> dict:
+def evren_model_ids(info: PlatformInfo) -> set[str]:
+    """EVREN kataloğundaki model adları (TuranX Code'un model önbelleğinden)."""
+    try:
+        data = json.loads((info.config_dir / "models-cache.json").read_text(encoding="utf-8"))
+        items = data if isinstance(data, list) else data.get("data") or []
+        return {item["id"] for item in items if isinstance(item, dict) and isinstance(item.get("id"), str)}
+    except (OSError, ValueError, AttributeError):
+        return set()
+
+
+def _is_evren(model: str, catalog: set[str]) -> bool:
+    if catalog:
+        return model in catalog
+    # Katalog yoksa: Anthropic modellerini ve Claude Code'un iç kayıtlarını say.
+    return not model.lower().startswith(("claude", "<"))
+
+
+def usage_statistics(config_dir: Path, now: datetime | None = None, catalog: set[str] | None = None) -> dict:
+    """Claude Code kayıtlarından yalnız EVREN modelleriyle yapılan kullanım.
+
+    tokens: hepsi; sent: yeni gönderilen (girdi + önbelleğe yazılan); cached: önbellekten
+    okunan; output: modelin yazdığı; replies: yanıt sayısı.
+    """
     now = now or datetime.now()
+    catalog = catalog or set()
     midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
     boundaries = {
         "hour": now.timestamp() - 3600,
@@ -48,22 +71,28 @@ def usage_statistics(config_dir: Path, now: datetime | None = None) -> dict:
         "year": midnight.replace(month=1, day=1).timestamp(),
     }
     tallies = {period: Counter() for period in boundaries}
+    kinds = {period: Counter() for period in boundaries}
     messages = {}
     projects = config_dir / "projects"
     if projects.is_dir() and not projects.is_symlink():
         for path in projects.rglob("*.jsonl"):
             if not path.is_file() or path.is_symlink():
                 continue
-            for id_, model, when, tokens in _assistant_usage(path):
-                if boundaries["year"] <= when <= now.timestamp():
+            for id_, model, when, parts in _assistant_usage(path):
+                if boundaries["year"] <= when <= now.timestamp() and _is_evren(model, catalog):
                     previous = messages.get(id_)
                     if previous:
-                        when, tokens = min(when, previous[1]), max(tokens, previous[2])
-                    messages[id_] = model, when, tokens
-    for model, when, tokens in messages.values():
+                        when = min(when, previous[1])
+                        parts = {k: max(parts[k], previous[2][k]) for k in parts}
+                    messages[id_] = model, when, parts
+    for model, when, parts in messages.values():
         for period, start in boundaries.items():
             if when >= start:
-                tallies[period][model] += tokens
+                tallies[period][model] += sum(parts.values())
+                kinds[period]["sent"] += parts["input_tokens"] + parts["cache_creation_input_tokens"]
+                kinds[period]["cached"] += parts["cache_read_input_tokens"]
+                kinds[period]["output"] += parts["output_tokens"]
+                kinds[period]["replies"] += 1
     result = {}
     for period, tally in tallies.items():
         top = tally.most_common(1)
@@ -71,6 +100,7 @@ def usage_statistics(config_dir: Path, now: datetime | None = None) -> dict:
             "tokens": sum(tally.values()),
             "top_model": top[0][0] if top else None,
             "top_model_tokens": top[0][1] if top else 0,
+            **{key: kinds[period][key] for key in ("sent", "cached", "output", "replies")},
         }
     return result
 
@@ -133,4 +163,4 @@ def refresh(info: PlatformInfo) -> dict:
             status = record_quota(info, quota.data, model)
         else:
             status = {**status, "refresh_error": True}
-    return {**status, "has_key": bool(key), "usage": usage_statistics(ai_ecosystem.claude_config_dir(info))}
+    return {**status, "has_key": bool(key), "usage": usage_statistics(ai_ecosystem.claude_config_dir(info), catalog=evren_model_ids(info))}

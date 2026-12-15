@@ -51,14 +51,6 @@ function resetTime(value, now = Date.now()) {
     return DATE_TIME.format(time);
 }
 
-// "24,9 milyon", "850 bin": "Mn" kısaltması yerine okunur sayı.
-function amountWords(value) {
-    const one = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 });
-    if (value >= 1e6) return `${one.format(value / 1e6)} milyon`;
-    if (value >= 1e3) return `${Math.round(value / 1e3)} bin`;
-    return NUMBER.format(value);
-}
-
 // Yenilenmeye bir saatten az kaldıysa dakika, değilse saat: "03.00’te", "40 dakika sonra".
 function renewText(value, now = Date.now()) {
     const time = Date.parse(value);
@@ -91,6 +83,68 @@ function modelName(id) {
     }).join(" ");
 }
 
+function usageText(period) {
+    if (!period) return "Bilgi yok";
+    if (!period.replies) return "Kullanılmadı";
+    return `${NUMBER.format(period.replies)} yanıt, ${tokens(period.tokens)}`;
+}
+
+// En kısa dönemden başlayarak kullanım olan ilk dönemin dökümü.
+function breakdownText(usage) {
+    const names = { day: "Bugün", week: "Bu hafta", month: "Bu ay" };
+    for (const key of ["day", "week", "month"]) {
+        const p = usage?.[key];
+        if (p?.replies && Number.isFinite(p.sent)) {
+            return [`${names[key]} ayrıntısı`,
+                `  Yeni gönderilen: ${tokens(p.sent)}`,
+                `  Önbellekten okunan: ${tokens(p.cached)}`,
+                `  Modelin yazdığı: ${tokens(p.output)}`].join("\n");
+        }
+    }
+    return "";
+}
+
+// Günlük kotanın kullanılan kısmı: "%0,03", "%42".
+function usedPercent(used) {
+    const digits = used > 0 && used < 0.01 ? 2 : 0;
+    return `%${new Intl.NumberFormat("tr-TR", { maximumFractionDigits: digits }).format(used * 100)}`;
+}
+
+// "%84’ünü", "%20’sini", "%0,03’ünü": okunuşun son kelimesine göre belirtme eki.
+function percentObject(text) {
+    const digits = text.replace(/\D/g, "");
+    const ones = { 1: "ini", 2: "sini", 3: "ünü", 4: "ünü", 5: "ini", 6: "sını", 7: "sini", 8: "ini", 9: "unu" };
+    const tens = { 1: "unu", 2: "sini", 3: "unu", 4: "ını", 5: "sini", 6: "ını", 7: "ini", 8: "ini", 9: "ını" };
+    let suffix;
+    if (text.includes(",") || Number(digits) % 10) suffix = ones[digits.slice(-1)] || "ını";
+    else if (digits === "100") suffix = "ünü";
+    else if (digits === "0") suffix = "ını";
+    else suffix = tens[digits.slice(-2, -1)];
+    return `${text}’${suffix}`;
+}
+
+// Kullanıma göre kısa, yüreklendirici bir söz.
+const CHEERS = [
+    [0, "Bugün henüz başlamadınız, kota sizi bekliyor"],
+    [0.01, "Daha ısınma turundasınız"],
+    [0.1, "İyi başlangıç, kotanın çoğu duruyor"],
+    [0.25, "Tempolu gidiyorsunuz, yakıt bol"],
+    [0.5, "Güzel ilerliyorsunuz, yarısı bile bitmedi"],
+    [0.75, "Yarıyı geçtiniz, kısa isteklerle devam"],
+    [0.9, "Son düzlük: hedefli sorular sorun"],
+    [1, "Kota bitmek üzere, kalanı iyi kullanın"],
+];
+
+function cheer(used) {
+    if (used >= 1) return "Bugünlük bu kadar, yarın yeniden";
+    if (used <= 0) return CHEERS[0][1];
+    return CHEERS.find(([limit]) => used < limit && limit > 0)[1];
+}
+
+// TuranX Code’daki “Oturum izinleri” seçimi.
+const PERMISSIONS = { plan: "İnceleme (yalnız okur)", manual: "Onaylı (her adımda sorar)", bypassPermissions: "Tam yetki (sormadan çalışır)" };
+const PERMISSION_LINE = { plan: "İnceleme modundasınız", manual: "Onaylı moddasınız", bypassPermissions: "Tam yetki modundasınız" };
+
 // Panelde sırayla gösterilecek kısa bilgiler.
 function panelLines(s, ratio) {
     if (s.has_key === false) return ["EVREN anahtarı girilmedi"];
@@ -98,11 +152,23 @@ function panelLines(s, ratio) {
     if (!Number.isFinite(remaining) || remaining < 0) return [s.refresh_error ? "EVREN’e ulaşılamıyor" : APP_NAME];
     const lines = [];
     if (remaining === 0) lines.push("Günlük kota bitti");
-    else if (ratio !== null && ratio < 0.25) lines.push(`Kota azaldı: ${amountWords(remaining)} token (${percent(ratio)})`);
-    else lines.push(`Kalan kota: ${amountWords(remaining)} token`);
+    else if (ratio !== null && ratio < 0.25) lines.push(`Kota azaldı: ${NUMBER.format(remaining)} token kaldı`);
+    else lines.push(`Kalan kota: ${NUMBER.format(remaining)} token`);
+    const limit = s.daily_limit_tokens;
+    if (Number.isFinite(limit) && limit > 0 && limit >= remaining) {
+        const used = (limit - remaining) / limit;
+        if (used > 0) {
+            lines.push(`Bugün harcanan: ${NUMBER.format(limit - remaining)} token`);
+            lines.push(`Günlük kotanın ${percentObject(usedPercent(used))} kullandınız`);
+        }
+        lines.push(cheer(used));
+    }
     const renew = renewText(s.daily_reset_at);
     if (renew) lines.push(renew);
     if (s.model) lines.push(`Model: ${modelName(s.model)}`);
+    if (PERMISSION_LINE[s.permission]) lines.push(PERMISSION_LINE[s.permission]);
+    const today = s.usage?.day;
+    if (today?.replies) lines.push(`Claude Code bugün ${NUMBER.format(today.replies)} yanıt aldı`);
     if (s.refresh_error) lines.push("Son sorgu başarısız, eski bilgi");
     return lines;
 }
@@ -179,6 +245,8 @@ class EvrenStatus extends Applet.TextIconApplet {
         summary.add(this.remaining);
         this.quotaMeter = meter("evren-panel-quota-meter", () => this.ratio);
         summary.add(this.quotaMeter);
+        this.cheer = label("evren-panel-secondary");
+        summary.add(this.cheer);
         this.limit = metric(summary, "Günlük sınır");
         this.reset = metric(summary, "Yenilenme");
 
@@ -186,15 +254,18 @@ class EvrenStatus extends Applet.TextIconApplet {
         const details = this.addSection(this.menu, "evren-panel-details");
         this.model = metric(details, "Model");
         this.model.add_style_class_name("evren-panel-model");
+        this.permission = metric(details, "Yetki");
         this.context = metric(details, "Bağlam");
 
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         const usage = this.addSection(this.menu, "evren-panel-details");
         const usageTitle = label("evren-panel-section-title");
-        usageTitle.text = "Bu bilgisayardaki kullanım";
+        usageTitle.text = "EVREN ile Claude Code kullanımı";
         usage.add(usageTitle);
         this.usage = {};
         for (const [key, title] of Object.entries(SHORT_PERIODS)) this.usage[key] = metric(usage, title);
+        this.breakdown = label("evren-panel-secondary");
+        usage.add(this.breakdown);
         const other = new PopupMenu.PopupSubMenuMenuItem("Hafta, ay ve yıl");
         this.menu.addMenuItem(other);
         const periods = this.addSection(other.menu, "evren-panel-periods");
@@ -229,17 +300,30 @@ class EvrenStatus extends Applet.TextIconApplet {
             this.refresh();
             return true;
         });
-        // Panel yazısı birkaç saniyede bir sıradaki bilgiye geçer; menü açıkken durur.
-        this.lineTimer = Mainloop.timeout_add_seconds(6, () => {
-            if (!this.menu.isOpen && this.lines?.length > 1) {
-                this.lineIndex = (this.lineIndex || 0) + 1;
-                if (this.lineIndex % this.lines.length === 1) this.lines = panelLines(this.status, this.ratio);
-                this.showLine();
-            }
+        // Panel normalde kalan kotayı gösterir; saatte bir kez öteki bilgileri
+        // sırayla (her biri 8 saniye) gösterip yeniden kalan kotaya döner.
+        this.tourTimer = Mainloop.timeout_add_seconds(3600, () => {
+            this.startTour();
             return true;
         });
         this.clockTimer = Mainloop.timeout_add_seconds(30, () => {
             if (this.menu.isOpen) this.reset.text = resetTime(this.status.daily_reset_at);
+            return true;
+        });
+    }
+
+    startTour() {
+        if (this.lineTimer || this.menu.isOpen || !(this.lines?.length > 1)) return;
+        this.lineIndex = 0;
+        this.lineTimer = Mainloop.timeout_add_seconds(8, () => {
+            this.lineIndex += 1;
+            if (this.menu.isOpen || this.lineIndex >= this.lines.length) {
+                this.lineIndex = 0;
+                this.showLine();
+                this.lineTimer = 0;
+                return false;
+            }
+            this.showLine();
             return true;
         });
     }
@@ -275,7 +359,19 @@ class EvrenStatus extends Applet.TextIconApplet {
         }
     }
 
+    readPermission() {
+        try {
+            const file = Gio.File.new_for_path(GLib.build_filenamev([CONFIG, "ui_prefs.json"]));
+            if (!file.query_exists(null)) return null;
+            const [, bytes] = file.load_contents(null);
+            return JSON.parse(imports.byteArray.toString(bytes)).permission_mode || null;
+        } catch (error) {
+            return null;
+        }
+    }
+
     render() {
+        this.status.permission = this.readPermission();
         const s = this.status;
         const remaining = s.daily_remaining_tokens;
         this.ratio = quotaRatio(remaining, s.daily_limit_tokens);
@@ -288,8 +384,9 @@ class EvrenStatus extends Applet.TextIconApplet {
             APP_NAME,
             `Günlük kalan: ${tokens(remaining)}${share ? ` (${share})` : ""}`,
             s.daily_reset_at ? `Yenilenme: ${resetTime(s.daily_reset_at)}` : "",
-            Number.isFinite(s.usage?.day?.tokens) ? `Bu bilgisayarda bugün işlenen: ${tokens(s.usage.day.tokens)} (önbellek dahil)` : "",
-            s.model ? `Model: ${s.model}` : "",
+            s.usage?.day?.replies ? `Bugün: ${usageText(s.usage.day)}` : "",
+            s.model ? `Model: ${modelName(s.model)}` : "",
+            PERMISSIONS[s.permission] ? `Yetki: ${PERMISSIONS[s.permission]}` : "",
             checked ? `Son bakış: ${checked}` : "",
         ].filter(Boolean);
         this.set_applet_tooltip(tooltip.join("\n"));
@@ -300,10 +397,17 @@ class EvrenStatus extends Applet.TextIconApplet {
         else if (this.ratio !== null && this.ratio <= 0.25) this.remaining.add_style_class_name("evren-panel-low");
         this.remaining.text = tokens(remaining);
         this.limit.text = tokens(s.daily_limit_tokens);
+        const limitOk = Number.isFinite(s.daily_limit_tokens) && s.daily_limit_tokens > 0 && Number.isFinite(remaining) && remaining >= 0;
+        const usedShare = limitOk ? Math.max(0, (s.daily_limit_tokens - remaining) / s.daily_limit_tokens) : null;
+        this.cheer.text = usedShare === null ? "" : usedShare > 0
+            ? `Günlük kotanın ${percentObject(usedPercent(usedShare))} kullandınız. ${cheer(usedShare)}.`
+            : `${cheer(usedShare)}.`;
         this.reset.text = resetTime(s.daily_reset_at);
-        this.model.text = s.model || "Seçilmedi";
+        this.model.text = s.model ? modelName(s.model) : "Seçilmedi";
+        this.permission.text = PERMISSIONS[s.permission] || "Bilgi yok";
         this.context.text = tokens(s.context_length);
-        for (const [key, value] of Object.entries(this.usage)) value.text = tokens(s.usage?.[key]?.tokens);
+        for (const [key, value] of Object.entries(this.usage)) value.text = usageText(s.usage?.[key]);
+        this.breakdown.text = breakdownText(s.usage);
         this.feedback.text = this.running ? "Yenileniyor…"
             : s.has_key === false ? "Kotayı görmek için TuranX Code’a EVREN anahtarınızı ekleyin."
             : s.refresh_error ? "EVREN’e ulaşılamadı. Son bilinen değerler gösteriliyor."
@@ -350,6 +454,7 @@ class EvrenStatus extends Applet.TextIconApplet {
         if (this.timer) Mainloop.source_remove(this.timer);
         if (this.clockTimer) Mainloop.source_remove(this.clockTimer);
         if (this.lineTimer) Mainloop.source_remove(this.lineTimer);
+        if (this.tourTimer) Mainloop.source_remove(this.tourTimer);
         if (this.monitor) this.monitor.cancel();
         this.menu.destroy();
     }

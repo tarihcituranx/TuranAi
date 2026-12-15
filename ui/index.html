@@ -441,22 +441,22 @@
               <label class="permission-option">
                 <input type="radio" name="launchPermission" value="plan">
                 <span class="permission-option-body">
-                  <span class="permission-name">Plan</span>
-                  <span class="permission-tag">Yalnız okur</span>
+                  <span class="permission-name">İnceleme</span>
+                  <span class="permission-tag">Yalnız okur, değiştirmez</span>
                 </span>
               </label>
               <label class="permission-option">
                 <input type="radio" name="launchPermission" value="manual" checked>
                 <span class="permission-option-body">
                   <span class="permission-name">Onaylı</span>
-                  <span class="permission-tag">Her işte sorar</span>
+                  <span class="permission-tag">Her adımda sorar</span>
                 </span>
               </label>
               <label class="permission-option">
                 <input type="radio" name="launchPermission" value="bypassPermissions">
                 <span class="permission-option-body">
                   <span class="permission-name">Tam yetki</span>
-                  <span class="permission-tag">İzin sormaz</span>
+                  <span class="permission-tag">Sormadan çalışır</span>
                 </span>
               </label>
             </div>
@@ -594,20 +594,13 @@
   <dialog class="key-dialog about-dialog" id="aboutDialog" aria-labelledby="aboutTitle">
     <h2 id="aboutTitle" tabindex="-1" autofocus>TuranX Code hakkında</h2>
     <p class="about-version">Sürüm <strong id="aboutVersion">—</strong></p>
-    <div class="about-profile">
-      <img src="/assets/turan-github-avatar.png" width="70" height="70" alt="Turan Kaya’nın GitHub profil fotoğrafı">
-      <div>
-        <strong>Turan Kaya</strong>
-        <span>TuranX Code geliştiricisi</span>
-      </div>
+    <p>Claude Code’u EVREN modelleriyle çalıştıran ücretsiz, açık kaynak bir masaüstü uygulaması.</p>
+    <div class="about-updates">
+      <p id="updateStatus" class="privacy-note" role="status" hidden></p>
+      <button type="button" class="btn btn-secondary btn-small" id="btnCheckUpdates">Güncellemeleri denetle</button>
+      <button type="button" class="btn btn-secondary btn-small" data-open-url="releases">Yayımlar</button>
+      <button type="button" class="btn btn-secondary btn-small" data-open-url="work-turanx">Kaynak kod</button>
     </div>
-    <p>Tarihçiyim; yazılım da hayatımın bir parçası. Sevdiğim açık kaynak projeleri Türkçeye çeviriyor, ihtiyaç duyduğum araçları kendim yazıyorum. Bazıları:</p>
-    <ul class="about-work">
-      <li><button type="button" class="about-work-link" data-open-url="work-3xui"><strong>3x-ui</strong><span>Panelin Türkçe çevirisini ve belgelerini güncelledim; katkılarım projeye alındı.</span><span class="about-work-arrow" aria-hidden="true">↗</span></button></li>
-      <li><button type="button" class="about-work-link" data-open-url="work-easyeffects"><strong>EasyEffects</strong><span>Linux’un sevilen ses düzenleyicisini Türkçeye çeviriyorum.</span><span class="about-work-arrow" aria-hidden="true">↗</span></button></li>
-      <li><button type="button" class="about-work-link" data-open-url="work-gtfs"><strong>Samsun-GTFS-RT</strong><span>Samsun’daki otobüs ve toplu taşıma verisini herkesin kullanabileceği açık bir biçimde sunuyor.</span><span class="about-work-arrow" aria-hidden="true">↗</span></button></li>
-      <li><button type="button" class="about-work-link" data-open-url="work-turanx"><strong>TuranX Code</strong><span>Şu an kullandığınız uygulama: Claude Code’u EVREN modelleriyle çalıştırıyor.</span><span class="about-work-arrow" aria-hidden="true">↗</span></button></li>
-    </ul>
     <h3>Bağımsızlık beyanı</h3>
     <p>TuranX Code bağımsız bir açık kaynak projesidir. Aşağıdaki kurum, platform ve şirketlerle resmî veya kurumsal bağı yoktur. Uygulama onlar adına sunulmaz ve onaylarını taşımaz.</p>
     <ul class="guide-steps compact">
@@ -618,8 +611,22 @@
       <li><strong>e-Devlet Kapısı</strong> — Kamu hizmetlerine çevrim içi erişim sağlar.</li>
       <li><strong>Anthropic, PBC</strong> — Claude Code’u geliştiren şirkettir.</li>
     </ul>
-    <h3>İletişim</h3>
-    <p>Bir hata gördüyseniz ya da aklınızda bir öneri varsa GitHub üzerinden bana yazabilirsiniz. Diğer hesaplarım da burada.</p>
+    <h3>Belgeler</h3>
+    <p>Uygulama içindeki özetlerin tam metinleri GitHub’da.</p>
+    <div class="about-updates">
+      <button type="button" class="btn btn-secondary btn-small" data-open-url="doc-kvkk">KVKK aydınlatma metni</button>
+      <button type="button" class="btn btn-secondary btn-small" data-open-url="doc-privacy">Gizlilik politikası</button>
+      <button type="button" class="btn btn-secondary btn-small" data-open-url="doc-terms">Kullanım koşulları</button>
+    </div>
+    <h3>Geliştirici</h3>
+    <div class="about-profile">
+      <img src="/assets/turan-github-avatar.png" width="70" height="70" alt="Turan Kaya’nın GitHub profil fotoğrafı">
+      <div>
+        <strong>Turan Kaya</strong>
+        <span>TuranX Code geliştiricisi</span>
+      </div>
+    </div>
+    <p>Tarihçiyim; yazılım da hayatımın bir parçası. Sevdiğim açık kaynak projeleri Türkçeye çeviriyor, ihtiyaç duyduğum araçları kendim yazıyorum. Bir hata gördüyseniz ya da aklınızda bir öneri varsa GitHub üzerinden yazabilirsiniz.</p>
     <div class="about-links">
       <button type="button" class="btn btn-secondary about-link" data-open-url="github" aria-label="GitHub: @tarihcituranx">
         <img src="/assets/github-mark.png" width="20" height="20" alt="">
@@ -637,11 +644,12 @@
     <div class="about-issues">
       <button type="button" class="btn btn-ghost btn-small" id="btnOpenProjectIssues" data-open-url="issues">Sorun bildir veya öneri gönder</button>
     </div>
-    <div class="about-updates">
-      <p id="updateStatus" class="privacy-note" role="status" hidden></p>
-      <button type="button" class="btn btn-secondary btn-small" id="btnCheckUpdates">Güncellemeleri denetle</button>
-      <button type="button" class="btn btn-secondary btn-small" data-open-url="releases">Yayımlar</button>
-    </div>
+    <h3>Diğer çalışmalarım</h3>
+    <ul class="about-work">
+      <li><button type="button" class="about-work-link" data-open-url="work-3xui"><strong>3x-ui</strong><span>Panelin Türkçe çevirisini ve belgelerini güncelledim; katkılarım projeye alındı.</span><span class="about-work-arrow" aria-hidden="true">↗</span></button></li>
+      <li><button type="button" class="about-work-link" data-open-url="work-easyeffects"><strong>EasyEffects</strong><span>Linux’un sevilen ses düzenleyicisini Türkçeye çeviriyorum.</span><span class="about-work-arrow" aria-hidden="true">↗</span></button></li>
+      <li><button type="button" class="about-work-link" data-open-url="work-gtfs"><strong>Samsun-GTFS-RT</strong><span>Samsun’daki otobüs ve toplu taşıma verisini herkesin kullanabileceği açık bir biçimde sunuyor.</span><span class="about-work-arrow" aria-hidden="true">↗</span></button></li>
+    </ul>
     <div class="key-dialog-actions">
       <button type="button" class="btn btn-ghost" id="btnCloseAbout">Kapat</button>
     </div>
@@ -763,6 +771,15 @@
       <button type="button" class="btn-close" id="btnClosePrivacy" aria-label="Kapat">✕</button>
     </header>
     <div class="drawer-body">
+      <div class="drawer-section">
+        <h3>Tam metinler</h3>
+        <p>Burada belgelerin sade özetleri var. Hukuki metinlerin tamamı GitHub’da:</p>
+        <div class="about-updates">
+          <button type="button" class="btn btn-secondary btn-small" data-open-url="doc-kvkk">KVKK aydınlatma metni</button>
+          <button type="button" class="btn btn-secondary btn-small" data-open-url="doc-privacy">Gizlilik politikası</button>
+          <button type="button" class="btn btn-secondary btn-small" data-open-url="doc-terms">Kullanım koşulları</button>
+        </div>
+      </div>
       <div class="drawer-section">
         <h3>EVREN ve SSYZ nedir? Bu proje resmî midir?</h3>
         <p class="drawer-sub">

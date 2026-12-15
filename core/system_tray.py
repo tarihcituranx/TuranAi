@@ -111,8 +111,9 @@ def _show_tray(info: PlatformInfo, tray, image) -> int:
 
     def usage(period):
         data = status.get("usage", {}).get(period, {})
-        model = data.get("top_model")
-        return f"{number(data.get('tokens'))} token" + (f" · {model}" if model else "")
+        if not data.get("replies"):
+            return "kullanılmadı"
+        return f"{data['replies']} yanıt, {number(data.get('tokens'))} token"
 
     menu = tray.Menu(
         item(f"{APP_NAME}’u aç", lambda: subprocess.Popen(_command(), env={**os.environ, "PYINSTALLER_RESET_ENVIRONMENT": "1"}), default=True),
@@ -121,7 +122,7 @@ def _show_tray(info: PlatformInfo, tray, image) -> int:
         item(lambda _: f"Günlük kalan   {number(status.get('daily_remaining_tokens'))} token", None, enabled=False),
         item(lambda _: f"Yenileme   {timestamp(status.get('daily_reset_at'))}", None, enabled=False),
         item(lambda _: f"Son sorgulama   {timestamp(status.get('checked_at'))}", None, enabled=False),
-        item("Yerel kullanım", tray.Menu(*[
+        item("EVREN ile Claude Code kullanımı", tray.Menu(*[
             item(lambda _, p=period, t=title: f"{t}: {usage(p)}", None, enabled=False)
             for period, title in (("hour", "Son 1 saat"), ("day", "Bugün"), ("week", "Bu hafta"), ("month", "Bu ay"), ("year", "Bu yıl"))
         ])),
