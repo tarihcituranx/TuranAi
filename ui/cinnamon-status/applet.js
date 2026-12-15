@@ -216,7 +216,10 @@ function metric(container, title) {
     const key = label("evren-panel-secondary");
     key.text = title;
     const value = label("evren-panel-value");
-    value.clutter_text.ellipsize = Pango.EllipsizeMode.END;
+    // Uzun değerler (model adı, "161 yanıt, 19.781.994 token") kesilmez, gerekirse alt satıra geçer.
+    value.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
+    value.clutter_text.line_wrap = true;
+    value.clutter_text.line_alignment = Pango.Alignment.RIGHT;
     row.add(key);
     row.add(value, { expand: true, x_fill: false, x_align: St.Align.END });
     container.add(row);

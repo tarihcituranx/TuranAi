@@ -6,7 +6,7 @@
 }
 
 .evren-panel-summary {
-    min-width: 270px;
+    min-width: 340px;
 }
 
 .evren-panel-metric {
@@ -18,12 +18,12 @@
 }
 
 .evren-panel-value {
-    max-width: 240px;
+    max-width: 300px;
     font-weight: 600;
 }
 
 .evren-panel-model {
-    max-width: 224px;
+    max-width: 300px;
 }
 
 .evren-panel-section-title {
