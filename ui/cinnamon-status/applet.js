@@ -148,6 +148,15 @@ const PERMISSION_NAMES = { plan: "İnceleme", manual: "Onaylı", bypassPermissio
 const PERMISSION_LINE = { plan: "İnceleme modundasınız", manual: "Onaylı moddasınız", bypassPermissions: "Tam yetki modundasınız" };
 
 // EVREN yoğun saat tarifesi (İstanbul saati, UTC+3). Döner: { active, text } ya da null.
+// Saatin okunuşuna göre yönelme eki: 18.00’e, 17.00’ye, 09.00’a.
+function dative(clock) {
+    const [h, m] = clock.split(":").map(Number);
+    const spoken = m ? m : h;
+    const ONES = ["", "e", "ye", "e", "e", "e", "ya", "ye", "e", "a"];
+    const TENS = ["a", "a", "ye", "a", "a", "ye"];
+    return spoken === 0 ? "a" : spoken % 10 ? ONES[spoken % 10] : TENS[spoken / 10];
+}
+
 function peakState(peak, now = Date.now()) {
     if (!peak || !peak.start || !peak.end || !Array.isArray(peak.days)) return null;
     const local = new Date(now + 3 * 3600000);
@@ -158,14 +167,14 @@ function peakState(peak, now = Date.now()) {
     const start = toMinutes(peak.start);
     const end = toMinutes(peak.end);
     const times = `${peak.start.replace(":", ".")}–${peak.end.replace(":", ".")}`;
-    const factor = Number(peak.multiplier) > 1 ? `, CR fiyatı ${CREDIT.format(peak.multiplier)} kat` : "";
+    const factor = Number(peak.multiplier) > 1 ? `kredi ${CREDIT.format(peak.multiplier)} kat düşüyor` : "fiyat farklı";
     const workday = peak.days.includes(day) && !(peak.excluded_dates || []).includes(date);
     if (workday && minutes >= start && minutes < end) {
         const until = peak.end.replace(":", ".");
-        return { active: true, text: `Şu an yoğun saatlerdesiniz (bitiş ${until}${factor})` };
+        return { active: true, text: `Yoğun saat: ${until}’${dative(peak.end)} kadar ${factor}` };
     }
     const weekdays = peak.days.length === 5 && peak.days.every((d) => d >= 1 && d <= 5) ? "hafta içi" : "belirli günlerde";
-    return { active: false, text: `Yoğun saat dışındasınız (yoğun saatler ${weekdays} ${times})` };
+    return { active: false, text: `Normal fiyat saati (yoğun saat ${weekdays} ${times})` };
 }
 
 // Panelde sırayla gösterilecek kısa bilgiler.
