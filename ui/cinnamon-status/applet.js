@@ -51,6 +51,38 @@ function resetTime(value, now = Date.now()) {
     return DATE_TIME.format(time);
 }
 
+// Paneldeki kısa süre: "11 sa", "45 dk".
+function shortWait(value, now = Date.now()) {
+    const time = Date.parse(value);
+    if (!Number.isFinite(time) || time <= now) return null;
+    const minutes = Math.ceil((time - now) / 60000);
+    if (minutes < 60) return `${minutes} dk`;
+    if (minutes < 1440) return `${Math.floor(minutes / 60)} sa`;
+    return `${Math.floor(minutes / 1440)} gün`;
+}
+
+function shortModel(id) {
+    return id && id.length > 20 ? `${id.slice(0, 19)}…` : id;
+}
+
+// Panelde sırayla gösterilecek kısa bilgiler.
+function panelLines(s, ratio) {
+    if (s.has_key === false) return [APP_NAME];
+    const remaining = s.daily_remaining_tokens;
+    if (!Number.isFinite(remaining) || remaining < 0) return [s.refresh_error ? "EVREN’e ulaşılamadı" : APP_NAME];
+    const lines = [];
+    const amount = COMPACT.format(remaining);
+    // Yüzde yalnız kota azaldığında anlamlı; doluyken kalabalık eder.
+    lines.push(ratio !== null && ratio < 0.25 ? `${amount} kaldı · ${percent(ratio)}` : `${amount} token kaldı`);
+    const wait = shortWait(s.daily_reset_at);
+    if (wait) lines.push(`${wait} sonra yenilenir`);
+    const today = s.usage?.day?.tokens;
+    if (Number.isFinite(today) && today > 0) lines.push(`Bu PC bugün: ${COMPACT.format(today)} token`);
+    if (s.model) lines.push(shortModel(s.model));
+    if (s.refresh_error) lines.push("EVREN’e ulaşılamadı");
+    return lines;
+}
+
 function lastCheck(value) {
     const time = Date.parse(value);
     if (!Number.isFinite(time)) return "";
@@ -172,10 +204,25 @@ class EvrenStatus extends Applet.TextIconApplet {
             this.refresh();
             return true;
         });
+        // Panel yazısı birkaç saniyede bir sıradaki bilgiye geçer; menü açıkken durur.
+        this.lineTimer = Mainloop.timeout_add_seconds(6, () => {
+            if (!this.menu.isOpen && this.lines?.length > 1) {
+                this.lineIndex = (this.lineIndex || 0) + 1;
+                if (this.lineIndex % this.lines.length === 1) this.lines = panelLines(this.status, this.ratio);
+                this.showLine();
+            }
+            return true;
+        });
         this.clockTimer = Mainloop.timeout_add_seconds(30, () => {
             if (this.menu.isOpen) this.reset.text = resetTime(this.status.daily_reset_at);
             return true;
         });
+    }
+
+    showLine() {
+        const lines = this.lines || [APP_NAME];
+        this.lineIndex = (this.lineIndex || 0) % lines.length;
+        this.set_applet_label(lines[this.lineIndex]);
     }
 
     addSection(menu, styleClass) {
@@ -205,14 +252,15 @@ class EvrenStatus extends Applet.TextIconApplet {
         const remaining = s.daily_remaining_tokens;
         this.ratio = quotaRatio(remaining, s.daily_limit_tokens);
         const share = percent(this.ratio);
-        const compact = Number.isFinite(remaining) && remaining >= 0 ? COMPACT.format(remaining) : APP_NAME;
-        const panelShare = this.ratio > 0 && this.ratio < 0.01 ? "<%1" : share;
-        this.set_applet_label(panelShare ? `${compact} (${panelShare})` : compact);
+        this.lines = panelLines(s, this.ratio);
+        this.showLine();
         this.quotaMeter.queue_repaint();
         const checked = lastCheck(s.checked_at);
         const tooltip = [
             APP_NAME,
             `Günlük kalan: ${tokens(remaining)}${share ? ` (${share})` : ""}`,
+            s.daily_reset_at ? `Yenilenme: ${resetTime(s.daily_reset_at)}` : "",
+            Number.isFinite(s.usage?.day?.tokens) ? `Bugün bu bilgisayarda: ${tokens(s.usage.day.tokens)}` : "",
             s.model ? `Model: ${s.model}` : "",
             checked ? `Son bakış: ${checked}` : "",
         ].filter(Boolean);
@@ -273,6 +321,7 @@ class EvrenStatus extends Applet.TextIconApplet {
         this.removed = true;
         if (this.timer) Mainloop.source_remove(this.timer);
         if (this.clockTimer) Mainloop.source_remove(this.clockTimer);
+        if (this.lineTimer) Mainloop.source_remove(this.lineTimer);
         if (this.monitor) this.monitor.cancel();
         this.menu.destroy();
     }
