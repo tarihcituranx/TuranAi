@@ -50,6 +50,26 @@ def error_log_client(server: "EvrenUiServer", payload: dict) -> Response:
     return 200, {"status": "ok"}
 
 
+@router.post("/api/report-detection")
+def report_detection(server: "EvrenUiServer", payload: dict) -> Response:
+    """Sistem yanlış tanındıysa: tespit edilen değerlerle doldurulmuş GitHub bildirimi (kullanıcı gönderir)."""
+    import platform
+    import urllib.parse
+    info = server.info
+    lines = [
+        f"- Tespit edilen işletim sistemi: {info.label}",
+        f"- Mimari: {info.native_arch}",
+        f"- Sistem derlemesi / çekirdek: {info.system_build or '—'}",
+        f"- Python platform bilgisi: {platform.platform()}",
+        f"- TuranX Code: {updates.installed_version()}",
+    ]
+    body = ("TuranX Code bilgisayarımı yanlış tanıdı.\n\n**Doğrusu:** (buraya yazın, örn. Windows 11 24H2, 64 bit)\n\n"
+            "**TuranX Code’un tespit ettiği:**\n" + "\n".join(error_log.scrub(line) for line in lines) + "\n")
+    url = f"https://github.com/{updates.REPOSITORY}/issues/new?" + urllib.parse.urlencode({"title": "Sistem yanlış tanındı", "body": body})
+    webbrowser.open(url)
+    return 200, {"status": "ok"}
+
+
 @router.post("/api/error-log/report-issue")
 def error_log_issue(server: "EvrenUiServer", payload: dict) -> Response:
     if not error_log.entries():

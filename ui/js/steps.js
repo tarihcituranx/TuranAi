@@ -1,6 +1,7 @@
 // Adımlar arasında geçiş, sol yörünge rayı ve karşılama ekranı.
 
 import { $, state } from "./core.js";
+import { checkWelcomeNetwork } from "./welcome-network.js";
 import { refreshQuota, stopQuotaTimers } from "./quota.js";
 
 const LAST_STEP = 5;
@@ -92,6 +93,7 @@ export function bindSteps() {
   });
   $("btnReviewSystem").addEventListener("click", () => {
     setWelcomeView(true);
+    checkWelcomeNetwork();
     $("welcomeSystemTitle").focus();
   });
   $("btnBackToIntro").addEventListener("click", () => {

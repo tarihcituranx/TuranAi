@@ -158,10 +158,25 @@
               <span class="status-val" id="welcomeSkills">Kontrol ediliyor...</span>
             </div>
             <div class="status-row">
+              <span class="status-key">Bağlantı</span>
+              <span class="status-val" id="welcomeNetwork">Kontrol ediliyor...</span>
+            </div>
+            <div class="status-row">
+              <span class="status-key">EVREN’e erişim</span>
+              <span class="status-val" id="welcomeEvren">Kontrol ediliyor...</span>
+            </div>
+            <div class="status-row">
               <span class="status-key">Gerekenler</span>
               <span class="status-val">İnternet bağlantısı ve e-Devlet hesabınız</span>
             </div>
           </div>
+
+          <div class="callout callout-warn" id="welcomeNetworkWarn" hidden></div>
+          <p class="welcome-system-actions">
+            <button type="button" class="btn btn-ghost btn-small" id="btnWelcomeNetwork">Ağı ayrıntılı test et</button>
+            <button type="button" class="btn btn-ghost btn-small" id="btnReportDetection">Sistem yanlış mı görünüyor?</button>
+          </p>
+          <p class="privacy-note" id="detectionNote" hidden>Bilgiler işletim sisteminin kendi bildirdiği değerlerden okunur. Yanlışsa GitHub’da, tespit edilen değerlerle doldurulmuş bir bildirim sayfası açıldı; doğrusunu yazıp gönderebilirsiniz. Siz göndermedikçe hiçbir şey paylaşılmaz.</p>
 
           <div class="callout callout-danger" id="warn32Bit" hidden>
             Claude Code yalnız 64 bit sistemlerde çalışır. Bu bilgisayar 32 bit görünüyor.

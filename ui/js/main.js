@@ -24,6 +24,7 @@ import { bindLaunch } from "./launch.js";
 import { bindModels, loadStartupModels, updateModelCatalog } from "./models.js";
 import { bindQuota } from "./quota.js";
 import { bindUsage } from "./usage.js";
+import { bindWelcomeNetwork } from "./welcome-network.js";
 import { bindSteps, renderWelcome, setStep, updateRailSkillPill } from "./steps.js";
 
 // Tarayıcı sekmesi yedeğinde uygulamanın açık olduğunu bildirir.
@@ -59,6 +60,7 @@ async function init() {
   bindExpert();
   bindErrorLog();
   bindUsage();
+  bindWelcomeNetwork();
   bindDialogs();
   bindDrawers();
   bindStaticLinks();

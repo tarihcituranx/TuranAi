@@ -275,6 +275,14 @@ def service(name: str, host: str, path: str, purpose: str) -> dict:
     return _item(name, "ok", f"Açık, {ms} ms’de yanıt verdi.", purpose)
 
 
+def quick() -> list[dict]:
+    """Kurulum ekranı için: üçüncü taraf hizmet kullanmadan bağlantı türü, vekil sunucu ve
+    kurulumun zaten bağlandığı adresler (EVREN, Claude Code indirme, GitHub)."""
+    jobs = [connection_type, proxy] + [(lambda s=s: service(*s)) for s in SERVICES]
+    with ThreadPoolExecutor(max_workers=len(jobs)) as pool:
+        return list(pool.map(lambda job: job(), jobs))
+
+
 def run() -> list[dict]:
     """Bütün testleri aynı anda çalıştırır; en uzun süre yaklaşık TIMEOUT kadardır."""
     jobs = [captive_portal, connection_type, provider, ip_versions, proxy, dns_check, middlebox, evren_stability] + [

@@ -52,6 +52,11 @@ def doctor(server: "EvrenUiServer", payload: dict) -> Response:
     return 200, {"status": "ok", "checks": checks, "dev_tools": tools_payload(server.info), "ecosystem": server.ecosystem()}
 
 
+@router.post("/api/network-quick")
+def network_quick(server: "EvrenUiServer", payload: dict) -> Response:
+    return 200, {"status": "ok", "checks": network_check.quick()}
+
+
 @router.post("/api/network-check")
 def network(server: "EvrenUiServer", payload: dict) -> Response:
     return 200, {"status": "ok", "checks": network_check.run()}

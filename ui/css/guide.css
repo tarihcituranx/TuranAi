@@ -53,3 +53,10 @@
   border: 1px solid var(--danger-border);
   color: #FECACA;
 }
+
+.welcome-system-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 0;
+}
