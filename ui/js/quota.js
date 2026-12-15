@@ -92,6 +92,35 @@ export function setQuotaDetails(expanded) {
 }
 
 /** Kotayı ekrana yazar. Gösterilecek veri varsa `true` döner. */
+let lastPeak = null;
+
+/** EVREN yoğun saat tarifesi: şu an yoğun saatte miyiz? (İstanbul saati, UTC+3) */
+export function peakState(peak, now = Date.now()) {
+  if (!peak || !peak.start || !peak.end || !Array.isArray(peak.days)) return null;
+  const local = new Date(now + 3 * 3600000);
+  const day = local.getUTCDay() || 7;
+  const date = local.toISOString().slice(0, 10);
+  const minutes = local.getUTCHours() * 60 + local.getUTCMinutes();
+  const toMinutes = (text) => Number(text.slice(0, 2)) * 60 + Number(text.slice(3, 5));
+  const times = `${peak.start.replace(":", ".")}–${peak.end.replace(":", ".")}`;
+  const factor = Number(peak.multiplier) > 1 ? ` Bu saatlerde CR fiyatı ${fmt.credit.format(peak.multiplier)} kat.` : "";
+  const workday = peak.days.includes(day) && !(peak.excluded_dates || []).includes(date);
+  const weekdays = peak.days.length === 5 && peak.days.every((d) => d >= 1 && d <= 5) ? "hafta içi" : "belirli günlerde";
+  if (workday && minutes >= toMinutes(peak.start) && minutes < toMinutes(peak.end)) {
+    return { active: true, text: `Şu an yoğun saatlerdesiniz; bitiş ${peak.end.replace(":", ".")}.${factor}` };
+  }
+  return { active: false, text: `Yoğun saat dışındasınız. Yoğun saatler ${weekdays} ${times}.${factor}` };
+}
+
+function renderPeak() {
+  const peak = peakState(lastPeak);
+  const el = $("quotaPeak");
+  el.hidden = !peak;
+  if (!peak) return;
+  el.textContent = peak.text;
+  el.classList.toggle("is-active", peak.active);
+}
+
 export function renderQuota(quota) {
   const remaining = fmt.toNumber(quota.daily_remaining_tokens);
   const limit = fmt.toNumber(quota.daily_limit_tokens);
@@ -145,6 +174,8 @@ export async function refreshQuota() {
       return;
     }
     status.hidden = renderQuota(res.quota);
+    lastPeak = res.peak || null;
+    renderPeak();
     status.textContent = status.hidden ? "" : "EVREN kota bilgisi göndermedi.";
     state.lastQuotaCheck = Date.now();
     fmt.setTime($("quotaCheckedAt"), new Date(state.lastQuotaCheck).toISOString());
@@ -167,6 +198,7 @@ export function bindQuota() {
     setQuotaDetails(event.currentTarget.getAttribute("aria-expanded") !== "true");
   });
   setInterval(refreshQuotaIfStale, HOUR);
+  setInterval(renderPeak, 60000);
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) refreshQuotaIfStale();
   });

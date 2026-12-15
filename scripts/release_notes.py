@@ -33,10 +33,22 @@ def format_notes(items: list[tuple[str, str]]) -> str:
         title = re.sub(r"^TuranX Code v[\d.]+:\s*", "", subject).strip()
         title = title[:1].upper() + title[1:]
         parts.append(f"### {title}")
-        kept = [line.rstrip() for line in body.splitlines()
-                if line.strip() and not re.match(r"(?i)co-authored-by:", line.strip())]
-        if kept:
-            parts.append("\n".join(kept))
+        kept = []
+        for line in body.splitlines():
+            text = line.rstrip()
+            if re.match(r"(?i)co-authored-by:", text.strip()):
+                continue
+            # Maddelerin üstündeki kısa başlık satırları ("Kullanım özeti") kalın yazılır.
+            if text and not text.startswith((" ", "-", "*")) and len(text) < 60 and not text.endswith((".", ":", ",")):
+                text = f"**{text}**"
+                if kept and kept[-1]:
+                    kept.append("")
+            kept.append(text)
+        while kept and not kept[-1]:
+            kept.pop()
+        cleaned = re.sub(r"\n{3,}", "\n\n", "\n".join(kept)).strip("\n")
+        if cleaned:
+            parts.append(cleaned)
         parts.append("")
     if len(parts) == 1:
         parts.append("Küçük düzeltmeler.\n")

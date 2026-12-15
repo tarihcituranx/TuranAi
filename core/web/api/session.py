@@ -122,4 +122,6 @@ def quota(server: "EvrenUiServer", payload: dict) -> Response:
         panel_status.record_quota(server.info, result.data, model_id)
     except OSError:
         pass
-    return 200, {"status": "ok", "quota": {name: result.data.get(name) for name in QUOTA_FIELDS}}
+    peak = (((selected or {}).get("raw") or {}).get("pricing") or {}).get("peak")
+    return 200, {"status": "ok", "quota": {name: result.data.get(name) for name in QUOTA_FIELDS},
+                 "peak": peak if isinstance(peak, dict) else None}

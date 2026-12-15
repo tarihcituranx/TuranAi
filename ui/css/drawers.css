@@ -337,3 +337,19 @@
     order: 3;
   }
 }
+
+/* ---------- Yoğun saat bilgisi (kota kartı) ---------- */
+.quota-peak {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  color: var(--ink-secondary);
+  font-size: var(--fs-sm);
+}
+
+.quota-peak.is-active {
+  border-color: var(--warn-border);
+  background: var(--warn-bg);
+  color: var(--ink);
+}

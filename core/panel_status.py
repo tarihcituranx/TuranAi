@@ -164,12 +164,35 @@ def select_model(info: PlatformInfo, model: str, context_length: int | None) -> 
             _save_status(info, {**status, "model": model, "context_length": context_length})
 
 
+def _model_peak(info: PlatformInfo, model: str | None) -> dict | None:
+    """Seçili modelin yoğun saat tarifesi (günler, başlangıç/bitiş, çarpan), model önbelleğinden."""
+    try:
+        data = json.loads((info.config_dir / "models-cache.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    for item in data if isinstance(data, list) else []:
+        if isinstance(item, dict) and item.get("id") == model:
+            peak = (item.get("pricing") or {}).get("peak")
+            if isinstance(peak, dict) and peak.get("start") and peak.get("end"):
+                return {key: peak.get(key) for key in ("multiplier", "days", "start", "end", "timezone", "excluded_dates")}
+            return {}
+    return None
+
+
 def record_quota(info: PlatformInfo, quota: dict, model: str | None = None) -> dict:
     with _CACHE_LOCK:
         status = read_status(info)
         if model is not None and status.get("model") != model:
             return status
         status.update({field: quota.get(field) for field in _QUOTA_FIELDS})
+        # EVREN CR bakiyesini metin olarak gönderir ("1007.0225").
+        try:
+            status["remaining_cr"] = float(status["remaining_cr"]) if status.get("remaining_cr") is not None else None
+        except (TypeError, ValueError):
+            status["remaining_cr"] = None
+        peak = _model_peak(info, status.get("model"))
+        if peak is not None:
+            status["peak"] = peak
         status["checked_at"] = datetime.now().astimezone().isoformat()
         _save_status(info, status)
         return status

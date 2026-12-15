@@ -100,6 +100,24 @@ def detect_dev_tools(info: PlatformInfo) -> list[DevToolStatus]:
     ]
 
 
+# Linux dağıtımlarının paket yöneticileri ve araç başına paket adları.
+LINUX_MANAGERS = {
+    "apt-get": (["apt-get", "install", "-y"], {"git": ["git"], "python": ["python3", "python3-venv", "python3-pip"], "node": ["nodejs", "npm"]}),
+    # Fedora: npm, nodejs paketiyle birlikte gelir (developer.fedoraproject.org).
+    "dnf": (["dnf", "install", "-y"], {"git": ["git"], "python": ["python3", "python3-pip"], "node": ["nodejs"]}),
+    "pacman": (["pacman", "-S", "--needed", "--noconfirm"], {"git": ["git"], "python": ["python", "python-pip"], "node": ["nodejs", "npm"]}),
+}
+
+
+def linux_install_command(tool_ids: list[str], which: Callable[[str], str | None] = shutil.which) -> list[str] | None:
+    """Eksik araçlar için dağıtımın paket yöneticisi komutu (yönetici yetkisi önek olmadan)."""
+    for manager, (base, packages) in LINUX_MANAGERS.items():
+        if which(manager):
+            names = [name for tid in tool_ids for name in packages.get(tid, [])]
+            return base + names if names else None
+    return None
+
+
 def write_bootstrap_md(
     info: PlatformInfo,
     workdir: Path,
@@ -116,7 +134,7 @@ def write_bootstrap_md(
 
     tool_lines = [
         f"- **{'[KURULU]' if t.installed else '[EKSİK]'}** {t.label}"
-        + (f" — `{t.version}` (`{t.path}`)" if t.installed else f" — Paket kimliği: `{t.winget_id}`")
+        + (f" — `{t.version}` (`{t.path}`)" if t.installed else (f" — winget kimliği: `{t.winget_id}`" if info.key == "windows" else ""))
         for t in tools
     ]
 
@@ -132,10 +150,23 @@ def write_bootstrap_md(
             for t in missing
         ] or ["# Tüm temel kodlama araçları zaten kurulu!"]
     elif info.key == "macos":
-        brew_map = {"git": "git", "python": "python@3.12", "node": "node@22"}
+        brew_map = {"git": "git", "python": "python", "node": "node"}
         cmd_lines = [f"brew install {brew_map.get(t.id, t.id)}" for t in missing] or ["# Tüm temel araçlar kurulu!"]
     else:
-        cmd_lines = ["# Dağıtım paket yöneticisiyle eksik araçları kurun (git, python3, nodejs)"] if missing else ["# Tüm temel araçlar kurulu!"]
+        command = linux_install_command([t.id for t in missing]) if missing else None
+        cmd_lines = ([f"sudo {shlex.join(command)}"] if command
+                     else ["# Dağıtımın paket yöneticisiyle git, python3 ve nodejs paketlerini kurun"] if missing
+                     else ["# Tüm temel araçlar kurulu!"])
+    shell = {"windows": "powershell", "macos": "bash"}.get(info.key, "bash")
+    if info.key == "windows":
+        install_note = "kullanıcı düzeyinde (`--scope user`, yönetici izni gerekmez) kur"
+    elif info.key == "macos":
+        install_note = "Homebrew ile kur (Homebrew yoksa önce kullanıcıya https://brew.sh adresini göster)"
+    else:
+        install_note = ("dağıtımın paket yöneticisiyle kur. `sudo` parola ister: komutu kendin çalıştırmaya çalışma, "
+                        "kullanıcıya kopyalayıp kendi terminalinde çalıştırmasını söyle ve bitince haber vermesini iste")
+    verify = ("`git --version`, `python --version` ve `node --version`" if info.key == "windows"
+              else "`git --version`, `python3 --version` ve `node --version`")
 
     skills_preview = ", ".join(ecosystem.all_claude_skills[:25]) or "evren-llm-api"
     if len(ecosystem.all_claude_skills) > 25:
@@ -143,8 +174,8 @@ def write_bootstrap_md(
 
     content = (
         "# TuranX Code — Otomatik Geliştirici Ortamı Kurulum Görevi\n\n"
-        "Bu belge TuranX Code tarafından bilgisayardaki eksik kodlama araçlarını **adım adım, yönetici izni (UAC) "
-        "çıkarmadan** kurmak ve doğrulamak için üretilmiştir.\n\n"
+        "Bu belge TuranX Code tarafından bilgisayardaki eksik kodlama araçlarını adım adım kurmak ve "
+        "doğrulamak için üretilmiştir. Gizli bilgi (anahtar, parola) içermez.\n\n"
         "## 1. Sistem Özeti\n"
         f"- **İşletim Sistemi:** {info.label} ({info.native_arch})\n"
         f"- **Ortak Beceri Merkezi:** `{ecosystem.shared_hub}`\n"
@@ -155,13 +186,14 @@ def write_bootstrap_md(
         + "\n".join(tool_lines)
         + "\n\n## 4. Ajan İçin Adım Adım Uygulama Talimatı\n"
         "1. Kullanıcıya sade Türkçeyle hangi araçların kurulu, hangilerinin eksik olduğunu tek paragrafta özetle.\n"
-        "2. Eksik olan her aracı sırayla aşağıdaki kullanıcı düzeyi (`--scope user`) komutlarla kur:\n\n"
-        "```powershell\n"
+        f"2. Eksik olan araçları {install_note}:\n\n"
+        f"```{shell}\n"
         + "\n".join(cmd_lines)
         + "\n```\n\n"
-        "3. Kurulum bittikten sonra yeni kurulan araçların `git --version`, `python --version` ve `node --version` "
-        "çıktılarını kontrol et (Windows'ta PATH yenilemek için `$env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')` çalıştır).\n"
-        "4. Son olarak kullanıcıya her şeyin hazır olduğunu söyle ve ilk projesini başlatmak için ne yapmak istediğini sor.\n"
+        f"3. Kurulum bittikten sonra {verify} çıktılarını kontrol et"
+        + (" (PATH'i yenilemek için `$env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + "
+           "[Environment]::GetEnvironmentVariable('Path','User')` çalıştır).\n" if info.key == "windows" else ".\n")
+        + "4. Son olarak kullanıcıya her şeyin hazır olduğunu söyle ve ilk projesini başlatmak için ne yapmak istediğini sor.\n"
     )
     md_path.write_text(content, encoding="utf-8")
     return md_path
@@ -199,11 +231,14 @@ def launch_external_ai_bootstrap(
     cmd_map = {
         "codex": [str(cli.path), prompt],
         "gemini": [str(cli.path), "-i", prompt],
-        "agy": [str(cli.path), prompt],
-        "opencode": [str(cli.path), "--prompt", prompt],
-        "aider": [str(cli.path), "--message", prompt, str(md_path)],
+        "agy": [str(cli.path), "-i", prompt],
+        # OpenCode ve Aider'da istemle etkileşimli başlatmanın belgelenmiş bir yolu yok
+        # (aider --message tek yanıt verip çıkar); araç düz açılır, kullanıcıya ne yazacağı gösterilir.
+        "opencode": [str(cli.path)],
+        "aider": [str(cli.path), "--read", str(md_path)],
     }
     argv = cmd_map.get(cli.id, [str(cli.path), prompt])
+    hint = f"Açılan araca şunu yazın: {prompt}" if prompt not in argv else ""
 
     if info.key == "windows":
         q = keystore.ps_single_quote
@@ -215,6 +250,8 @@ def launch_external_ai_bootstrap(
             "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8\n"
             f"Set-Location -LiteralPath {q(str(workdir))}\n"
             f"Write-Host '=== {cli.name} ile Ortam Kurulumu ===' -ForegroundColor Cyan\n"
+            + (f"Write-Host {q(hint)} -ForegroundColor Yellow\n" if hint else "")
+            + 
             f"$a = @({args_lit})\n"
             f"& {q(argv[0])} @a\n"
             "[void](Read-Host 'Pencereyi kapatmak icin Enter tusuna basin')\n"
@@ -233,7 +270,8 @@ def launch_external_ai_bootstrap(
         return
 
     quoted = " ".join(shlex.quote(a) for a in argv)
-    line = f"cd {shlex.quote(str(workdir))} && {quoted}; read -r -p 'Kapatmak için Enter...'"
+    say = f"printf '%s\\n\\n' {shlex.quote(hint)} && " if hint else ""
+    line = f"cd {shlex.quote(str(workdir))} && {say}{quoted}; read -r -p 'Kapatmak için Enter...'"
     terminal.open_bash_line(line, workdir)
 
 
@@ -288,6 +326,43 @@ def _direct_windows_fallback_install(info: PlatformInfo, tool_id: str, log: Call
     return False
 
 
+def _install_linux(selected: list[str], log: Callable[[str], None],
+                   progress: Callable[[int, str], None] | None) -> dict[str, bool]:
+    """Linux: paket yöneticisini sistemin parola penceresiyle (pkexec) tek seferde çalıştırır."""
+    command = linux_install_command(selected)
+    if not command:
+        log("Desteklenen bir paket yöneticisi (apt, dnf, pacman) bulunamadı. Araçları dağıtımınızın paket yöneticisiyle kurun.")
+        return {tid: False for tid in selected}
+    printable = "sudo " + shlex.join(command)
+    pkexec = shutil.which("pkexec")
+    if not pkexec:
+        log("Sistem parola penceresi (pkexec) yok. Şu komutu kendi terminalinizde çalıştırın:")
+        log(printable)
+        return {tid: False for tid in selected}
+    if progress:
+        progress(15, "Yönetici parolası isteniyor…")
+    log("Kurulum için sistem yönetici parolanızı soracak. Komut: " + printable)
+    try:
+        proc = subprocess.run([pkexec, *command], capture_output=True, text=True, errors="replace", timeout=900)
+    except (OSError, subprocess.SubprocessError) as exc:
+        log(f"Kurulum başlatılamadı: {exc}")
+        return {tid: False for tid in selected}
+    if proc.returncode in (126, 127):
+        log("Parola penceresi kapatıldı ya da yetki verilmedi; hiçbir şey kurulmadı.")
+    elif proc.returncode != 0:
+        tail = (proc.stdout + proc.stderr).strip().splitlines()[-3:]
+        log("Paket yöneticisi hata verdi: " + " / ".join(tail))
+    results = {}
+    names = {"git": ("git",), "python": ("python3", "python"), "node": ("node", "nodejs")}
+    for tid in selected:
+        ok = any(shutil.which(name) for name in names.get(tid, (tid,)))
+        results[tid] = ok
+        log(f"  -> {tid}: {'Kuruldu ✓' if ok else 'Kurulamadı ✗'}")
+    if progress:
+        progress(100, "Araç kurulum adımları tamamlandı")
+    return results
+
+
 def install_missing_tools(
     info: PlatformInfo,
     tool_ids: list[str],
@@ -304,6 +379,9 @@ def install_missing_tools(
     results: dict[str, bool] = {}
     if not selected:
         return results
+
+    if info.key == "linux":
+        return _install_linux(selected, log, progress)
 
     winget = _find_winget(info)
     total = len(selected)
@@ -349,12 +427,11 @@ def install_missing_tools(
             if not ok and tid in ("git", "python"):
                 ok = _direct_windows_fallback_install(info, tid, log)
         elif info.key == "macos" and shutil.which("brew"):
-            brew_pkg = {"git": "git", "python": "python@3.12", "node": "node@22"}[tid]
+            brew_pkg = {"git": "git", "python": "python", "node": "node"}[tid]
             proc = subprocess.run(["brew", "install", brew_pkg], capture_output=True, text=True, timeout=420)
             ok = proc.returncode == 0
-        else:
-            log(f"{label}: Linux üzerinde sistem paket yöneticinizle (apt/dnf/pacman) kurabilirsiniz.")
-            ok = False
+        elif info.key == "macos":
+            log(f"{label}: Homebrew bulunamadı. https://brew.sh adresinden Homebrew’u kurup yeniden deneyin.")
 
         results[tid] = ok
         log(f"  -> {label}: {'Kuruldu ✓' if ok else 'Kurulamadı ✗'}")

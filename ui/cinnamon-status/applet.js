@@ -146,6 +146,27 @@ function cheer(used) {
 const PERMISSIONS = { plan: "İnceleme (yalnız okur)", manual: "Onaylı (her adımda sorar)", bypassPermissions: "Tam yetki (sormadan çalışır)" };
 const PERMISSION_LINE = { plan: "İnceleme modundasınız", manual: "Onaylı moddasınız", bypassPermissions: "Tam yetki modundasınız" };
 
+// EVREN yoğun saat tarifesi (İstanbul saati, UTC+3). Döner: { active, text } ya da null.
+function peakState(peak, now = Date.now()) {
+    if (!peak || !peak.start || !peak.end || !Array.isArray(peak.days)) return null;
+    const local = new Date(now + 3 * 3600000);
+    const day = local.getUTCDay() || 7; // 1 = pazartesi … 7 = pazar
+    const date = local.toISOString().slice(0, 10);
+    const minutes = local.getUTCHours() * 60 + local.getUTCMinutes();
+    const toMinutes = (text) => Number(text.slice(0, 2)) * 60 + Number(text.slice(3, 5));
+    const start = toMinutes(peak.start);
+    const end = toMinutes(peak.end);
+    const times = `${peak.start.replace(":", ".")}–${peak.end.replace(":", ".")}`;
+    const factor = Number(peak.multiplier) > 1 ? `, CR fiyatı ${CREDIT.format(peak.multiplier)} kat` : "";
+    const workday = peak.days.includes(day) && !(peak.excluded_dates || []).includes(date);
+    if (workday && minutes >= start && minutes < end) {
+        const until = peak.end.replace(":", ".");
+        return { active: true, text: `Şu an yoğun saatlerdesiniz (bitiş ${until}${factor})` };
+    }
+    const weekdays = peak.days.length === 5 && peak.days.every((d) => d >= 1 && d <= 5) ? "hafta içi" : "belirli günlerde";
+    return { active: false, text: `Yoğun saat dışındasınız (yoğun saatler ${weekdays} ${times})` };
+}
+
 // Panelde sırayla gösterilecek kısa bilgiler.
 function panelLines(s, ratio) {
     if (s.has_key === false) return ["EVREN anahtarı girilmedi"];
@@ -164,6 +185,8 @@ function panelLines(s, ratio) {
         }
         lines.push(cheer(used));
     }
+    const peak = peakState(s.peak);
+    if (peak) lines.push(peak.text);
     const renew = renewText(s.daily_reset_at);
     if (renew) lines.push(renew);
     if (Number.isFinite(s.remaining_cr)) lines.push(`CR bakiyesi: ${CREDIT.format(s.remaining_cr)} CR`);
@@ -254,6 +277,8 @@ class EvrenStatus extends Applet.TextIconApplet {
         this.limit = metric(summary, "Günlük sınır");
         this.reset = metric(summary, "Yenilenme");
         this.credit = metric(summary, "CR bakiyesi");
+        this.peak = label("evren-panel-secondary");
+        summary.add(this.peak);
 
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         const details = this.addSection(this.menu, "evren-panel-details");
@@ -409,6 +434,7 @@ class EvrenStatus extends Applet.TextIconApplet {
             : `${cheer(usedShare)}.`;
         this.reset.text = resetTime(s.daily_reset_at);
         this.credit.text = Number.isFinite(s.remaining_cr) ? `${CREDIT.format(s.remaining_cr)} CR` : "Bilgi yok";
+        this.peak.text = peakState(s.peak)?.text || "";
         this.model.text = s.model ? modelName(s.model) : "Seçilmedi";
         this.permission.text = PERMISSIONS[s.permission] || "Bilgi yok";
         this.context.text = tokens(s.context_length);

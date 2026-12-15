@@ -21,6 +21,8 @@ EXTERNAL_LINKS = {
     "instagram": "https://www.instagram.com/tarihcituranx",
     "releases": updates.RELEASES,
     "site": evren_api.SITE,
+    # EVREN LLM API'nin resmî, etkileşimli OpenAPI (Swagger) belgesi
+    "evren-api-docs": "https://evren-llmapi.ssyz.org.tr/docs",
     # Hukuki belgelerin tam metinleri
     "doc-kvkk": f"https://github.com/{updates.REPOSITORY}/blob/main/KVKK_AYDINLATMA_METNI.md",
     "doc-privacy": f"https://github.com/{updates.REPOSITORY}/blob/main/PRIVACY.md",
