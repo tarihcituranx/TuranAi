@@ -339,8 +339,10 @@
 }
 
 /* ---------- Yoğun saat bilgisi (kota kartı) ---------- */
+/* Kota kartının altında tam genişlik bir şerit; kart kenarına yapışmaz. */
 .quota-peak {
-  margin: 10px 0 0;
+  grid-column: 1 / -1;
+  margin: 0 16px 13px;
   padding: 8px 12px;
   border-radius: var(--r-sm);
   border: 1px solid var(--line);

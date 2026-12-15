@@ -69,7 +69,7 @@ function renderDailyCountdown(resetTs) {
     if (left <= 0) {
       element.hidden = false;
       element.classList.add("is-done");
-      element.textContent = "Yenilenme zamanı geldi";
+      element.textContent = "Kotanız yenilendi, bilgiler güncelleniyor";
       if (!refreshed && canAutoRefresh()) {
         refreshed = true;
         refreshQuota();
@@ -80,10 +80,30 @@ function renderDailyCountdown(resetTs) {
     const minutes = Math.floor((left % 3600) / 60);
     element.hidden = false;
     element.classList.remove("is-done");
-    element.textContent = `${hours} sa ${pad(minutes)} dk ${pad(left % 60)} sn sonra yenilenir`;
+    element.textContent = `${hours} sa ${pad(minutes)} dk ${pad(left % 60)} sn kaldı`;
     state.quotaDailyTimer = setTimeout(tick, Math.min(1000, resetTs - Date.now()));
   };
   tick();
+}
+
+/** "Bugün 18.30’da", "Yarın 03.00’te", yoksa "16.12.2026 03.00’te" (İstanbul saati). */
+export function friendlyDay(ts, now = Date.now()) {
+  const shift = (t) => new Date(t + 3 * 3600000);
+  const at = shift(ts);
+  const day = (d) => d.toISOString().slice(0, 10);
+  const today = shift(now);
+  const tomorrow = shift(now + 86400000);
+  const hh = String(at.getUTCHours()).padStart(2, "0");
+  const mm = String(at.getUTCMinutes()).padStart(2, "0");
+  // Saatin okunuşundaki son sözcüğe göre bulunma eki (03.00 üç→te, 18.30 otuz→da, 18.40 kırk→ta).
+  const spoken = mm === "00" ? at.getUTCHours() : at.getUTCMinutes();
+  const ONES = ["", "de", "de", "te", "te", "te", "da", "de", "de", "da"];
+  const TENS = ["da", "da", "de", "da", "ta", "de"];
+  const suffix = spoken === 0 ? "da" : spoken % 10 ? ONES[spoken % 10] : TENS[spoken / 10];
+  const clock = `${hh}.${mm}’${suffix}`;
+  if (day(at) === day(today)) return `Bugün ${clock}`;
+  if (day(at) === day(tomorrow)) return `Yarın ${clock}`;
+  return `${at.getUTCDate()}.${String(at.getUTCMonth() + 1).padStart(2, "0")}.${at.getUTCFullYear()} ${clock}`;
 }
 
 export function setQuotaDetails(expanded) {
@@ -131,12 +151,16 @@ export function renderQuota(quota) {
   if (!available) setQuotaDetails(false);
   $("quotaRemaining").textContent = fmt.value(remaining);
   $("quotaLimit").hidden = limit === null;
-  $("quotaLimit").textContent = `EVREN’in verdiği günlük hak: ${fmt.value(limit)} token`;
+  const used = limit > 0 && remaining !== null ? Math.max(0, limit - remaining) : null;
+  $("quotaLimit").textContent = used === null
+    ? `EVREN’in verdiği günlük hak: ${fmt.value(limit)} token`
+    : `Bugün ${fmt.value(used)} token kullandınız; EVREN’in verdiği günlük hak ${fmt.value(limit)} token.`;
   $("quotaMeterWrap").hidden = !hasMeter;
   if (hasMeter) $("quotaMeter").value = Math.max(0, Math.min(100, (100 * remaining) / limit));
   $("quotaCredit").textContent = fmt.value(quota.remaining_cr, fmt.credit);
   const dailyReset = fmt.setTime($("quotaDailyReset"), quota.daily_reset_at);
   fmt.setTime($("quotaWindowReset"), quota.reset_at);
+  if (Number.isFinite(dailyReset)) $("quotaDailyReset").textContent = friendlyDay(dailyReset);
   renderDailyCountdown(dailyReset);
 
   const levels = { ok: "Normal", warn: "Yüksek", critical: "Kritik", unknown: "Bilinmiyor" };
