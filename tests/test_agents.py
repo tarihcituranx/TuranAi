@@ -84,3 +84,17 @@ def test_windows_session_script_sets_key_from_reader(tmp_path):
     assert "read_key.ps1" in body or "-File" in body
     assert "Codex CLI beklenmedik" in body
     assert "/quit yazın" in body
+
+
+def test_server_rejects_unknown_or_missing_agent(tmp_path):
+    from core import ui_server
+    from tests.test_ui_server import _test_info
+    srv = ui_server.EvrenUiServer(_test_info(tmp_path))
+    with mock.patch("core.claude_setup.open_session") as opened, \
+         mock.patch.object(agents, "binaries", return_value={"claude": None, "codex": None, "opencode": None}):
+        assert srv.handle_post("/api/launch", {"agent": "aider"})[1]["status"] == "error"
+        result = srv.handle_post("/api/launch", {"agent": "codex"})[1]
+        assert result["status"] == "error" and "Codex CLI" in result["message"]
+        opened.assert_not_called()
+    assert srv.handle_post("/api/prefs", {"agent": "aider"})[1]["status"] == "error"
+    assert srv.handle_post("/api/prefs", {"agent": "opencode"})[1]["prefs"]["agent"] == "opencode"

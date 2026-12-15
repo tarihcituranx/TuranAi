@@ -68,7 +68,7 @@ Linux’taki 1. ve 2. adımları uygulayın; yalnız ilk satır (`sudo apt …`)
 2. **Claude Code kurulumu:** Eksikse tek tıkla kurulur.
 3. **EVREN hesabı:** [evren.ssyz.org.tr](https://evren.ssyz.org.tr/) adresinde e-Devlet ile giriş yaparsınız.
 4. **Anahtar:** EVREN’in [anahtar sayfasından](https://evren.ssyz.org.tr/api-keys) aldığınız API anahtarını yapıştırırsınız. Anahtar yalnız bu bilgisayarın güvenli kasasında saklanır.
-5. **Başlat:** Modeli ve çalışma klasörünü seçip **TuranX Code’u başlat**’a basarsınız; Claude Code yeni bir terminal penceresinde açılır.
+5. **Başlat:** Asistanı (varsayılan Claude Code), modeli ve çalışma klasörünü seçip **TuranX Code’u başlat**’a basarsınız; asistan yeni bir terminal penceresinde açılır.
 
 ## ✨ Neler yapabilirsiniz?
 
@@ -78,7 +78,7 @@ Linux’taki 1. ve 2. adımları uygulayın; yalnız ilk satır (`sudo apt …`)
 | 🧠 **Model seçimi** | Kod asistanlarıyla çalışan EVREN modelleri listelenir. Ne yapacağınızı seçin (küçük düzeltme, büyük proje, ekran görüntüsü…), uygun model öne çıksın. |
 | 🚦 **Canlı yoğunluk** | Her modelin o anki yoğunluğu ve hızı görünür. Seçtiğiniz model yoğunsa daha sakin olanı önerilir. *(Bilgiler EVREN’in herkese açık sayfasından okunur.)* |
 | 📊 **Kota ve kredi** | Günlük token hakkınız, kalan krediniz (CR), yoğun saat fiyatı ve **CR’yi nasıl kazanacağınız** tek ekranda. |
-| 📈 **Kullanım özeti** | Bugün, bu hafta, bu ay ve bu yıl hangi modelle ne kadar çalıştığınız. Bilgisayarınızda hesaplanır, hiçbir yere gönderilmez. |
+| 📈 **Kullanım özeti** | Bugün, bu hafta, bu ay ve bu yıl hangi modelle ne kadar çalıştığınız (Claude Code oturumları). Bilgisayarınızda hesaplanır, hiçbir yere gönderilmez. |
 | 🔐 **İzin modları** | **Plan** (yalnız inceler), **Onaylı** (önemli işlemlerde size sorar), **Tam yetki** (sormadan çalışır). [Ayrıntılar](https://code.claude.com/docs/en/permissions) |
 | 💾 **Sohbet yedeği** | Claude Code sohbetlerinizi parolalı, şifreli (AES-256) bir ZIP dosyasına kaydedin. |
 | 🔄 **Otomatik güncelleme** | Yeni sürümler arka planda birkaç saatte bir denetlenir, doğrulanıp kurulur. İsterseniz menüdeki **Güncellemeler** düğmesiyle hemen denetleyin. |
