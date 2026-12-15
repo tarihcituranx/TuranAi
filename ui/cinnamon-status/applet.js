@@ -105,8 +105,6 @@ class EvrenStatus extends Applet.TextIconApplet {
         this.ratio = null;
         this.set_applet_icon_path(GLib.build_filenamev([metadata.path, "icon.png"]));
         this.set_show_label_in_vertical_panels(false);
-        this.panelMeter = meter("evren-panel-mini-meter", () => this.ratio);
-        this.actor.add(this.panelMeter, { y_align: St.Align.MIDDLE, y_fill: false });
 
         this.menu = new Applet.AppletPopupMenu(this, orientation);
         this.manager = new PopupMenu.PopupMenuManager(this);
@@ -201,8 +199,9 @@ class EvrenStatus extends Applet.TextIconApplet {
         const remaining = s.daily_remaining_tokens;
         this.ratio = quotaRatio(remaining, s.daily_limit_tokens);
         const share = percent(this.ratio);
-        this.set_applet_label(Number.isFinite(remaining) && remaining >= 0 ? COMPACT.format(remaining) : "EVREN");
-        this.updatePanelMeter(this._orientation);
+        const compact = Number.isFinite(remaining) && remaining >= 0 ? COMPACT.format(remaining) : "EVREN";
+        const panelShare = this.ratio > 0 && this.ratio < 0.01 ? "<%1" : share;
+        this.set_applet_label(panelShare ? `${compact} (${panelShare})` : compact);
         this.quotaMeter.queue_repaint();
         const checked = lastCheck(s.checked_at);
         const tooltip = [
@@ -224,16 +223,6 @@ class EvrenStatus extends Applet.TextIconApplet {
             : s.has_key === false ? "Kota için Evren Code’da hesabını bağla."
             : s.refresh_error ? "Kota yenilenemedi. Son kayıt gösteriliyor."
             : checked ? `Son sorgu ${checked}` : "Henüz kota bilgisi alınmadı.";
-    }
-
-    updatePanelMeter(orientation) {
-        if (!this.panelMeter) return;
-        this.panelMeter.visible = orientation !== St.Side.LEFT && orientation !== St.Side.RIGHT && this.ratio !== null;
-        this.panelMeter.queue_repaint();
-    }
-
-    on_orientation_changed(orientation) {
-        this.updatePanelMeter(orientation);
     }
 
     refresh() {

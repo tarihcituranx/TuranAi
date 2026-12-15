@@ -411,6 +411,7 @@ class AutomaticUpdater:
             with (versions / "update.lock").open("a+b") as lock:
                 if not try_file_lock(lock, self.info.key):
                     return 60
+                _prune_versions(versions, self.asset, self.info)
                 # A different application window or the panel can own the scheduled check.
                 if not force and (delay := _seconds_until_check(versions)):
                     pending = self._pending(versions)
@@ -453,7 +454,6 @@ class AutomaticUpdater:
             for stage in versions.glob(pattern):
                 if stage.is_dir() and not stage.is_symlink():
                     shutil.rmtree(stage, ignore_errors=True)
-        _prune_versions(versions, self.asset, self.info)
         pending = self._pending(versions)
         self._status = {"status": "checking"}
         release = latest_release(self.asset, pending[0] if pending else installed_version())
