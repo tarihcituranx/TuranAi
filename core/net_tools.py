@@ -224,3 +224,146 @@ def plain_http_probe(host: str = "example.com", timeout: float = 5.0) -> tuple[i
         return res.status, head + "\n" + body
     except (OSError, http.client.HTTPException):
         return None, ""
+
+
+# ---------- Wi-Fi ayrıntıları: ağ adı, güvenlik, Wi-Fi kuşağı, bant, sinyal ----------
+
+GENERATIONS = {"be": "Wi-Fi 7", "ax": "Wi-Fi 6", "ac": "Wi-Fi 5", "n": "Wi-Fi 4", "a": "Wi-Fi 2", "g": "Wi-Fi 3", "b": "Wi-Fi 1"}
+
+
+def generation(standard: str | None) -> str | None:
+    """'ac' -> 'Wi-Fi 5 (802.11ac)'."""
+    if not standard:
+        return None
+    name = GENERATIONS.get(standard.lower())
+    return f"{name} (802.11{standard.lower()})" if name else f"802.11{standard.lower()}"
+
+
+def band(freq_mhz: float | None) -> str | None:
+    if not freq_mhz:
+        return None
+    if freq_mhz < 3000:
+        return "2,4 GHz"
+    return "6 GHz" if freq_mhz >= 5925 else "5 GHz"
+
+
+def iw_standard(link: str) -> str | None:
+    """`iw dev X link` çıktısındaki hız satırından kuşak: EHT=be, HE=ax, VHT=ac, MCS=n."""
+    for marker, std in (("EHT-", "be"), ("HE-", "ax"), ("VHT-", "ac"), ("MCS", "n")):
+        if re.search(rf"bitrate:.*\b{marker}", link):
+            return std
+    return None
+
+
+def _split_nmcli(line: str) -> list[str]:
+    return [part.replace("\\:", ":") for part in re.split(r"(?<!\\):", line)]
+
+
+def parse_nmcli(output: str) -> dict:
+    """`nmcli -t -f IN-USE,SSID,SECURITY,FREQ,CHAN,SIGNAL dev wifi list` çıktısında bağlı ağ."""
+    for line in output.splitlines():
+        parts = _split_nmcli(line)
+        if len(parts) >= 6 and parts[0].strip() == "*":
+            freq = re.match(r"\d+", parts[3])
+            return {"ssid": parts[1], "security": parts[2].strip() or "Açık",
+                    "freq": int(freq.group()) if freq else None, "channel": parts[4] or None,
+                    "signal_pct": int(parts[5]) if parts[5].isdigit() else None}
+    return {}
+
+
+def parse_netsh(output: str) -> dict:
+    """`netsh wlan show interfaces` (Türkçe ya da İngilizce Windows)."""
+    info: dict = {}
+    for line in output.splitlines():
+        key, _, value = line.partition(":")
+        key, value = key.strip().lower(), value.strip()
+        if not value:
+            continue
+        if key == "ssid":
+            info["ssid"] = value
+        elif "802.11" in value and "standard" not in info:
+            match = re.search(r"802\.11(be|ax|ac|n|a|g|b)\b", value)
+            if match:
+                info["standard"] = match.group(1)
+        elif re.search(r"\b(WPA3|WPA2|WPA|WEP)\b", value, re.I) and "security" not in info and "cipher" not in key and "şifre" not in key:
+            info["security"] = value.replace("-Personal", " Kişisel").replace("-Enterprise", " Kurumsal")
+        elif re.fullmatch(r"(open|açık)", value, re.I) and "security" not in info:
+            info["security"] = "Açık"
+        elif re.fullmatch(r"\d{1,3}\s*%", value):
+            info["signal_pct"] = int(value.rstrip("% "))
+        elif key in ("channel", "kanal") and value.isdigit():
+            info["channel"] = value
+        elif re.fullmatch(r"[256](,|\.)?\d?\s*GHz", value):
+            info["band"] = value.replace(".", ",")
+    return info
+
+
+def parse_airport(output: str) -> dict:
+    """macOS `system_profiler SPAirPortDataType` içindeki 'Current Network Information' bölümü."""
+    info: dict = {}
+    _, found, rest = output.partition("Current Network Information:")
+    if not found:
+        return info
+    lines = [line for line in rest.splitlines() if line.strip()]
+    if lines and lines[0].strip().endswith(":"):
+        info["ssid"] = lines[0].strip()[:-1]
+    for line in lines[1:14]:
+        key, _, value = line.strip().partition(":")
+        value = value.strip()
+        if key == "PHY Mode":
+            match = re.search(r"802\.11(be|ax|ac|n|a|g|b)", value)
+            info["standard"] = match.group(1) if match else None
+        elif key == "Channel":
+            match = re.match(r"(\d+)\s*\(([\d.]+)\s*GHz", value)
+            if match:
+                info["channel"] = match.group(1)
+                info["band"] = match.group(2).replace(".", ",") + " GHz"
+        elif key == "Security":
+            info["security"] = value.replace(" Personal", " Kişisel").replace(" Enterprise", " Kurumsal").replace("None", "Açık")
+        elif key.startswith("Signal"):
+            match = re.match(r"(-\d+)\s*dBm", value)
+            if match:
+                info["signal_dbm"] = int(match.group(1))
+        elif line.startswith(" " * 8) and line.strip().endswith(":") and info.get("security"):
+            break
+    return info
+
+
+def wifi_details(iface: str) -> dict:
+    """Bağlı Wi-Fi ağının adı, güvenliği, kuşağı, bandı ve sinyali (okunamayan alan boş kalır)."""
+    info: dict = {}
+    if sys.platform.startswith("linux"):
+        _, out = _run(["nmcli", "-t", "-f", "IN-USE,SSID,SECURITY,FREQ,CHAN,SIGNAL", "dev", "wifi", "list", "ifname", iface, "--rescan", "no"])
+        info = parse_nmcli(out)
+        rc, link = _run(["iw", "dev", iface, "link"])
+        if rc == 0:
+            info["standard"] = iw_standard(link)
+            sig = re.search(r"signal:\s*(-\d+)\s*dBm", link)
+            if sig:
+                info["signal_dbm"] = int(sig.group(1))
+            if not info.get("ssid"):
+                ssid = re.search(r"SSID:\s*(.+)", link)
+                info["ssid"] = ssid.group(1).strip() if ssid else None
+            if not info.get("freq"):
+                freq = re.search(r"freq:\s*([\d.]+)", link)
+                info["freq"] = float(freq.group(1)) if freq else None
+        info["band"] = band(info.get("freq"))
+    elif IS_WIN:
+        _, out = _run(["netsh", "wlan", "show", "interfaces"])
+        info = parse_netsh(out)
+    elif IS_MAC:
+        _, out = _run(["system_profiler", "SPAirPortDataType"], timeout=12)
+        info = parse_airport(out)
+    return info
+
+
+def signal_words(info: dict) -> tuple[str | None, bool]:
+    """('güçlü (-44 dBm)', zayıf_mı)"""
+    dbm, pct = info.get("signal_dbm"), info.get("signal_pct")
+    if dbm is not None:
+        word = "güçlü" if dbm >= -60 else "orta" if dbm >= -70 else "zayıf"
+        return f"{word} ({dbm} dBm)", dbm < -70
+    if pct is not None:
+        word = "güçlü" if pct >= 70 else "orta" if pct >= 45 else "zayıf"
+        return f"{word} (%{pct})", pct < 45
+    return None, False

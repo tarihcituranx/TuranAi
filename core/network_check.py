@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import http.client
 import json
+import re
 import socket
 import ssl
 import time
@@ -155,12 +156,41 @@ def connection_type() -> dict:
                      "Aşağıdaki sonuçlar sizin ağınızı değil VPN sunucusunun ağını gösterir. EVREN açılmıyorsa VPN’i kapatıp deneyin.")
     wifi = net_tools.iface_is_wifi(iface)
     if wifi:
-        return _item("Bağlantı türü", "warn", f"Wi-Fi ile bağlısınız ({iface}).",
-                     "Kablosuz ağda ölçümler oynayabilir; duvar, mesafe ya da komşu ağlar sonucu bozar. "
-                     "En doğru sonuç için Ethernet kablosu takıp testi yineleyin.")
+        return wifi_item(iface)
     if wifi is False:
         return _item("Bağlantı türü", "ok", f"Kabloyla bağlısınız ({iface}).", "Ölçümler bu bağlantıda en doğru sonucu verir.")
     return _item("Bağlantı türü", "ok", f"Ağ arayüzü: {iface}")
+
+
+def wifi_item(iface: str) -> dict:
+    info = net_tools.wifi_details(iface)
+    name = info.get("ssid")
+    title = f"Wi-Fi: {name}" if name else f"Wi-Fi ile bağlısınız ({iface})."
+    facts, problems = [], []
+    if info.get("standard"):
+        facts.append(net_tools.generation(info["standard"]))
+    where = ", ".join(x for x in (f"{info['band']} bant" if info.get("band") else "",
+                                  f"kanal {info['channel']}" if info.get("channel") else "") if x)
+    if where:
+        facts.append(where)
+    security = info.get("security")
+    if security:
+        facts.append(f"güvenlik {security}")
+        if security == "Açık":
+            problems.append("Ağ şifresiz; aynı ağdaki biri trafiğinizi görebilir. Mümkünse şifreli bir ağ kullanın.")
+        elif re.search(r"WEP|WPA1?(?![23])", security) and not re.search(r"WPA[23]", security):
+            problems.append("Ağ eski bir güvenlik türü kullanıyor; modemden WPA2 ya da WPA3’e geçin.")
+    signal, weak = net_tools.signal_words(info)
+    if signal:
+        facts.append(f"sinyal {signal}")
+        if weak:
+            problems.append("Sinyal zayıf; modeme yaklaşın ya da kablo takın.")
+    if info.get("band") == "2,4 GHz":
+        problems.append("2,4 GHz bant kalabalık olur; modeminiz destekliyorsa 5 GHz ağa geçin.")
+    detail = (facts[0][0].upper() + "; ".join(facts)[1:] + ". ") if facts else ""
+    detail += " ".join(problems) + (" " if problems else "")
+    detail += "En doğru ölçüm için Ethernet kablosuyla bağlanıp testi yineleyin."
+    return _item("Bağlantı türü", "warn" if problems else "ok", title, detail)
 
 
 def evren_stability() -> dict:
