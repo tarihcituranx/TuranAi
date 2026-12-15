@@ -1,0 +1,65 @@
+"""Güncelleme, pencere, dış bağlantılar ve sohbet yedeği uç noktaları."""
+from __future__ import annotations
+
+import webbrowser
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+from ... import ai_ecosystem, evren_api, history_backup, updates
+from .. import dialogs, validate
+from ..routes import Response, error, router
+
+if TYPE_CHECKING:
+    from ...ui_server import EvrenUiServer
+
+# Arayüz yalnız bu adlarla bağlantı açabilir; adres arayüzden gelmez.
+EXTERNAL_LINKS = {
+    "keys": evren_api.KEYS_PAGE,
+    "github": evren_api.GITHUB_PAGE,
+    "issues": f"https://github.com/{updates.REPOSITORY}/issues",
+    "x": "https://x.com/turanka1919",
+    "instagram": "https://www.instagram.com/tarihcituranx",
+    "releases": updates.RELEASES,
+    "site": evren_api.SITE,
+}
+
+
+@router.post("/api/check-update")
+def check_update(server: "EvrenUiServer", payload: dict) -> Response:
+    return 200, server.updater.check_now()
+
+
+@router.post("/api/maximize")
+def maximize(server: "EvrenUiServer", payload: dict) -> Response:
+    if server.webview_window is None:
+        return 200, {"status": "unavailable"}
+    server.webview_window.maximize()
+    return 200, {"status": "ok"}
+
+
+@router.post("/api/open-url")
+def open_url(server: "EvrenUiServer", payload: dict) -> Response:
+    url = EXTERNAL_LINKS.get(payload.get("kind") if isinstance(payload.get("kind"), str) else "")
+    if url is None:
+        return error("Bilinmeyen bağlantı.")
+    webbrowser.open(url)
+    return 200, {"status": "ok"}
+
+
+@router.post("/api/export-history")
+def export_history(server: "EvrenUiServer", payload: dict) -> Response:
+    password = validate.password(payload.get("password"))
+    if password is None:
+        return error("Arşiv için bir parola belirleyin.")
+    folder = dialogs.pick_folder(server.info, server.webview_window, server.info.home, "Sohbet yedeğinin klasörünü seçin")
+    if not folder:
+        return 200, {"status": "cancelled"}
+    try:
+        archive, count = history_backup.export_history(ai_ecosystem.claude_config_dir(server.info), Path(folder), password)
+    except FileNotFoundError as exc:
+        if exc.filename is None:
+            return error(str(exc))
+        return error("Sohbet kayıtları veya hedef klasör açılırken değişti.")
+    except (OSError, ValueError):
+        return error("Arşiv yazılamadı. Hedef klasörü ve boş alanı kontrol edin.")
+    return 200, {"status": "ok", "path": str(archive), "count": count}

@@ -14,9 +14,9 @@ import urllib.request
 from pathlib import Path
 from typing import Callable
 
-from . import ai_ecosystem, keystore
+from . import ai_ecosystem, keystore, terminal
 from . import platform_info as pi
-from .platform_info import PlatformInfo, find_claude, no_window_flags, resource_path
+from .platform_info import PlatformInfo, find_claude, no_window_flags
 
 EVREN_GATEWAY = "https://evren-llmapi.ssyz.org.tr"
 CLAUDE_RELEASES_BASE = "https://downloads.claude.ai/claude-code-releases"
@@ -572,19 +572,7 @@ def launch(
         ])
         return
 
-    terms = [
-        ["gnome-terminal", "--"],
-        ["kgx", "--"],
-        ["konsole", "-e"],
-        ["xfce4-terminal", "-e"],
-        ["x-terminal-emulator", "-e"],
-        ["xterm", "-e"],
-    ]
-    for t in terms:
-        if shutil.which(t[0]):
-            subprocess.Popen(t + ["bash", "-lc", shell_line], cwd=str(workdir))
-            return
-    raise RuntimeError("Sistemde açılabilir bir terminal programı bulunamadı.")
+    terminal.open_bash_line(shell_line, workdir)
 
 
 def installed_claude_version(info: PlatformInfo, claude: Path | None) -> str | None:

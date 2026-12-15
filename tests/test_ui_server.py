@@ -120,7 +120,7 @@ def test_ui_server_quota_uses_saved_key_and_only_returns_display_fields(tmp_path
 def test_quota_reports_connection_failure_without_exposing_details(tmp_path, error, expected):
     srv = ui_server.EvrenUiServer(_test_info(tmp_path))
     with mock.patch("core.keystore.read_key", return_value="test-key"), \
-         mock.patch("core.evren_api.urllib.request.urlopen", side_effect=error):
+         mock.patch("core.evren_api._OPENER.open", side_effect=error):
         _, result = srv.handle_post("/api/quota", {})
     assert result["status"] == "error"
     assert expected in result["message"]
@@ -190,7 +190,7 @@ def test_saved_key_requires_session_token_and_fresh_os_authentication(tmp_path: 
             read_key.assert_not_called()
             verify.assert_called_once_with("linux", "wrong")
 
-            srv._key_auth_retry_at = 0.0
+            srv.key_auth_retry_at = 0.0
             for _ in range(2):
                 _, revealed = _api_call(srv.base_url, route, srv.token, "POST", {"password": "test"})
                 assert revealed == {"status": "ok", "key": saved_key}
@@ -249,13 +249,13 @@ def test_permission_preference_survives_a_new_server_instance(tmp_path: Path):
     # Arayüz her açılışta yeni (rastgele portlu) bir sunucu başlatır; seçim
     # ayar klasöründen geri okunmalıdır.
     restarted = ui_server.EvrenUiServer(info)
-    assert restarted._prefs["permission_mode"] == "plan"
-    assert restarted._prefs["remember_permission"] is True
+    assert restarted.prefs.snapshot()["permission_mode"] == "plan"
+    assert restarted.prefs.snapshot()["remember_permission"] is True
 
 
 def test_invalid_permission_preference_is_rejected_and_not_saved(tmp_path: Path):
     srv = ui_server.EvrenUiServer(_test_info(tmp_path))
     _, result = srv.handle_post("/api/prefs", {"permission_mode": "unexpected"})
     assert result["status"] == "error"
-    assert srv._prefs["permission_mode"] == "manual"
-    assert not srv._prefs_path().exists()
+    assert srv.prefs.snapshot()["permission_mode"] == "manual"
+    assert not srv.prefs.path.exists()

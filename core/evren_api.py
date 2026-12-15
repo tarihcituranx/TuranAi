@@ -14,6 +14,17 @@ from dataclasses import dataclass
 from . import keystore
 from . import platform_info as pi
 
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Yönlendirmeleri izlemez: API anahtarı başka bir adrese (ör. şifresiz http) taşınamaz."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+# Yalnız HTTPS ve sertifika doğrulaması açık; yönlendirme izlenmez.
+_OPENER = urllib.request.build_opener(_NoRedirect)
+
 BASE = "https://evren-llmapi.ssyz.org.tr/v1"
 SITE = "https://evren.ssyz.org.tr/"
 KEYS_PAGE = "https://evren.ssyz.org.tr/api-keys"
@@ -55,7 +66,7 @@ def call(
         body = json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(BASE + path, data=body, headers=headers, method=method)
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with _OPENER.open(req, timeout=timeout) as r:
             raw = r.read().decode("utf-8", "replace")
             return ApiResult(r.status, json.loads(raw) if raw else {})
     except urllib.error.HTTPError as e:

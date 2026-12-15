@@ -62,6 +62,16 @@ def get_key():
     return key
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Do not follow redirects, so the API key is never sent to another address."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+_OPENER = urllib.request.build_opener(_NoRedirect)
+
+
 def request(path, method="GET", payload=None):
     headers = {"X-API-Key": get_key(), "Accept": "application/json"}
     data = None
@@ -70,7 +80,7 @@ def request(path, method="GET", payload=None):
         data = json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(BASE + path, data=data, headers=headers, method=method)
     try:
-        with urllib.request.urlopen(req, timeout=45) as response:
+        with _OPENER.open(req, timeout=45) as response:
             raw = response.read().decode("utf-8", errors="replace")
             return response.status, json.loads(raw) if raw else {}
     except urllib.error.HTTPError as exc:

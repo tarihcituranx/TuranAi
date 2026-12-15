@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
-from . import ai_ecosystem, claude_setup, keystore
+from . import ai_ecosystem, claude_setup, keystore, terminal
 from . import platform_info as pi
 from .platform_info import PlatformInfo, no_window_flags
 
@@ -234,11 +234,7 @@ def launch_external_ai_bootstrap(
 
     quoted = " ".join(shlex.quote(a) for a in argv)
     line = f"cd {shlex.quote(str(workdir))} && {quoted}; read -r -p 'Kapatmak için Enter...'"
-    for term in (["gnome-terminal", "--"], ["kgx", "--"], ["konsole", "-e"], ["xfce4-terminal", "-e"], ["x-terminal-emulator", "-e"], ["xterm", "-e"]):
-        if shutil.which(term[0]):
-            subprocess.Popen(term + ["bash", "-lc", line], cwd=str(workdir))
-            return
-    raise RuntimeError("Açılabilecek bir terminal uygulaması bulunamadı.")
+    terminal.open_bash_line(line, workdir)
 
 
 def _direct_windows_fallback_install(info: PlatformInfo, tool_id: str, log: Callable[[str], None]) -> bool:
