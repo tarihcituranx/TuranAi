@@ -25,6 +25,10 @@ async function launch() {
         showFeedback("launchFeedback", res.message || "Oturum başlatılamadı.", true);
         return;
       }
+      if (res.warnings?.length) {
+        showFeedback("launchFeedback", `Oturum açıldı, ancak dikkat: ${res.warnings.join(" ")}`, true);
+        return;
+      }
       showFeedback("launchFeedback", "Oturum yeni bir terminal penceresinde açıldı. Bu pencereyi kapatabilirsiniz.");
     } catch (err) {
       showFeedback("launchFeedback", errorText(err), true);

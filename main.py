@@ -110,6 +110,8 @@ def run(info: pi.PlatformInfo, args: list[str]) -> int:
         updates.AutomaticUpdater(info).check_once()
         return 0
     if args == ["--install-panel"]:
+        # Panel, veriyi ~/.local/bin/turanx-code komutundan alır; önce o hazırlanır.
+        launchers.migrate(info)
         system_tray.install_cinnamon(info)
         return 0
     if args == ["--panel-tray"]:

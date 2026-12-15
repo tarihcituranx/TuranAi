@@ -1,8 +1,9 @@
-"""Linux ve macOS başlatıcılarını eski addan (evren-code / Evren Code) yeni ada taşır.
+"""Linux ve macOS başlatıcıları: `turanx-code` komutu ve Linux uygulama menüsü kısayolu.
 
-Yalnız eski adla kurulmuş başlatıcılar varsa çalışır; hiç başlatıcı yoksa yenisini kendiliğinden
-oluşturmaz. Eski `evren-code` komutu silinmez, yeni `turanx-code` komutunu çağıran bir köprüye
-dönüşür. Böylece panel göstergesi ve alışılmış komut çalışmaya devam eder.
+Kalıcı (git dışı) bir kurulumda her açılışta denetlenir: eksikse oluşturulur, değişmişse güncellenir.
+Panel göstergesi veriyi bu komuttan alır. Eski adla (evren-code / Evren Code) kurulmuş başlatıcılar
+yeni ada taşınır: eski komut silinmez, yeni komutu çağıran bir köprüye dönüşür. Başka bir programa
+ait aynı adlı dosyalara dokunulmaz; masaüstüne yalnız eski simge varsa yenisi konur.
 """
 from __future__ import annotations
 
@@ -83,14 +84,14 @@ def _desktop_entry(command: Path, icon: Path) -> str:
 
 
 def migrate(info: PlatformInfo) -> list[str]:
-    """Eski başlatıcıları yeni ada taşır; yapılan değişiklikleri kısa açıklamalarla döndürür."""
+    """Başlatıcıları hazırlar ve eski adlıları taşır; yapılan değişiklikleri kısa açıklamalarla döndürür."""
     if info.key not in {"linux", "macos"}:
         return []
     bin_dir = _bin_dir(info)
     legacy = bin_dir / LEGACY_COMMAND
     command = bin_dir / COMMAND
-    if not legacy.is_file() or not _is_ours(legacy):
-        return []
+    if command.exists() and not _is_ours(command):
+        return []  # Aynı adı başka bir program kullanıyor.
     root = _app_root(info)
     if root is None:
         return []
@@ -102,7 +103,7 @@ def migrate(info: PlatformInfo) -> list[str]:
     if _write_if_changed(command, launcher, 0o755):
         changes.append(f"{command} oluşturuldu")
     bridge = f"#!/bin/sh\n{_MARK}\n# Eski ad; {COMMAND} komutuna yönlendirir.\nexec {shlex.quote(str(command))} \"$@\"\n"
-    if _write_if_changed(legacy, bridge, 0o755):
+    if legacy.is_file() and _is_ours(legacy) and _write_if_changed(legacy, bridge, 0o755):
         changes.append(f"{legacy} yeni komuta yönlendirildi")
 
     if info.key != "linux":

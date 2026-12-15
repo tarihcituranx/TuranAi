@@ -67,7 +67,8 @@ def launch(server: "EvrenUiServer", payload: dict) -> Response:
     if server.prefs.snapshot().get("remember_permission"):
         remembered["permission_mode"] = mode
     server.prefs.update(**remembered)
-    return 200, {"status": "ok"}
+    warnings = claude_setup.competing_credentials(server.info)
+    return 200, {"status": "ok", "warnings": warnings} if warnings else {"status": "ok"}
 
 
 @router.post("/api/pick-folder")

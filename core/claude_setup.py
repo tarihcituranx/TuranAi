@@ -439,6 +439,44 @@ def ensure_workspace_guide(workdir: Path, synced_skills: list[str] | None = None
     return guide
 
 
+# Claude Code'un kimlik önceliğinde EVREN anahtarını (apiKeyHelper) geçen ya da oturumu başka bir
+# sağlayıcıya yönelten değişkenler. Kabukta ya da kullanıcının kendi ~/.claude/settings.json'unda
+# tanımlıysalar istekler EVREN anahtarı yerine (ör. kullanıcının Anthropic anahtarıyla) gönderilir.
+# https://code.claude.com/docs/en/authentication
+COMPETING_AUTH_VARS = (
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_AUTH_TOKEN",
+    "CLAUDE_CODE_OAUTH_TOKEN",
+    "CLAUDE_CODE_USE_BEDROCK",
+    "CLAUDE_CODE_USE_VERTEX",
+    "CLAUDE_CODE_USE_FOUNDRY",
+)
+
+
+def competing_credentials(info: PlatformInfo) -> list[str]:
+    """EVREN oturumunun önüne geçebilecek, TuranX Code'un kendisinin kaldıramadığı kimlik kayıtları.
+
+    Ortam değişkenleri ve kullanıcı ayarlarındaki `env` değerleri oturumda zaten etkisiz bırakılır;
+    burada yalnız Claude Code'un `/login` ile Claude Console'dan kaydettiği API anahtarı aranır.
+    Belgeye göre bu anahtar öteki bütün kaynakların yerine kullanılır.
+    """
+    issues: list[str] = []
+    config = ai_ecosystem.claude_config_dir(info)
+    for path in (info.home / ".claude.json", config / ".claude.json"):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(data, dict) and data.get("primaryApiKey"):
+            issues.append(
+                "Claude Code'a Anthropic Console anahtarıyla giriş yapılmış. Bu kayıt EVREN anahtarının önüne geçer "
+                "ve oturum EVREN yerine bu anahtarla çalışmaya çalışır. Bir terminalde `claude` açıp `/logout` yazın; "
+                "Claude Pro/Max aboneliğiyle giriş yapmışsanız bu uyarı sizin için geçerli değildir."
+            )
+            break
+    return issues
+
+
 def build_settings(info: PlatformInfo, model: dict) -> Path:
     """Seçilen model için izole `settings.json` yazar (kullanıcının kendi Claude ayarlarına dokunmaz)."""
     mid = model["id"]
@@ -451,6 +489,8 @@ def build_settings(info: PlatformInfo, model: dict) -> Path:
         "ANTHROPIC_DEFAULT_HAIKU_MODEL": mid,
         "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
         "CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS": "1",
+        # Boş değer, kabuktan ya da kullanıcının kendi ayarlarından gelen değeri bu oturumda geçersiz kılar.
+        **{name: "" for name in COMPETING_AUTH_VARS},
     }
     if model.get("context_length"):
         env["CLAUDE_CODE_MAX_CONTEXT_TOKENS"] = str(model["context_length"])
@@ -518,7 +558,9 @@ def write_windows_launch_script(
         f"$Host.UI.RawUI.WindowTitle = {q(title)}\n"
         f"$env:PATH = {q(str(info.home / '.local' / 'bin') + ';' + str(info.install_dir) + ';')} + $env:PATH\n"
         f"Set-Location -LiteralPath {q(str(workdir))}\n"
-        "Clear-Host\n"
+        # EVREN anahtarının önüne geçebilecek kimlik değişkenleri bu oturumdan kaldırılır.
+        + "".join(f"Remove-Item Env:{name} -ErrorAction SilentlyContinue\n" for name in COMPETING_AUTH_VARS)
+        + "Clear-Host\n"
         "Write-Host '  ============================================================' -ForegroundColor DarkCyan\n"
         f"Write-Host ('   ' + {q(title)}) -ForegroundColor Cyan\n"
         "Write-Host '   Ne yapmak istediğinizi Türkçe yazıp Enter tuşuna basın.' -ForegroundColor Gray\n"
@@ -579,7 +621,9 @@ def launch(
         args.extend(["--permission-mode", permission_mode])
     if initial_prompt:
         args.append(initial_prompt)
-    cmd = " ".join(shlex.quote(a) for a in args)
+    # EVREN anahtarının önüne geçebilecek kimlik değişkenleri bu oturumdan kaldırılır.
+    unset = ["env"] + [part for name in COMPETING_AUTH_VARS for part in ("-u", name)]
+    cmd = " ".join(shlex.quote(a) for a in unset + args)
     shell_line = (
         f"cd {shlex.quote(str(workdir))} && "
         f"printf '\\033[36m=== %s ===\\033[0m\\nNe yapmak istediğinizi Türkçe yazıp Enter tuşuna basın.\\n\\n' {shlex.quote(title)} && "
@@ -625,6 +669,8 @@ def doctor(info: PlatformInfo) -> list[tuple[bool, str]]:
     res.append((bool(c), f"Claude Code: {c or 'bulunamadı'}"))
     res.append(((info.config_dir / "settings.json").is_file(), "EVREN bağlantı ayarları yerinde"))
     res.append((keystore.read_key(info) is not None, "Kayıtlı EVREN anahtarı okunuyor"))
+    conflicts = competing_credentials(info)
+    res.append((not conflicts, conflicts[0] if conflicts else "EVREN anahtarının önüne geçen başka bir Claude girişi yok"))
     skill_ok = (ai_ecosystem.claude_skill_dir(info) / "evren-llm-api" / "SKILL.md").is_file()
     res.append((skill_ok, "EVREN becerisi (evren-llm-api) kurulu"))
     if info.key == "windows":

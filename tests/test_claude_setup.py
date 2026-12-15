@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import shlex
 from pathlib import Path
 from unittest import mock
 
@@ -162,3 +163,48 @@ def test_windows_launch_script_handles_quotes_and_pauses_on_failure(tmp_path: Pa
     assert "O''Neil" in body
     assert "Read-Host" in body
     assert "ORTAM_KURULUMU.md" in body
+
+
+
+def test_session_neutralizes_credentials_that_would_outrank_the_evren_key(tmp_path):
+    info = _win_info(tmp_path)
+    with mock.patch("core.platform_info.find_git_bash", return_value=None):
+        path = claude_setup.build_settings(info, {"id": "m", "capabilities": {}})
+    settings = json.loads(path.read_text(encoding="utf-8"))
+    for name in claude_setup.COMPETING_AUTH_VARS:
+        assert settings["env"][name] == ""
+    assert settings["apiKeyHelper"]
+
+    script = claude_setup.write_windows_launch_script(info, Path("claude.exe"), path, tmp_path, "T")
+    body = script.read_text(encoding="utf-8-sig")
+    for name in claude_setup.COMPETING_AUTH_VARS:
+        assert f"Remove-Item Env:{name}" in body
+    assert body.index("Remove-Item Env:ANTHROPIC_API_KEY") < body.index("@claudeArgs")
+
+
+def test_unix_launch_runs_claude_without_competing_variables(tmp_path):
+    info = pi.PlatformInfo(key="linux", label="Linux", arch="x86_64", native_arch="x64", is_64bit_os=True,
+                           home=tmp_path, config_dir=tmp_path / "cfg", cache_dir=tmp_path / "cache",
+                           install_dir=tmp_path / "inst", claude_dirs=())
+    with mock.patch("core.claude_setup.prepare_claude_onboarding"), \
+         mock.patch("core.claude_setup.ensure_workspace_guide"), \
+         mock.patch("core.terminal.open_bash_line") as open_line:
+        claude = tmp_path / "claude"
+        claude_setup.launch(info, claude, tmp_path / "s.json", tmp_path / "w", "T")
+    line = open_line.call_args.args[0]
+    assert "env -u ANTHROPIC_API_KEY -u ANTHROPIC_AUTH_TOKEN" in line
+    assert line.index("env -u") < line.index(shlex.quote(str(claude)))
+
+
+def test_saved_console_api_key_is_reported_but_subscription_login_is_not(tmp_path):
+    info = pi.PlatformInfo(key="linux", label="Linux", arch="x86_64", native_arch="x64", is_64bit_os=True,
+                           home=tmp_path, config_dir=tmp_path / "cfg", cache_dir=tmp_path / "cache",
+                           install_dir=tmp_path / "inst", claude_dirs=())
+    with mock.patch.dict("os.environ", {}, clear=False) as env:
+        env.pop("CLAUDE_CONFIG_DIR", None)
+        assert claude_setup.competing_credentials(info) == []
+        (tmp_path / ".claude.json").write_text(json.dumps({"oauthAccount": {"emailAddress": "x"}}), encoding="utf-8")
+        assert claude_setup.competing_credentials(info) == []
+        (tmp_path / ".claude.json").write_text(json.dumps({"primaryApiKey": "sk-ant-gizli"}), encoding="utf-8")
+        issues = claude_setup.competing_credentials(info)
+    assert len(issues) == 1 and "/logout" in issues[0] and "sk-ant" not in issues[0]
