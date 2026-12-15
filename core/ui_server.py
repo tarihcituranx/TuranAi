@@ -494,6 +494,24 @@ class EvrenUiServer:
                     return proc.stdout.strip()
         return None
 
+    @staticmethod
+    def _quota_error(result: evren_api.ApiResult) -> str:
+        if result.network_kind == "dns":
+            return "EVREN API adresi DNS’te çözülemedi. Kota sorgusu EVREN’e ulaşmadı."
+        if result.network_kind == "timeout":
+            return "EVREN API zamanında yanıt vermedi. Kotayı biraz sonra yeniden yenileyin."
+        if result.network_kind == "connection":
+            return "EVREN API bağlantısı kurulamadı."
+        if result.status == 401:
+            return "EVREN API anahtarını doğrulayamadı. Bağlantı anahtarınızı kontrol edin."
+        if result.status == 403 and result.code == "terms":
+            return "EVREN, kota sorgusu için güncel kullanım şartlarının kabul edilmesini istiyor."
+        if result.status == 403:
+            return "EVREN kota sorgusuna erişim vermedi (HTTP 403)."
+        if result.status == 429:
+            return "EVREN kota sorgusunu geçici olarak sınırladı (HTTP 429). Biraz sonra yeniden deneyin."
+        return "EVREN kotası alınamadı. Biraz sonra yeniden deneyin."
+
     def handle_post(self, route: str, payload: dict) -> tuple[int, dict]:
         if route == "/api/check-update":
             return 200, self.updater.check_now()
@@ -583,7 +601,7 @@ class EvrenUiServer:
                 pass
             result = evren_api.get_quota(key, model) if model else evren_api.get_quota(key)
             if not result.ok or not isinstance(result.data, dict):
-                return 200, {"status": "error", "message": "EVREN kotası alınamadı. Biraz sonra yeniden deneyin."}
+                return 200, {"status": "error", "message": self._quota_error(result)}
             try:
                 panel_status.record_quota(self.info, result.data, model)
             except OSError:

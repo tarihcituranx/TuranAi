@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import socket
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -107,6 +108,23 @@ def test_ui_server_quota_uses_saved_key_and_only_returns_display_fields(tmp_path
             get_quota.assert_called_with(saved_key, "model-a")
     finally:
         srv.stop()
+
+
+@pytest.mark.parametrize(
+    ("error", "expected"),
+    [
+        (urllib.error.URLError(socket.gaierror(socket.EAI_NONAME, "fixture")), "DNS’te çözülemedi"),
+        (urllib.error.URLError(TimeoutError("fixture")), "zamanında yanıt vermedi"),
+    ],
+)
+def test_quota_reports_connection_failure_without_exposing_details(tmp_path, error, expected):
+    srv = ui_server.EvrenUiServer(_test_info(tmp_path))
+    with mock.patch("core.keystore.read_key", return_value="test-key"), \
+         mock.patch("core.evren_api.urllib.request.urlopen", side_effect=error):
+        _, result = srv.handle_post("/api/quota", {})
+    assert result["status"] == "error"
+    assert expected in result["message"]
+    assert "fixture" not in result["message"]
 
 
 def test_quick_state_routes_a_ready_installation_before_fetching_models(tmp_path):

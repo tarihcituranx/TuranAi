@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import socket
 import sys
 import urllib.error
 import urllib.parse
@@ -24,6 +25,7 @@ class ApiResult:
     status: int
     data: dict
     network_error: str | None = None
+    network_kind: str | None = None
 
     @property
     def ok(self) -> bool:
@@ -63,6 +65,15 @@ def call(
         except ValueError:
             data = {"message": raw[:1000]}
         return ApiResult(e.code, data)
+    except (urllib.error.URLError, TimeoutError) as exc:
+        reason = exc.reason if isinstance(exc, urllib.error.URLError) else exc
+        if isinstance(reason, socket.gaierror):
+            kind = "dns"
+        elif isinstance(reason, TimeoutError):
+            kind = "timeout"
+        else:
+            kind = "connection"
+        return ApiResult(0, {}, network_error=str(exc), network_kind=kind)
     except Exception as e:
         return ApiResult(0, {}, network_error=str(e))
 
