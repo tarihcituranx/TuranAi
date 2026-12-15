@@ -124,6 +124,7 @@ class EvrenStatus extends Applet.TextIconApplet {
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         const details = this.addSection(this.menu, "evren-panel-details");
         this.model = metric(details, "Seçili model");
+        this.model.add_style_class_name("evren-panel-model");
         this.context = metric(details, "Bağlam sınırı");
 
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
@@ -175,6 +176,7 @@ class EvrenStatus extends Applet.TextIconApplet {
 
     addSection(menu, styleClass) {
         const item = new PopupMenu.PopupBaseMenuItem({ reactive: false, activate: false });
+        item.actor.remove_style_pseudo_class("insensitive");
         const content = new St.BoxLayout({ vertical: true, style_class: styleClass });
         item.addActor(content, { span: -1, expand: true });
         menu.addMenuItem(item);

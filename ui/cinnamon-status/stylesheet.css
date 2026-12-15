@@ -28,6 +28,10 @@
     font-weight: 600;
 }
 
+.evren-panel-model {
+    max-width: 224px;
+}
+
 .evren-panel-section-title {
     font-weight: 700;
     margin-bottom: 2px;
