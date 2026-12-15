@@ -269,3 +269,52 @@
   align-self: center;
   color: var(--cyan);
 }
+
+/* Sorun giderme: kurulum ve ağ bölümleri */
+.doctor-heading {
+  margin: 18px 0 8px;
+  font-size: var(--fs-body-sm);
+}
+
+.doctor-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.doctor-heading-row .doctor-heading {
+  margin: 0;
+}
+
+.doc-badge.warn {
+  color: var(--warn);
+}
+
+.doctor-body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.doctor-body strong {
+  font-size: var(--fs-sm);
+  color: var(--ink-secondary);
+  font-weight: 600;
+}
+
+.doctor-detail {
+  font-size: var(--fs-sm);
+  color: var(--ink-secondary);
+  overflow-wrap: anywhere;
+}
+
+.doctor-checked {
+  font-size: var(--fs-xs);
+  color: var(--ink-secondary);
+}
+
+#networkList:empty {
+  display: none;
+}

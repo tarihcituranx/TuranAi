@@ -58,15 +58,18 @@ export function showFeedback(elId, text, isError = false) {
 }
 
 /** Düğmeyi işlem sürerken kilitler; aynı işlemin iki kez başlamasını engeller. */
-export async function withBusy(button, task) {
+export async function withBusy(button, task, busyLabel) {
   if (button.disabled) return undefined;
+  const label = button.textContent;
   button.disabled = true;
   button.setAttribute("aria-busy", "true");
+  if (busyLabel) button.textContent = busyLabel;
   try {
     return await task();
   } finally {
     button.disabled = false;
     button.removeAttribute("aria-busy");
+    if (busyLabel) button.textContent = label;
   }
 }
 

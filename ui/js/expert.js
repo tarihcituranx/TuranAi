@@ -125,8 +125,44 @@ async function triggerToolInstall(mode, button) {
   });
 }
 
+const clock = new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+function stamp() {
+  $("doctorCheckedAt").textContent = `Son kontrol: ${clock.format(new Date())}`;
+}
+
+const NET_BADGE = { ok: ["✓", "ok", "Sorun yok"], warn: ["!", "warn", "Dikkat"], fail: ["✗", "fail", "Sorun var"] };
+
+async function runNetworkCheck() {
+  const list = $("networkList");
+  await withBusy($("btnNetworkCheck"), async () => {
+    list.replaceChildren(make("li", "doctor-item", "Ağ test ediliyor, birkaç saniye sürebilir…"));
+    try {
+      const res = await api("/api/network-check", "POST", {});
+      list.replaceChildren(...(res.checks || []).map((check) => {
+        const [mark, cls, label] = NET_BADGE[check.status] || NET_BADGE.warn;
+        const item = make("li", "doctor-item");
+        const badge = make("span", `doc-badge ${cls}`, mark);
+        badge.setAttribute("aria-label", label);
+        const body = make("span", "doctor-body");
+        body.append(make("strong", null, check.name), make("span", "selectable", check.text));
+        if (check.detail) body.append(make("span", "doctor-detail selectable", check.detail));
+        item.append(badge, body);
+        return item;
+      }));
+      stamp();
+    } catch (err) {
+      list.replaceChildren(make("li", "doctor-item", `Ağ testi yapılamadı: ${errorText(err)}`));
+    }
+  }, "Test ediliyor…");
+}
+
 async function refreshDoctor() {
   const list = $("doctorList");
+  const button = $("btnRefreshDoctor");
+  button.disabled = true;
+  button.textContent = "Kontrol ediliyor…";
+  $("doctorCheckedAt").textContent = "";
   list.replaceChildren(make("li", "doctor-item", "Kontrol ediliyor…"));
   try {
     const res = await api("/api/doctor", "POST", {});
@@ -142,9 +178,15 @@ async function refreshDoctor() {
       state.app.ecosystem = res.ecosystem || state.app.ecosystem;
       updateRailSkillPill(state.app.ecosystem);
     }
+    stamp();
   } catch (err) {
     list.replaceChildren(make("li", "doctor-item", `Kontrol yapılamadı: ${errorText(err)}`));
+  } finally {
+    button.disabled = false;
+    button.textContent = "Yeniden kontrol et";
   }
+  // Ağ testi daha önce yapıldıysa o da yenilenir.
+  if ($("networkList").children.length) runNetworkCheck();
 }
 
 export function bindExpert() {
@@ -181,4 +223,5 @@ export function bindExpert() {
   });
   $("btnCloseDoctor").addEventListener("click", () => closeAllDrawers());
   $("btnRefreshDoctor").addEventListener("click", refreshDoctor);
+  $("btnNetworkCheck").addEventListener("click", runNetworkCheck);
 }

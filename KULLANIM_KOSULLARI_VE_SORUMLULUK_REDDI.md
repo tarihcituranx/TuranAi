@@ -2,9 +2,9 @@
 
 | Belge Bilgisi | Değer |
 | :--- | :--- |
-| **Belge Sürümü** | `v2.2.1` |
+| **Belge Sürümü** | `v2.3.0` |
 | **İlk Yayın Tarihi** | `08 Aralık 2026` |
-| **Son Güncelleme** | `10 Aralık 2026` |
+| **Son Güncelleme** | `15 Aralık 2026` |
 | **Geliştirici** | Turan KAYA (`tarihcituranx@proton.me` • `https://github.com/tarihcituranx`) |
 
 ---
@@ -35,7 +35,9 @@ TuranX Code, kullanıcının bilgisayarındaki **Claude Code CLI** (Anthropic, P
 
 1. **İstemler ve çıktılar:** TuranX Code, oturumlardaki istemleri ve model çıktılarını geliştiriciye iletmez. Yapay zekâ çıktıları hatalı veya eksik olabilir. Önemli kararlar ve işlemler için sonucu doğrulayın.
 2. **Dosya ve terminal işlemleri:** Claude Code, verilen izinlere göre dosya değiştirebilir ve terminal komutları çalıştırabilir. Çalışma klasörünü seçerken erişim kapsamına dikkat edin, önemli dosyaları yedekleyin ve önerilen işlemleri uygulamadan önce inceleyin.
-3. **Hukuka uygun kullanım:** Geçerli mevzuata, üçüncü kişilerin haklarına ve EVREN’in Kabul Edilebilir Kullanım Politikasına uyun.
+3. **Model önerileri ve bilgilendirmeler:** Model kartlarındaki “Uygun olduğu işler” satırları, iş seçici ve hız bilgileri EVREN’in verdiği teknik bilgilerden ve belirli bir tarihte yapılan ölçümlerden otomatik çıkarılır; bir modelin o işte başarılı olacağını garanti etmez. Modeller geliştiricilerinin eğitim tercihlerini taşır ve bazı konularda eksik ya da tek yönlü yanıt verebilir.
+4. **Akademik kullanım:** Tez ve akademik metinlerde model kaynak, alıntı veya sayfa numarası uydurabilir. Her bilgiyi asıl kaynağından doğrulamak, kurumunuzun yapay zekâ kullanım kurallarına uymak ve kişisel veri içeren belgeleri anonimleştirmek kullanıcının sorumluluğundadır.
+5. **Hukuka uygun kullanım:** Geçerli mevzuata, üçüncü kişilerin haklarına ve EVREN’in Kabul Edilebilir Kullanım Politikasına uyun.
 
 ---
 

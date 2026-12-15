@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ... import ai_ecosystem, bootstrap, claude_setup
+from ... import ai_ecosystem, bootstrap, claude_setup, network_check
 from ... import platform_info as pi
 from .. import validate
 from ..jobs import Log, Progress
@@ -50,6 +50,11 @@ def sync_skills(server: "EvrenUiServer", payload: dict) -> Response:
 def doctor(server: "EvrenUiServer", payload: dict) -> Response:
     checks = [{"ok": ok, "text": text} for ok, text in claude_setup.doctor(server.info)]
     return 200, {"status": "ok", "checks": checks, "dev_tools": tools_payload(server.info), "ecosystem": server.ecosystem()}
+
+
+@router.post("/api/network-check")
+def network(server: "EvrenUiServer", payload: dict) -> Response:
+    return 200, {"status": "ok", "checks": network_check.run()}
 
 
 @router.post("/api/install-tools")

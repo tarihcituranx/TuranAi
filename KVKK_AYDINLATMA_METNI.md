@@ -2,7 +2,7 @@
 
 | KVKK Aydınlatma Metni Sürüm Bilgisi | Değer |
 | :--- | :--- |
-| **KVKK Metin Sürümü** | `v2.2.2` |
+| **KVKK Metin Sürümü** | `v2.3.0` |
 | **İlk Yayın Tarihi** | `08 Aralık 2026` (`08.12.2026`) |
 | **Son Güncelleme Tarihi** | `15 Aralık 2026` (`15.12.2026`) |
 | **Açık Kaynak Proje Deposu** | `https://github.com/tarihcituranx/TuranAi` |
@@ -68,6 +68,8 @@ Bu tablo cihazda yapılan işlemleri ve geliştiriciye veri aktarımı olup olma
 | **Yerel Masaüstü Arayüzü** | `core/ui_server.py` | Sunucu yalnızca `127.0.0.1` adresini dinler. API çağrılarında uygulama açılışında oluşturulan ve oturum boyunca kullanılan yerel oturum belirteci doğrulanır. | Yok |
 | **e-Devlet / SSB Kimlik Girişi** | `core/web/api/system.py`, `ui/js/main.js` | Uygulama kendi içinde e-Devlet penceresi açmaz ve kimlik bilgisi istemez; yalnızca kullanıcının kendi varsayılan internet tarayıcısında `https://evren.ssyz.org.tr/` adresini açar. | **Yoktur (%0)** |
 | **İzole Claude Ayarları** | `core/claude_setup.py` | Kullanıcının mevcut `~/.claude/settings.json` dosyasına dokunulmaz; `%APPDATA%\EvrenCode\settings.json` (Unix'te `~/.config/evren-code/settings.json`) dosyası `0600` erişim izniyle yerel diskte üretilir. | **Yoktur (%0)** |
+| **Yerel tercihler ve önbellekler** | `core/web/prefs.py`, `core/ui_server.py`, `core/panel_status.py` | Ayar klasöründe (`~/.config/evren-code`, Windows’ta `%APPDATA%\EvrenCode`) yalnız bu cihazda tutulur: `ui_prefs.json` (izin modu, son seçilen model adı, çalışma klasörünün yolu), `models-cache.json` (EVREN’in herkese açık model kataloğu; anahtar içermez), `panel-status.json` (kota özeti ve bu bilgisayardaki Claude Code kullanım sayıları). Okunan API anahtarı uygulama açıkken en çok 5 dakika yalnız bellekte tutulur, diske yazılmaz. | **Yoktur (%0)** |
+| **Ağ testi** | `core/network_check.py` | Yalnız kullanıcı Sorun giderme’de **Ağı test et** düğmesine bastığında çalışır. Sonuç ekranda gösterilir, kaydedilmez. IP adresi ekranda kısmen gizlenir; şehir bilgisi gösterilmez. API anahtarı hiçbir test isteğine eklenmez. Bağlanılan hizmetler 4.6 bölümünde yazılıdır. | **Yoktur (%0)** |
 | **Ortak Beceri ve Araç Tespiti** | `core/ai_ecosystem.py`, `core/bootstrap.py` | Bilgisayardaki `~/.agents/skills`, `~/.codex/skills`, `~/.gemini/config/skills` vb. klasörler ile `Git / Python / Node.js` varlığı yalnızca yerel diskte taranır ve Windows Junction / Unix Symlink ile bağlanır. | **Yoktur (%0)** |
 
 ---
@@ -103,6 +105,12 @@ T.C. Cumhurbaşkanlığı Siber Güvenlik Başkanlığı e-Devlet Kapısı’nı
 ### 4.5. Microsoft Corporation (`winget`) ve Python Software Foundation (`python.org`) *(Yurt Dışı / KVKK m.9 — İsteğe Bağlı)*
 - **Bağlanılan Sunucular:** Varsayılan kurulumda **çalışmaz**. Yalnızca kullanıcı **Uzman ve araçlar** çekmecesinden eksik geliştirici paketlerini (`Git`, `Python 3.12`, `Node.js LTS`) kurmayı bizzat tetiklerse Windows Paket Yöneticisi (`winget`) veya `https://www.python.org/ftp/python/...` resmi paket depolarına teknik indirme bağlantısı kurulur.
 - **İlgili Resmi Metinler:** Microsoft Gizlilik Bildirimi (`https://privacy.microsoft.com/tr-tr/privacystatement`) ve Python Software Foundation Gizlilik Politikası (`https://www.python.org/privacy/`).
+
+### 4.6. Ağ testi hizmetleri: IPinfo, Inc., Google LLC ve Cloudflare, Inc. *(Yurt Dışı — ABD / KVKK m.9 — İsteğe Bağlı)*
+- **Ne zaman bağlanılır:** Varsayılan kullanımda **hiç bağlanılmaz**. Yalnız kullanıcı Sorun giderme’de **Ağı test et** düğmesine bastığında, o test için bir kez bağlanılır.
+- **Bağlanılan adresler ve amaç:** `https://ipinfo.io/json` (IPinfo, Inc.) internet sağlayıcısını ve ülkeyi göstermek için; `http://connectivitycheck.gstatic.com/generate_204` (Google LLC) ağın oturum açma sayfası isteyip istemediğini anlamak için; `1.1.1.1` ve `2606:4700:4700::1111` (Cloudflare, Inc.) IPv4 ve IPv6 desteğini sınamak için. Aynı testte EVREN, `downloads.claude.ai` ve `api.github.com` adreslerine de yalnız erişim denetimi için bağlanılır.
+- **Aktarılan veriler:** Bu hizmetler, her internet bağlantısında olduğu gibi IP adresini ve standart HTTP/TCP bağlantı bilgilerini görür. API anahtarı, e-Devlet bilgisi veya sohbet içeriği gönderilmez. TuranX Code test sonucunu saklamaz ve geliştiriciye iletmez.
+- **İlgili Resmi Metinler:** IPinfo Gizlilik Politikası (`https://ipinfo.io/privacy-policy`), Google Gizlilik Politikası (`https://policies.google.com/privacy`), Cloudflare 1.1.1.1 Gizlilik Politikası (`https://developers.cloudflare.com/1.1.1.1/privacy/public-dns-resolver/`).
 
 ---
 
@@ -148,6 +156,7 @@ Başvuru, talebe konu veriler ve her veri için geçerli işleme şartları bak�
 
 | KVKK Sürümü | Yayın / Güncelleme Tarihi | Değişiklik Özeti |
 | :--- | :--- | :--- |
+| `v2.3.0` | `15.12.2026` | İsteğe bağlı ağ testi (IPinfo, Google, Cloudflare bağlantıları), yerel tercih ve model kataloğu önbelleği, API anahtarının yalnız bellekte kısa süreli tutulması açıklandı. |
 | `v2.2.2` | `15.12.2026` | Saklama ve imha koşulları, içerik bildirimlerine ilişkin hukuki sebep ve GitHub güncelleme bağlantısı açıklandı. |
 | `v2.2.1` | `10.12.2026` | Geliştiriciyle iletişime ilişkin aydınlatmanın kapsamı, veri akışı ve başvuru yolları açıklığa kavuşturuldu. |
 | `v2.2.0` | `08.12.2026` | Tam kısaltmalar sözlüğü (`SSB`, `SSYZ = Savunma Sanayii Yapay Zekâ Platformu`, `SAYZEK`), KVKK sürüm/yürürlük bilgi tablosu ve kullanıcı sorumluluğu / geliştirici sorumsuzluk kaydı (`TCK m.20/1`, `TBK m.294`) eklendi. |

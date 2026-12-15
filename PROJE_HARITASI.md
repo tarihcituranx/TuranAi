@@ -49,6 +49,7 @@ Bir düğmeye basıldığında olanlar:
 | `core/bootstrap.py` | Git, Python, Node.js gibi araçların tespiti ve kurulumu |
 | `core/ai_ecosystem.py` | Bilgisayardaki yapay zekâ araçları ve becerileri |
 | `core/terminal.py` | Linux'ta terminal penceresi açma |
+| `core/network_check.py` | Sorun giderme ağ testi: internet, ağ girişi, sağlayıcı, IPv4/IPv6, vekil sunucu, hizmet erişimi |
 | `core/panel_status.py` | Panel göstergesi için kota ve yerel kullanım özeti |
 | `core/system_tray.py` | Cinnamon paneli kurulumu, Windows/macOS sistem tepsisi |
 | `core/updates.py` | Otomatik güncelleme (boyut ve SHA-256 denetimli) |
@@ -103,6 +104,7 @@ Güvenlik kuralı (CSP) satır içi `style=""` ve `<script>` kabul etmez. Görü
 
 - `test_web_security.py`: host/köken denetimi, CSP, yol aşımı, girdi doğrulama, yönlendirmede anahtar sızması
 - `test_keystore_cache.py`: anahtar belleği
+- `test_network_check.py`: ağ testi sonuçlarının sınıflanması, IP gizleme
 - `test_ui_server.py`, `test_claude_setup.py`, `test_core_foundation.py`, `test_ecosystem_bootstrap.py`, `test_local_data.py`
 
 ## Sürüm yayımı

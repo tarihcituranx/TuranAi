@@ -736,11 +736,18 @@
       <button type="button" class="btn-close" id="btnCloseDoctor" aria-label="Kapat">✕</button>
     </header>
     <div class="drawer-body">
-      <p class="drawer-sub">Kurulumu ve EVREN bağlantısını şimdi denetler.</p>
+      <h3 class="doctor-heading">Kurulum</h3>
       <ul class="doctor-list" id="doctorList"></ul>
+
+      <div class="doctor-heading-row">
+        <h3 class="doctor-heading">Ağ ve bağlantı</h3>
+        <button type="button" class="btn btn-secondary btn-small" id="btnNetworkCheck">Ağı test et</button>
+      </div>
+      <p class="drawer-sub">İnternete çıkılıp çıkılamadığını, ağın oturum açma isteyip istemediğini ve EVREN, Claude Code ile GitHub adreslerine erişilebildiğini denetler. Sağlayıcınızı göstermek için IP adresiniz ipinfo.io’ya, ağ girişi ve IPv6 denetimi için Google ile Cloudflare’e görünür; anahtarınız gönderilmez.</p>
+      <ul class="doctor-list" id="networkList"></ul>
     </div>
     <footer class="drawer-footer">
-      <span></span>
+      <span class="doctor-checked" id="doctorCheckedAt" role="status"></span>
       <button type="button" class="btn btn-secondary btn-small" id="btnRefreshDoctor">Yeniden kontrol et</button>
     </footer>
   </aside>
@@ -750,7 +757,7 @@
     <header class="drawer-header">
       <div>
         <h2 id="privacyTitle">Gizlilik, KVKK ve kullanım bilgileri</h2>
-        <div class="doc-meta">Belge sürümü v2.2.2 · 15.12.2026</div>
+        <div class="doc-meta">Belge sürümü v2.3.0 · 15.12.2026</div>
       </div>
       <button type="button" class="btn-close" id="btnClosePrivacy" aria-label="Kapat">✕</button>
     </header>
@@ -775,7 +782,7 @@
       <div class="drawer-section">
         <h3>Cihazınızdaki kayıtlar</h3>
         <p class="drawer-sub">
-          Arayüz kendi bilgisayarınızda çalışır (<code>127.0.0.1</code>). T.C. Kimlik Numaranız, e-Devlet şifreniz, API anahtarınız ve sohbet içerikleriniz geliştiriciye iletilmez. Uygulama API anahtarını kimlik doğrulaması için doğrudan EVREN hizmetine gönderir ve yalnızca kendi bilgisayarınızda saklar. Depolama için Windows DPAPI, macOS Anahtar Zinciri veya Linux Secret Service kullanılır. Linux’ta Secret Service kullanılamazsa anahtar, yalnızca hesabınızın erişebildiği bir dosyada saklanır.
+          Arayüz kendi bilgisayarınızda çalışır (<code>127.0.0.1</code>). Son seçtiğiniz model, çalışma klasörü ve izin modu yalnız bu bilgisayardaki ayar klasöründe hatırlanır. T.C. Kimlik Numaranız, e-Devlet şifreniz, API anahtarınız ve sohbet içerikleriniz geliştiriciye iletilmez. Uygulama API anahtarını kimlik doğrulaması için doğrudan EVREN hizmetine gönderir ve yalnızca kendi bilgisayarınızda saklar. Depolama için Windows DPAPI, macOS Anahtar Zinciri veya Linux Secret Service kullanılır. Linux’ta Secret Service kullanılamazsa anahtar, yalnızca hesabınızın erişebildiği bir dosyada saklanır.
         </p>
       </div>
 
@@ -786,6 +793,7 @@
           <li><strong>e-Devlet Kapısı (<code>turkiye.gov.tr</code>):</strong> Kurulması ve yönetilmesi T.C. Cumhurbaşkanlığı Siber Güvenlik Başkanlığının, geliştirilmesi ve işletilmesi Türksat Uydu Haberleşme Kablo TV ve İşletme A.Ş.’nin görevidir. Giriş kendi tarayıcınızda yapılır.</li>
           <li><strong>Anthropic, PBC (<code>downloads.claude.ai</code> — ABD):</strong> Kurulumda resmî Claude Code CLI dosyasını indirmek için bağlanılır (KVKK m.9 yurt dışı teknik bağlantı; Anthropic Gizlilik Politikası geçerlidir).</li>
           <li><strong>GitHub:</strong> Güncelleme denetimi ve paket indirme için GitHub’a doğrudan bağlanılır. GitHub, IP adresi ve HTTP istek bilgilerini alır.</li>
+          <li><strong>Ağ testi (ipinfo.io, Google, Cloudflare — ABD):</strong> Yalnız Sorun giderme’de <em>Ağı test et</em> düğmesine bastığınızda bağlanılır. İnternet sağlayıcısını, ağ girişi gerekip gerekmediğini ve IPv4/IPv6 desteğini anlamak için IP adresiniz bu hizmetlere görünür. Anahtarınız gönderilmez, sonuç saklanmaz.</li>
           <li><strong>Microsoft Corporation (<code>winget</code>) / Python Software Foundation:</strong> Uzman moddan eksik kodlama paketi kurmayı kendiniz başlatırsanız ilgili paket deposuna bağlanılır.</li>
         </ul>
       </div>
