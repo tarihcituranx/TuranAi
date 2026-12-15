@@ -32,7 +32,7 @@ async function verifyKey() {
     return;
   }
   await withBusy($("btnVerifyKey"), async () => {
-    showFeedback("keyFeedback", "Anahtar EVREN'de doğrulanıyor…");
+    showFeedback("keyFeedback", "Anahtar EVREN’de doğrulanıyor…");
     try {
       const res = await api("/api/verify-key", "POST", { key: raw });
       if (res.status === "error") {
@@ -155,6 +155,36 @@ function bindKeyReveal() {
   });
 }
 
+function bindKeyDelete() {
+  const dialog = $("keyDeleteDialog");
+  $("btnDeleteKey").addEventListener("click", () => {
+    showFeedback("keyDeleteFeedback", "");
+    dialog.showModal();
+  });
+  $("btnCloseKeyDelete").addEventListener("click", () => dialog.close());
+  $("btnConfirmKeyDelete").addEventListener("click", () => withBusy($("btnConfirmKeyDelete"), async () => {
+    try {
+      const res = await api("/api/delete-key", "POST", { confirm: true });
+      if (res.status !== "ok") {
+        showFeedback("keyDeleteFeedback", res.message || "Anahtar kaldırılamadı.", true);
+        return;
+      }
+      if (state.app) {
+        state.app.has_key = false;
+        state.app.ready = false;
+      }
+      dialog.close();
+      renderQuota({});
+      $("quotaChecked").hidden = true;
+      $("apiKeyInput").value = "";
+      setStep(4);
+      showFeedback("keyFeedback", "Anahtar bu bilgisayardan kaldırıldı. Devam etmek için yeni bir anahtar ekleyin.");
+    } catch (err) {
+      showFeedback("keyDeleteFeedback", errorText(err), true);
+    }
+  }, "Kaldırılıyor…"));
+}
+
 async function pasteKey() {
   try {
     const clip = (await navigator.clipboard?.readText?.())?.trim();
@@ -174,11 +204,12 @@ async function pasteKey() {
   } catch (_) {
     // Aşağıdaki mesaj gösterilir.
   }
-  showFeedback("keyFeedback", "Panoda anahtar bulunamadı. EVREN'deki anahtarı kopyalayıp tekrar deneyin.", true);
+  showFeedback("keyFeedback", "Panoda anahtar bulunamadı. EVREN’deki anahtarı kopyalayıp tekrar deneyin.", true);
 }
 
 export function bindKey() {
   bindKeyReveal();
+  bindKeyDelete();
   $("btnPasteKey").addEventListener("click", pasteKey);
   $("btnToggleKey").addEventListener("click", () => {
     const input = $("apiKeyInput");

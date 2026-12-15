@@ -78,6 +78,10 @@
         <button type="button" class="rail-tool-btn" id="btnOpenPrivacy">
           <span class="rail-tool-label">Gizlilik ve KVKK</span>
         </button>
+        <button type="button" class="rail-tool-btn" id="btnRailUpdate" title="Güncellemeleri şimdi denetle">
+          <span class="rail-tool-label">Güncellemeler</span>
+          <span class="rail-pill" id="railUpdatePill">…</span>
+        </button>
         <button type="button" class="rail-tool-btn" id="btnOpenAbout">
           <span class="rail-tool-label">Hakkında</span>
         </button>
@@ -164,6 +168,10 @@
             <div class="status-row">
               <span class="status-key">EVREN’e erişim</span>
               <span class="status-val" id="welcomeEvren">Kontrol ediliyor...</span>
+            </div>
+            <div class="status-row">
+              <span class="status-key">EVREN durumu</span>
+              <span class="status-val"><span id="welcomeLive">Kontrol ediliyor...</span> <button type="button" class="source-link" data-open-url="site" title="evren.ssyz.org.tr">Kaynak: EVREN’in resmî sitesi ↗</button></span>
             </div>
             <div class="status-row">
               <span class="status-key">Gerekenler</span>
@@ -397,6 +405,12 @@
                     <summary>CR (kredi) nedir?</summary>
                     <p>CR, EVREN platformunun kaynak kullanım ve ödüllendirme birimidir. Faturalandırma yerine katkı odaklı çalışır: veri seti yükleme, veri etiketleme, model paylaşma ve düzenli aktiviteyle CR kazanılır; model eğitimi (GPU), çıkarım/API istekleri ve veri işlemlerinde CR harcanır. Başlangıç kredisi e-Devlet kaydıyla tanımlanır.</p>
                   </details>
+                  <details id="crEarnDetails">
+                    <summary>CR nasıl kazanılır?</summary>
+                    <p class="privacy-note" id="crEarnNote">EVREN’in güncel kazanç kuralları yükleniyor…</p>
+                    <ul class="cr-earn-list" id="crEarnList" hidden></ul>
+                    <p class="privacy-note">Kurallar EVREN’den canlı alınır; CR, EVREN sitesindeki etkinliklerle kazanılır. TuranX Code’un EVREN ile resmî bir bağı yoktur; bilgiler EVREN’in herkese açık sayfasından okunur. <button type="button" class="source-link" data-open-url="site" title="evren.ssyz.org.tr">Kaynak: EVREN’in resmî sitesi ↗</button></p>
+                  </details>
                   <details>
                     <summary>Token nedir?</summary>
                     <p>Token, modelin işlediği en küçük metin parçasıdır. Gönderdiğiniz istek (girdi) ve aldığınız yanıt (çıktı) tokenları hem modelin bağlam penceresini hem de günlük token kotasını tüketir. Model kartındaki “varsayılan çıktı” değeri, tek yanıtta üretilebilecek en yüksek token sayısıdır.</p>
@@ -500,10 +514,15 @@
             <div>
               <h2 class="model-heading" id="modelHeading">Modeller</h2>
               <p class="model-scope">Listede yalnız araç çağırabilen, yani Claude Code’la çalışan modeller var. Sohbet, görsel ya da OCR modellerini EVREN’in kendi sitesinde kullanabilirsiniz.</p>
+              <div class="model-live" id="modelLiveBox" hidden>
+                <span id="modelLiveStatus" role="status"></span>
+                <button type="button" class="source-link" data-open-url="site" title="evren.ssyz.org.tr">Kaynak: EVREN’in resmî sitesi ↗</button>
+              </div>
             </div>
             <div class="key-actions">
               <button type="button" class="btn btn-secondary btn-small" id="btnRevealKey">Anahtarı göster</button>
               <button type="button" class="btn btn-ghost btn-small" id="btnChangeKey">Anahtarı değiştir</button>
+              <button type="button" class="btn btn-ghost btn-small" id="btnDeleteKey">Anahtarı bu bilgisayardan kaldır</button>
             </div>
           </div>
 
@@ -574,7 +593,7 @@
           <div class="launch-footer-actions">
             <button type="button" class="btn btn-ghost btn-small" id="btnOpenExpertFromLaunch">Araçlar ve beceriler</button>
             <button type="button" class="btn btn-secondary btn-small launch-maximize" id="btnMaximizeDetails">Pencereyi büyüt</button>
-            <button type="button" class="btn btn-primary" id="btnLaunchEvren">TuranX Code'u başlat</button>
+            <button type="button" class="btn btn-primary" id="btnLaunchEvren">TuranX Code’u başlat</button>
           </div>
         </footer>
       </section>
@@ -605,6 +624,16 @@
         <button type="submit" class="btn btn-primary" id="btnConfirmKeyReveal">Anahtarı göster</button>
       </div>
     </form>
+  </dialog>
+
+  <dialog class="key-dialog" id="keyDeleteDialog" aria-labelledby="keyDeleteTitle">
+    <h2 id="keyDeleteTitle">Anahtar bu bilgisayardan kaldırılsın mı?</h2>
+    <p class="privacy-note">Kayıtlı EVREN anahtarı işletim sistemi kasasından ve TuranX Code’un ayar klasöründen silinir. EVREN hesabınızdaki anahtar silinmez; onu EVREN’in anahtar sayfasından iptal edebilirsiniz. Claude Code’u yeniden açmak için anahtarı tekrar eklemeniz gerekir.</p>
+    <p class="inline-feedback" id="keyDeleteFeedback" role="status" hidden></p>
+    <div class="key-dialog-actions">
+      <button type="button" class="btn btn-ghost" id="btnCloseKeyDelete">Vazgeç</button>
+      <button type="button" class="btn btn-primary" id="btnConfirmKeyDelete">Anahtarı kaldır</button>
+    </div>
   </dialog>
 
   <dialog class="key-dialog" id="historyBackupDialog" aria-labelledby="historyBackupTitle">
@@ -846,7 +875,7 @@
     <header class="drawer-header">
       <div>
         <h2 id="privacyTitle">Gizlilik, KVKK ve kullanım bilgileri</h2>
-        <div class="doc-meta">Belge sürümü v2.4.0 · 15.12.2026</div>
+        <div class="doc-meta">Belge sürümü v2.5.0 · 15.12.2026</div>
       </div>
       <button type="button" class="btn-close" id="btnClosePrivacy" aria-label="Kapat">✕</button>
     </header>
@@ -887,7 +916,7 @@
       <div class="drawer-section">
         <h3>Bağlanılan üçüncü taraf hizmetleri</h3>
         <ul class="guide-steps compact is-muted">
-          <li><strong>T.C. Cumhurbaşkanlığı Savunma Sanayii Başkanlığı (SSB) — SSYZ / EVREN (<code>evren.ssyz.org.tr</code> &amp; <code>evren-llmapi.ssyz.org.tr</code>):</strong> Anahtar doğrulama, kota, şart onayı (<code>POST /v1/terms/accept</code>) ve tüm yapay zekâ mesajlarınız doğrudan Türkiye'deki EVREN/SSB sunucularına iletilir ve ilgili kurumun KVKK Aydınlatma Metni ile Kullanım Şartlarına tabidir (<code>ssyz@ssb.gov.tr</code>).</li>
+          <li><strong>T.C. Cumhurbaşkanlığı Savunma Sanayii Başkanlığı (SSB) — SSYZ / EVREN (<code>evren.ssyz.org.tr</code>, <code>evren-llmapi.ssyz.org.tr</code> &amp; <code>api.ssyz.org.tr</code>):</strong> Anahtar doğrulama, kota, şart onayı (<code>POST /v1/terms/accept</code>) ve tüm yapay zekâ mesajlarınız doğrudan Türkiye'deki EVREN/SSB sunucularına iletilir. Platform durumu, model yoğunluğu ve CR kazanma kuralları ise EVREN’in herkese açık sayfasından anahtarsız okunur; yalnız IP adresiniz görünür ve ilgili kurumun KVKK Aydınlatma Metni ile Kullanım Şartlarına tabidir (<code>ssyz@ssb.gov.tr</code>).</li>
           <li><strong>e-Devlet Kapısı (<code>turkiye.gov.tr</code>):</strong> Kurulması ve yönetilmesi T.C. Cumhurbaşkanlığı Siber Güvenlik Başkanlığının, geliştirilmesi ve işletilmesi Türksat Uydu Haberleşme Kablo TV ve İşletme A.Ş.’nin görevidir. Giriş kendi tarayıcınızda yapılır.</li>
           <li><strong>Anthropic, PBC (<code>downloads.claude.ai</code> — ABD):</strong> Kurulumda resmî Claude Code CLI dosyasını indirmek için bağlanılır (KVKK m.9 yurt dışı teknik bağlantı; Anthropic Gizlilik Politikası geçerlidir).</li>
           <li><strong>GitHub:</strong> Güncelleme denetimi ve paket indirme için GitHub’a doğrudan bağlanılır. GitHub, IP adresi ve HTTP istek bilgilerini alır.</li>

@@ -277,7 +277,7 @@ def launch_external_ai_bootstrap(
 
 def _direct_windows_fallback_install(info: PlatformInfo, tool_id: str, log: Callable[[str], None]) -> bool:
     """Eski Windows 10'da `winget` yoksa resmi kullanıcı kurulum paketini indirip sessiz kurar."""
-    tmp_dir = Path(tempfile.mkdtemp(prefix="evrencode-pkg-"))
+    tmp_dir = Path(tempfile.mkdtemp(prefix="turanx-code-pkg-"))
     try:
         if tool_id == "python":
             url = PYTHON_FALLBACK_URLS.get(info.native_arch, PYTHON_FALLBACK_URLS["x64"])

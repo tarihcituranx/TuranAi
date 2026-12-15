@@ -126,7 +126,7 @@ def test_cancel_terms_forgets_pending_key(server):
 
 def test_every_route_is_registered_once():
     expected = {
-        "/api/accept-terms", "/api/cancel-terms", "/api/check-update", "/api/clipboard", "/api/doctor",
+        "/api/accept-terms", "/api/cancel-terms", "/api/check-update", "/api/clipboard", "/api/delete-key", "/api/doctor",
         "/api/error-log", "/api/error-log/clear", "/api/error-log/client", "/api/error-log/report-issue", "/api/error-log/settings",
         "/api/export-history", "/api/install-tools", "/api/launch", "/api/network-check", "/api/network-quick", "/api/report-detection", "/api/maximize", "/api/open-url",
         "/api/pick-folder", "/api/prefs", "/api/quota", "/api/reveal-key", "/api/start-install",

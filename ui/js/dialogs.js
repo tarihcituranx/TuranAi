@@ -8,12 +8,33 @@ const UPDATE_TEXT = {
   scheduled: () => "Bir sonraki güncelleme denetimi arka planda yapılacak.",
   checking: () => "Güncellemeler denetleniyor…",
   installing: (v) => `v${v} arka planda kuruluyor…`,
-  ready: (v) => `v${v} kuruldu. TuranX Code'u yeniden açtığınızda kullanılır.`,
+  ready: (v) => `v${v} kuruldu. TuranX Code’u yeniden açtığınızda kullanılır.`,
   unavailable: (v) => `v${v} için doğrulanmış paket henüz yayımlanmadı.`,
   current: () => "TuranX Code güncel.",
   disabled: () => "Bu kopyada otomatik güncelleme kapalı.",
   error: () => "Güncelleme tamamlanamadı. Arka planda yeniden denenecek.",
 };
+
+// Yan menüdeki düğmenin kısa etiketi.
+const UPDATE_PILL = {
+  waiting: () => "Otomatik",
+  scheduled: () => "Otomatik",
+  checking: () => "Denetleniyor",
+  installing: () => "İndiriliyor",
+  ready: (v) => `v${v} hazır`,
+  unavailable: () => "Güncel",
+  current: () => "Güncel",
+  error: () => "Hata",
+};
+const BUSY = ["checking", "installing"];
+
+function renderRailUpdate(result) {
+  const button = $("btnRailUpdate");
+  button.hidden = result.status === "disabled";
+  $("railUpdatePill").textContent = UPDATE_PILL[result.status]?.(result.version) || "…";
+  button.title = UPDATE_TEXT[result.status]?.(result.version) || "Güncellemeleri şimdi denetle";
+  button.setAttribute("aria-busy", String(BUSY.includes(result.status)));
+}
 
 async function refreshUpdateStatus() {
   const button = $("btnCheckUpdates");
@@ -23,10 +44,39 @@ async function refreshUpdateStatus() {
     const result = await api("/api/update-info");
     status.textContent = UPDATE_TEXT[result.status]?.(result.version) || "";
     button.hidden = result.status === "disabled";
-    button.disabled = ["checking", "installing"].includes(result.status);
+    button.disabled = BUSY.includes(result.status);
+    renderRailUpdate(result);
+    return result;
   } catch (_) {
     status.textContent = "Güncelleme durumu alınamadı.";
+    return null;
   }
+}
+
+function bindRailUpdate() {
+  let poll;
+  const follow = () => {
+    // Denetim sürerken durum izlenir; bitince izleme durur.
+    clearInterval(poll);
+    poll = setInterval(async () => {
+      const result = await refreshUpdateStatus();
+      if (!result || !BUSY.includes(result.status)) clearInterval(poll);
+    }, 1500);
+  };
+  $("btnRailUpdate").addEventListener("click", async () => {
+    $("railUpdatePill").textContent = "Denetleniyor";
+    try {
+      await api("/api/check-update", "POST", {});
+    } catch (_) {
+      $("railUpdatePill").textContent = "Hata";
+      return;
+    }
+    await refreshUpdateStatus();
+    follow();
+  });
+  // Arka plandaki kendiliğinden denetimlerin sonucu da menüde görünür.
+  refreshUpdateStatus();
+  setInterval(refreshUpdateStatus, 5 * 60 * 1000);
 }
 
 function bindHistoryBackup() {
@@ -72,6 +122,14 @@ function bindHistoryBackup() {
   });
 }
 
+// data-open-url taşıyan her düğme (Hakkında, Gizlilik, Uzman…) yalnız tıklanınca bağlantıyı açar.
+function bindExternalLinks() {
+  document.addEventListener("click", (event) => {
+    const kind = event.target.closest("button[data-open-url]")?.dataset.openUrl;
+    if (kind) openExternal(kind);
+  });
+}
+
 function bindAbout() {
   let poll;
   const dialog = $("aboutDialog");
@@ -85,10 +143,6 @@ function bindAbout() {
   });
   dialog.addEventListener("close", () => clearInterval(poll));
   $("btnCloseAbout").addEventListener("click", () => dialog.close());
-  dialog.addEventListener("click", (event) => {
-    const kind = event.target.closest("button[data-open-url]")?.dataset.openUrl;
-    if (kind) openExternal(kind);
-  });
   $("btnCheckUpdates").addEventListener("click", async () => {
     try {
       await api("/api/check-update", "POST", {});
@@ -111,6 +165,8 @@ function bindPrivacy() {
 
 export function bindDialogs() {
   bindHistoryBackup();
+  bindExternalLinks();
+  bindRailUpdate();
   bindAbout();
   bindPrivacy();
 }

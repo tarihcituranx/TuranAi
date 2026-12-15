@@ -3,7 +3,11 @@ const PopupMenu = imports.ui.popupMenu;
 const Mainloop = imports.mainloop;
 const { Gio, GLib, Pango, St } = imports.gi;
 
-const LAUNCHER = GLib.build_filenamev([GLib.get_home_dir(), ".local", "bin", "evren-code"]);
+const BIN = GLib.build_filenamev([GLib.get_home_dir(), ".local", "bin"]);
+// Yeni ad turanx-code; eski kurulumlarda yalnız evren-code bulunabilir.
+const LAUNCHER = ["turanx-code", "evren-code"]
+    .map((name) => GLib.build_filenamev([BIN, name]))
+    .find((path) => GLib.file_test(path, GLib.FileTest.IS_EXECUTABLE)) || GLib.build_filenamev([BIN, "turanx-code"]);
 const CONFIG = GLib.build_filenamev([GLib.get_user_config_dir(), "evren-code"]);
 const CACHE = "panel-status.json";
 const APP_NAME = "TuranX Code";

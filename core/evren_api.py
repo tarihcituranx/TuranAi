@@ -142,38 +142,6 @@ def usable_models(models: list[dict]) -> list[dict]:
     return out
 
 
-def describe(m: dict) -> str:
-    caps = m.get("capabilities") or {}
-    parts = ["Sohbet ve kod yazma"]
-    if "image" in (m.get("modalities") or []):
-        parts.append("görsel anlama")
-    if caps.get("thinking"):
-        parts.append("derin düşünme")
-    return ", ".join(parts)
-
-
-def capability_badges(m: dict) -> list[str]:
-    caps = m.get("capabilities") or {}
-    badges = ["Kod ve araçlar"]
-    if "image" in (m.get("modalities") or []):
-        badges.append("Görsel anlama")
-    if caps.get("thinking"):
-        badges.append("Derin düşünme")
-    return badges
-
-
-def memory_label(ctx: int | None) -> str:
-    if not ctx:
-        return "Standart"
-    if ctx >= 500_000:
-        return "Çok geniş hafıza"
-    if ctx >= 200_000:
-        return "Geniş hafıza"
-    if ctx >= 100_000:
-        return "Orta hafıza"
-    return "Temel hafıza"
-
-
 def peak_active(m: dict) -> bool:
     return bool(((m.get("pricing") or {}).get("peak") or {}).get("active_now"))
 
@@ -201,7 +169,7 @@ def friendly_error(res: ApiResult) -> str:
     }.get(res.status, f"Beklenmeyen sunucu yanıtı (HTTP {res.status}). Yeni bir anahtar oluşturup tekrar deneyin.")
 
 
-# ---------- Gömülü CLI (`EvrenCode.exe --api ...`) ----------
+# ---------- Gömülü CLI (`TuranXCode.exe --api ...`) ----------
 
 def _resolve_cli_key(info: pi.PlatformInfo) -> str:
     key = keystore.read_key(info) or keystore.clean_key(os.environ.get("EVREN_API_KEY", ""))
@@ -272,7 +240,7 @@ def _cli_doctor(info: pi.PlatformInfo) -> int:
 
 
 def run_cli(argv: list[str], info: pi.PlatformInfo | None = None) -> int:
-    """Gömülü EVREN API CLI çalıştırıcısı (`EvrenCode.exe --api <komut>`)."""
+    """Gömülü EVREN API CLI çalıştırıcısı (`TuranXCode.exe --api <komut>`)."""
     info = info or pi.detect()
     parser = argparse.ArgumentParser(prog=f"{pi.APP_NAME} --api", description="EVREN LLM API yardımcısı")
     sub = parser.add_subparsers(dest="command", required=True)

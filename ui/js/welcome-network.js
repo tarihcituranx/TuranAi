@@ -4,9 +4,29 @@ import { $, api } from "./core.js";
 
 let checked = false;
 
+async function showLiveStatus() {
+  try {
+    const live = await api("/api/live-status");
+    if (live.status !== "ok") {
+      $("welcomeLive").textContent = "Şu an alınamadı";
+      return;
+    }
+    const parts = [];
+    if (live.health_label) parts.push(`Sağlık: ${live.health_label}`);
+    if (live.wait_label) parts.push(`bekleme: ${live.wait_label.toLocaleLowerCase("tr")}`);
+    if (Number.isInteger(live.online_models) && Number.isInteger(live.total_models)) {
+      parts.push(`${live.online_models}/${live.total_models} model açık`);
+    }
+    $("welcomeLive").textContent = parts.join(", ") || "Şu an alınamadı";
+  } catch (_) {
+    $("welcomeLive").textContent = "Şu an alınamadı";
+  }
+}
+
 export async function checkWelcomeNetwork() {
   if (checked) return;
   checked = true;
+  showLiveStatus();
   try {
     const { checks = [] } = await api("/api/network-quick", "POST", {});
     const byName = Object.fromEntries(checks.map((c) => [c.name, c]));

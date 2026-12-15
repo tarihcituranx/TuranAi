@@ -1,8 +1,9 @@
-// Sağdan açılan çekmeceler (Uzman, Sorun giderme, Gizlilik, Kullanım şartları).
+// Sağdan açılan çekmeceler (Uzman, Sorun giderme, Gizlilik, Kullanım özeti, Kullanım şartları).
 
 import { $ } from "./core.js";
 
-const DRAWERS = ["termsDrawer", "expertDrawer", "doctorDrawer", "privacyDrawer"];
+// Liste sayfadan okunur; yeni eklenen bir çekmece de kendiliğinden kapanır.
+const drawers = () => [...document.querySelectorAll("aside.drawer")];
 let lastFocus = null;
 const closeListeners = new Set();
 
@@ -25,9 +26,10 @@ export function openDrawer(id) {
 }
 
 export function closeAllDrawers({ restoreFocus = true } = {}) {
-  const wasOpen = DRAWERS.some((id) => !$(id).hidden);
+  const all = drawers();
+  const wasOpen = all.some((drawer) => !drawer.hidden);
   $("drawerBackdrop").hidden = true;
-  for (const id of DRAWERS) $(id).hidden = true;
+  for (const drawer of all) drawer.hidden = true;
   if (!wasOpen) return;
   for (const listener of closeListeners) listener();
   if (restoreFocus && lastFocus?.isConnected) lastFocus.focus({ preventScroll: true });

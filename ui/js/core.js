@@ -14,6 +14,7 @@ export const state = {
   quotaTimer: null,
   quotaDailyTimer: null,
   lastQuotaCheck: 0,
+  live: null,
 };
 
 export const $ = (id) => document.getElementById(id);

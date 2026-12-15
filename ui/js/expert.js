@@ -17,7 +17,7 @@ const make = (tag, className, text) => {
 function renderSkills(eco) {
   const summary = $("ecoSummaryBox");
   const first = make("div");
-  first.append(make("strong", null, `${eco.total_skills || 0} beceri`), " TuranX Code'da kullanılabilir.");
+  first.append(make("strong", null, `${eco.total_skills || 0} beceri`), " TuranX Code’da kullanılabilir.");
   summary.replaceChildren(first);
   if (eco.shared_hub) summary.append(make("div", "u-mt-1 selectable", `Ortak klasör: ${eco.shared_hub}`));
 

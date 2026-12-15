@@ -35,7 +35,7 @@ Script saf Python 3.9+ ve standart kütüphane ile çalışır; `bash` gerektirm
   - Windows: Windows Credential Manager (`keyring` paketi).
 - `keyring` yoksa/erişilemiyorsa anahtarı oturumluk `EVREN_API_KEY` ile ver; dosyaya yazma.
 - Çalıştırma:
-  - **Windows (Python kurulu olmasa bile çalışır):** `scripts\evren_api.cmd <komut>` (arka planda `%LOCALAPPDATA%\Programs\EvrenCode\EvrenCode.exe --api <komut>` gömülü motorunu, yoksa Python'u çağırır). Windows'ta doğrudan `python3` yazma (Microsoft Store penceresi açabilir).
+  - **Windows (Python kurulu olmasa bile çalışır):** `scripts\evren_api.cmd <komut>` (arka planda `%LOCALAPPDATA%\Programs\EvrenCode\TuranXCode.exe --api <komut>` (eski kurulumlarda `EvrenCode.exe`) gömülü motorunu, yoksa Python'u çağırır). Windows'ta doğrudan `python3` yazma (Microsoft Store penceresi açabilir).
   - **Linux / macOS:** `python3 scripts/evren_api.py <komut>`.
 - Aylık bakım: Linux/macOS'ta `python3 scripts/refresh_docs.py` (cron/systemd timer/launchd), Windows'ta Görev Zamanlayıcı ile aynı komut. `scripts/refresh_docs.sh` yalnızca ince bir sarmalayıcıdır.
 

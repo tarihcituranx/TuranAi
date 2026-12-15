@@ -1,6 +1,6 @@
 # Gizlilik Politikası, Kurumsal Tanımlar, Bağımsızlık ve Yetkili Kurum İş Birliği (Takedown) Politikası
 
-- **Belge Sürümü:** `v2.4.0` • **İlk Yayın Tarihi:** `08.12.2026` • **Son Güncelleme:** `15.12.2026`
+- **Belge Sürümü:** `v2.5.0` • **İlk Yayın Tarihi:** `08.12.2026` • **Son Güncelleme:** `15.12.2026`
 - **Geliştirici:** Turan KAYA — `tarihcituranx@proton.me` — [github.com/tarihcituranx](https://github.com/tarihcituranx)
 - **İlgili Hukuki Belgeler:** [KVKK Aydınlatma Metni (`KVKK_AYDINLATMA_METNI.md`)](./KVKK_AYDINLATMA_METNI.md) • [Kullanım Koşulları ve Sorumluluk Reddi (`KULLANIM_KOSULLARI_VE_SORUMLULUK_REDDI.md`)](./KULLANIM_KOSULLARI_VE_SORUMLULUK_REDDI.md)
 
@@ -36,7 +36,7 @@ TuranX Code çalışırken bilgisayarınız geliştiriciye hiç uğramadan doğr
 
 | Hedef Sunucu | İşletmeci Kurum / Veri Sorumlusu | Ne Zaman Bağlanır ve Hangi Veriler Gider? | İlgili Kurumun KVKK / Gizlilik Metni |
 | :--- | :--- | :--- | :--- |
-| **`evren.ssyz.org.tr` & `evren-llmapi.ssyz.org.tr`** | **T.C. Cumhurbaşkanlığı Savunma Sanayii Başkanlığı (SSB)** — SSYZ / SAYZEK EVREN Yönetimi (`ssyz@ssb.gov.tr`) | Anahtar doğrulama, şart onayı (`POST /v1/terms/accept`), kota/model sorgusu ve asistana yazdığınız tüm mesaj/kod istemleri *(Türkiye içi egemen altyapı)* | [EVREN Portalı](https://evren.ssyz.org.tr/) • [SSB (`ssb.gov.tr`)](https://www.ssb.gov.tr) • [SSYZ](https://ssyz.org.tr/) • [SAYZEK KVKK](https://www.sayzek.org.tr/) |
+| **`evren.ssyz.org.tr`, `evren-llmapi.ssyz.org.tr` & `api.ssyz.org.tr`** | **T.C. Cumhurbaşkanlığı Savunma Sanayii Başkanlığı (SSB)** — SSYZ / SAYZEK EVREN Yönetimi (`ssyz@ssb.gov.tr`) | Anahtar doğrulama, şart onayı (`POST /v1/terms/accept`), kota/model sorgusu ve asistana yazdığınız tüm mesaj/kod istemleri; ayrıca anahtarsız olarak platform durumu, model yoğunluğu ve CR kazanma kuralları (`api.ssyz.org.tr/api/v1/public/…`, yalnız IP adresi görünür) *(Türkiye içi egemen altyapı)* | [EVREN Portalı](https://evren.ssyz.org.tr/) • [SSB (`ssb.gov.tr`)](https://www.ssb.gov.tr) • [SSYZ](https://ssyz.org.tr/) • [SAYZEK KVKK](https://www.sayzek.org.tr/) |
 | **`turkiye.gov.tr` & `kimlik.ssb.gov.tr`** | **T.C. Cumhurbaşkanlığı Siber Güvenlik Başkanlığı** (e-Devlet Kapısı yönetimi), **Türksat Uydu Haberleşme Kablo TV ve İşletme A.Ş.** (geliştirme ve işletme) ve **SSB** | Kendi tarayıcınızda EVREN’e e-Devlet ile giriş yaparken | [e-Devlet Yasal Bildirimi](https://www.turkiye.gov.tr/bilgilendirme?konu=yasalBildirim) |
 | **`downloads.claude.ai` & `claude.ai`** | **Anthropic, PBC** (San Francisco, ABD) | Kurulum adımında resmi `claude.exe` indirilirken ve CLI sürüm kontrolünde (IP adresi, OS/mimari — *Yurt dışı / KVKK m.9*) | [Anthropic Privacy Policy](https://www.anthropic.com/legal/privacy) |
 | **`github.com`, `api.github.com` ve GitHub paket dağıtım adresleri** | **GitHub, Inc.** (San Francisco, ABD) | Güncelleme denetiminde ve paket indirmede GitHub bağlantı bilgilerini alır. Depo ziyaretleri ve kullanıcı tarafından başlatılan Git kurulum sorguları da GitHub’a bağlanabilir. *(Yurt dışı / KVKK m.9)* | [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) |

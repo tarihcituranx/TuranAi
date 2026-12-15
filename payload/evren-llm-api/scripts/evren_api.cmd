@@ -1,18 +1,23 @@
 @echo off
-REM Sıfır Windows PC uyumlu sarmalayıcı: Python kurulu olmasa bile EvrenCode.exe --api üzerinden çalışır.
-if exist "%LOCALAPPDATA%\Programs\EvrenCode\EvrenCode.exe" (
-    "%LOCALAPPDATA%\Programs\EvrenCode\EvrenCode.exe" --api %*
-    exit /b %ERRORLEVEL%
+REM Sıfır Windows PC uyumlu sarmalayıcı: Python kurulu olmasa bile TuranXCode.exe --api üzerinden çalışır.
+REM Eski kurulumlarda uygulama EvrenCode.exe adını taşır; o da denenir.
+REM Blok içinde %ERRORLEVEL% önceden genişlediği için argümansız "exit /b" son komutun kodunu korur.
+for %%E in (TuranXCode.exe EvrenCode.exe) do (
+    if exist "%LOCALAPPDATA%\Programs\EvrenCode\%%E" (
+        "%LOCALAPPDATA%\Programs\EvrenCode\%%E" --api %*
+        exit /b
+    )
 )
-where EvrenCode.exe >nul 2>nul
-if %ERRORLEVEL% EQU 0 (
-    EvrenCode.exe --api %*
-    exit /b %ERRORLEVEL%
+for %%E in (TuranXCode.exe EvrenCode.exe) do (
+    where %%E >nul 2>nul && (
+        %%E --api %*
+        exit /b
+    )
 )
 where py >nul 2>nul
 if %ERRORLEVEL% EQU 0 (
     py -3 "%~dp0evren_api.py" %*
-    exit /b %ERRORLEVEL%
+    exit /b
 )
 python "%~dp0evren_api.py" %*
 exit /b %ERRORLEVEL%

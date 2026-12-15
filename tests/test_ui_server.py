@@ -311,3 +311,29 @@ def test_bad_model_preference_is_rejected(tmp_path: Path):
     srv = ui_server.EvrenUiServer(_test_info(tmp_path))
     _, result = srv.handle_post("/api/prefs", {"model_id": 5})
     assert result["status"] == "error"
+
+
+def test_delete_key_requires_confirmation_and_removes_saved_key(tmp_path: Path):
+    info = _test_info(tmp_path)
+    srv = ui_server.EvrenUiServer(info)
+    srv.start()
+    try:
+        with mock.patch("core.keystore.delete_key") as delete_key, \
+             mock.patch("core.keystore.read_key", return_value=None):
+            _, refused = _api_call(srv.base_url, "/api/delete-key", srv.token, "POST", {})
+            assert refused["status"] == "error"
+            delete_key.assert_not_called()
+
+            srv.pending_key = "evren_llm_pending"
+            status, done = _api_call(srv.base_url, "/api/delete-key", srv.token, "POST", {"confirm": True})
+            assert status == 200 and done == {"status": "ok"}
+            delete_key.assert_called_once_with(info)
+            assert srv.pending_key is None
+
+        with mock.patch("core.keystore.delete_key"), \
+             mock.patch("core.keystore.read_key", return_value="evren_llm_left"):
+            _, left = _api_call(srv.base_url, "/api/delete-key", srv.token, "POST", {"confirm": True})
+            assert left["status"] == "error"
+            assert "evren_llm_left" not in json.dumps(left)
+    finally:
+        srv.stop()

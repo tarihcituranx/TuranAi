@@ -510,6 +510,79 @@
   color: var(--warn);
 }
 
+/* EVREN'in canlı durumu: model yoğunluğu, hız ve açık/kapalı bilgisi. */
+.badge-load-calm {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.badge-load-busy {
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  color: var(--warn);
+}
+
+.badge-offline {
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  color: var(--danger);
+}
+
+.model-card.is-offline {
+  opacity: 0.6;
+}
+
+.cr-earn-list {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.cr-earn-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4, 16px);
+  align-items: baseline;
+}
+
+.cr-earn-list .cr-earn-reward {
+  white-space: nowrap;
+  color: var(--ok);
+  font-variant-numeric: tabular-nums;
+}
+
+.cr-earn-list small {
+  display: block;
+  color: var(--ink-dim);
+}
+
+/* Dış kaynağı gösteren küçük bağlantı düğmesi (EVREN’in resmî sitesine gider). */
+.source-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin-left: 6px;
+  font: inherit;
+  font-size: var(--fs-xs);
+  color: var(--cyan);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.source-link:hover,
+.source-link:focus-visible {
+  color: var(--cyan-hover);
+}
+
+.model-live {
+  margin: 6px 0 0;
+  font-size: var(--fs-sm);
+  color: var(--ink-secondary);
+}
+
 /* Model kartındaki özellikler (bağlam, çıktı, parametre) ayrı satır parçaları olarak dizilir. */
 .model-sub {
   display: flex;

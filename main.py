@@ -13,7 +13,7 @@ if not getattr(sys, "frozen", False):
     if dependencies.is_dir():
         sys.path.insert(0, str(dependencies))
 
-from core import ai_ecosystem, bootstrap, claude_setup, evren_api, panel_status, system_tray, updates
+from core import ai_ecosystem, bootstrap, claude_setup, evren_api, launchers, panel_status, system_tray, updates
 from core import platform_info as pi
 from core import ui_server
 
@@ -119,7 +119,12 @@ def run(info: pi.PlatformInfo, args: list[str]) -> int:
     except OSError:
         pass
     try:
-        claude_setup.refresh_windows_shortcuts(info)
+        launchers.migrate(info)
+    except OSError:
+        pass
+    try:
+        if not claude_setup.migrate_legacy_exe(info):
+            claude_setup.refresh_windows_shortcuts(info)
     except OSError:
         pass
     return ui_server.run_desktop_ui(info)

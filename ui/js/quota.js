@@ -237,7 +237,44 @@ export function refreshQuotaIfStale() {
   if (canAutoRefresh() && Date.now() - state.lastQuotaCheck >= HOUR) refreshQuota();
 }
 
+// "CR nasıl kazanılır?" açılınca EVREN'in kuralları bir kez çekilir.
+let earnLoaded = false;
+
+async function loadEarningRules() {
+  if (earnLoaded) return;
+  const note = $("crEarnNote");
+  const list = $("crEarnList");
+  try {
+    const res = await api("/api/earning-rules");
+    if (res.status !== "ok" || !res.rules?.length) throw new Error("unavailable");
+    earnLoaded = true;
+    list.replaceChildren(...res.rules.map((rule) => {
+      const item = document.createElement("li");
+      const label = document.createElement("span");
+      label.textContent = rule.name;
+      const extra = [rule.category, rule.description].filter(Boolean).join(" · ");
+      if (extra) {
+        const small = document.createElement("small");
+        small.textContent = extra;
+        label.append(small);
+      }
+      const reward = document.createElement("span");
+      reward.className = "cr-earn-reward";
+      reward.textContent = `+${fmt.credit.format(rule.cr_reward)} CR${rule.max_daily ? ` · günde en çok ${rule.max_daily} kez` : ""}`;
+      item.append(label, reward);
+      return item;
+    }));
+    note.hidden = true;
+    list.hidden = false;
+  } catch (_) {
+    note.textContent = "Kurallar şu an alınamadı. Daha sonra tekrar açmayı deneyin.";
+  }
+}
+
 export function bindQuota() {
+  $("crEarnDetails").addEventListener("toggle", (event) => {
+    if (event.target.open) loadEarningRules();
+  });
   $("btnRefreshQuota").addEventListener("click", () => refreshQuota());
   $("btnQuotaDetails").addEventListener("click", (event) => {
     setQuotaDetails(event.currentTarget.getAttribute("aria-expanded") !== "true");

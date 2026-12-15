@@ -41,7 +41,8 @@ def test_wow64_windows_detection_and_paths(tmp_path: Path):
     assert info.native_arch == "x64"
     assert info.claude_platform == "win32-x64"
     assert info.install_dir == local / "Programs" / "EvrenCode"
-    assert info.installed_exe == local / "Programs" / "EvrenCode" / "EvrenCode.exe"
+    assert info.installed_exe == local / "Programs" / "EvrenCode" / "TuranXCode.exe"
+    assert info.legacy_installed_exe == local / "Programs" / "EvrenCode" / "EvrenCode.exe"
     assert info.powershell_exe == sysnative_ps
 
 

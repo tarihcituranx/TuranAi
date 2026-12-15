@@ -139,8 +139,93 @@ export function chooseModel(id) {
   if (!id || state.selectedModelId === id) return;
   state.selectedModelId = id;
   updateModelSelection();
+  renderLiveStatus();
   api("/api/prefs", "POST", { model_id: id }).catch(() => {});
   if (state.step === 5) refreshQuota();
+}
+
+// ---------- EVREN'in canlı durumu (herkese açık istatistik ucu) ----------
+
+const LIVE_REFRESH_MS = 2 * 60 * 1000;
+const CALM = new Set(["bos", "hafif"]);
+const BUSY = new Set(["yogun"]);
+let liveTimer;
+
+function liveOf(model) {
+  return state.live?.models?.[model.id] || null;
+}
+
+function liveBadges(model) {
+  const live = liveOf(model);
+  if (!live) return [];
+  const out = [];
+  if (live.online === false) out.push(make("span", "badge badge-offline", "Şu an kapalı"));
+  if (live.load_label && live.online !== false) {
+    const kind = CALM.has(live.load) ? " badge-load-calm" : BUSY.has(live.load) ? " badge-load-busy" : "";
+    out.push(make("span", `badge${kind}`, `Şu an: ${live.load_label}`));
+  }
+  if (live.speed_tps && live.online !== false) out.push(make("span", "badge", `≈${fmt.count.format(live.speed_tps)} token/sn`));
+  return out;
+}
+
+// Seçili model yoğun ya da kapalıysa, aynı listedeki daha sakin bir modeli önerir.
+function calmerAlternative(models) {
+  const selected = models.find((model) => model.id === state.selectedModelId);
+  const live = selected && liveOf(selected);
+  if (!live || (live.online !== false && !BUSY.has(live.load))) return null;
+  const pool = (state.modelTask ? rankForTask(state.modelTask, models) : models)
+    .filter((model) => model.id !== selected.id && liveOf(model)?.online !== false);
+  // Önce sakin, yoksa orta yoğun bir model önerilir.
+  return pool.find((model) => CALM.has(liveOf(model)?.load))
+    || pool.find((model) => liveOf(model)?.load === "orta") || null;
+}
+
+function renderLiveStatus(models = state.app?.models || []) {
+  const line = $("modelLiveStatus");
+  const box = $("modelLiveBox");
+  const live = state.live;
+  if (!live) {
+    box.hidden = true;
+    return;
+  }
+  const parts = [];
+  if (live.health_label) parts.push(`sağlık ${live.health_label.toLocaleLowerCase("tr")}`);
+  if (live.wait_label) parts.push(`bekleme ${live.wait_label.toLocaleLowerCase("tr")}`);
+  if (Number.isInteger(live.online_models) && Number.isInteger(live.total_models)) {
+    parts.push(`${live.online_models}/${live.total_models} model açık`);
+  }
+  let text = parts.length ? `EVREN şu an: ${parts.join(" · ")}.` : "";
+  const alternative = calmerAlternative(models);
+  if (alternative) {
+    const selected = liveOf(models.find((model) => model.id === state.selectedModelId));
+    const why = selected?.online === false ? "şu an kapalı" : "şu an yoğun";
+    text += ` Seçili model ${why}; ${alternative.id} şu an ${liveOf(alternative).load_label.toLocaleLowerCase("tr")}.`;
+  }
+  line.textContent = text.trim();
+  box.hidden = !line.textContent;
+  box.title = "Bilgiler EVREN’in herkese açık sayfasından okunur. TuranX Code’un EVREN ile resmî bir bağı yoktur.";
+}
+
+export async function refreshLiveStatus() {
+  try {
+    const res = await api("/api/live-status");
+    state.live = res.status === "ok" ? res : null;
+  } catch (_) {
+    state.live = null;
+  }
+  if (state.app?.models?.length) renderModels();
+  else renderLiveStatus();
+  scheduleLiveRefresh();
+  return state.live;
+}
+
+// Model ekranı açık ve pencere görünürken arada bir yenilenir; sunucu yanıtı zaten 90 sn önbellekte tutar.
+function scheduleLiveRefresh() {
+  clearTimeout(liveTimer);
+  liveTimer = setTimeout(() => {
+    if (state.step === 5 && !document.hidden) refreshLiveStatus();
+    else scheduleLiveRefresh();
+  }, LIVE_REFRESH_MS);
 }
 
 function modelCard(model, models, recommended) {
@@ -173,6 +258,8 @@ function modelCard(model, models, recommended) {
     badges.append(make("span", "badge badge-peak", model.peak_multiplier > 1
       ? `Yoğun saat ${fmt.credit.format(model.peak_multiplier)}×` : "Yoğun saat"));
   }
+  badges.append(...liveBadges(model));
+  if (liveOf(model)?.online === false) card.classList.add("is-offline");
   const title = make("strong", "model-title", model.id);
   if (recommended) {
     const tag = make("span", "badge badge-pick", "Bu iş için önerilen");
@@ -239,6 +326,7 @@ export function renderModels(models = state.app?.models || []) {
   $("modelTaskWarning").hidden = !task?.warning;
   $("modelList").replaceChildren(...filtered.map((model) => modelCard(model, models, model.id === pick)));
   updateModelSelection();
+  renderLiveStatus(models);
 }
 
 export function updateModelCatalog(models) {
@@ -253,6 +341,7 @@ export function updateModelCatalog(models) {
   $("launchModel").hidden = !choices.length;
   renderModelFilters(models);
   renderModels(models);
+  if (models.length && !state.live) refreshLiveStatus();
 }
 
 export async function loadStartupModels() {

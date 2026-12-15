@@ -92,6 +92,21 @@ def reveal_key(server: "EvrenUiServer", payload: dict) -> Response:
         server.key_auth_lock.release()
 
 
+@router.post("/api/delete-key")
+def delete_key(server: "EvrenUiServer", payload: dict) -> Response:
+    """Kayıtlı EVREN anahtarını bu bilgisayardan (kasa, şifreli dosya, okuyucu betik) kaldırır."""
+    if payload.get("confirm") is not True:
+        return error("Anahtarı kaldırmak için onay gerekir.")
+    server.pending_key = None
+    try:
+        keystore.delete_key(server.info)
+    except OSError:
+        return error("Anahtar kaldırılamadı. Uygulamayı kapatıp tekrar deneyin.")
+    if keystore.read_key(server.info):
+        return error("Anahtarın bir kopyası kasada kaldı. İşletim sistemi kasasını kontrol edin.")
+    return 200, {"status": "ok"}
+
+
 @router.post("/api/clipboard")
 def clipboard(server: "EvrenUiServer", payload: dict) -> Response:
     return 200, {"text": dialogs.read_clipboard(server.info)}

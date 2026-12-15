@@ -56,7 +56,7 @@ def get_key():
     key = key or os.environ.get("EVREN_API_KEY")
     if not key:
         raise RuntimeError(
-            "EVREN key not found. Run Evren Code wizard to store it securely, "
+            "EVREN key not found. Run the TuranX Code setup wizard to store it securely, "
             "add service evren_llm / username api_key to OS keyring, or set EVREN_API_KEY."
         )
     return key

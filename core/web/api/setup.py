@@ -29,7 +29,7 @@ def start_install(server: "EvrenUiServer", payload: dict) -> Response:
         log("EVREN becerisi ve bilgisayardaki ortak beceriler eşitleniyor...")
         report = server.ecosystem_report(force_sync=True)
         if report.imported_skills:
-            log(f"{len(report.imported_skills)} mevcut beceri TuranX Code'a bağlandı.")
+            log(f"{len(report.imported_skills)} mevcut beceri TuranX Code’a bağlandı.")
         log(f"Toplam aktif beceri sayısı: {len(report.all_claude_skills)}")
         progress(100, "Kurulum tamamlandı")
         return {

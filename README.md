@@ -23,14 +23,14 @@ Linux’ta PyGObject ve WebKitGTK varsa uygulama yerel pencere açar. Bu bileşe
 ## Neler yapabilirsiniz?
 
 - **Model ve oturum seçin.** EVREN kataloğundan Claude Code’un araç çağrılarını destekleyen bir sohbet modeli seçin. **Plan** inceleme ve planlama içindir. **Onaylı** modda Claude Code izin isteyen işlemleri sorabilir. **Tam yetki** bu izin sorularını atlar. [Claude Code izin belgeleri](https://code.claude.com/docs/en/permissions)
-- **Kotayı takip edin.** Uygulama hesap ve model limitlerini gösterir. Cinnamon’da saatin yanındaki gösterge kalan günlük kotayı sayı ve yüzde olarak gösterir. Açılır menüde seçili model, sıfırlanmaya kalan süre ve yerel Claude Code kullanımı görünür. Göstergeyi kurmak için `~/.local/bin/evren-code` başlatıcısı mevcutken `evren-code --install-panel` çalıştırın.
+- **Kotayı takip edin.** Uygulama hesap ve model limitlerini gösterir. Cinnamon’da saatin yanındaki gösterge kalan günlük kotayı sayı ve yüzde olarak gösterir. Açılır menüde seçili model, sıfırlanmaya kalan süre ve yerel Claude Code kullanımı görünür. Göstergeyi kurmak için `~/.local/bin/turanx-code` başlatıcısı mevcutken `turanx-code --install-panel` çalıştırın.
 - **Sohbetleri yedekleyin.** Claude Code oturum kayıtlarını kendi seçtiğiniz klasöre AES-256 şifreli ZIP olarak aktarın. Yerel kullanım istatistikleri bu kayıtlardan hesaplanır. Faturalama ve hesap geçmişi EVREN üzerinden yönetilir.
 
 ## Otomatik güncellemeler
 
 TuranX Code, GitHub sürümlerini arka planda denetler. Yeni bir paket bulunduğunda indirme başlar. Uygulama paketin boyutunu ve SHA-256 özetini doğrulayıp kurulumu tamamlar. İndirme başladığında ve kurulum bittiğinde masaüstü bildirimi gösterilir. Yeni sürüm, TuranX Code’u bir sonraki açışınızda devreye girer. Kurulum artıkları ve kullanımdan çıkan eski otomatik kurulumlar temizlenir.
 
-**Evren Code’dan geçiş.** Projenin yeni adı TuranX Code. v2.3.3 ve sonraki dağıtım paketleri otomatik güncellenebilir. Daha eski sürümlerden geçmek için güncel paketi bir kez kurun. Mevcut ayarların ve otomatik güncellemelerin çalışması için `evren-code` başlatıcısı ve paketlerin teknik dosya adları korunur. Git geliştirme kopyalarında otomatik güncelleme kapalıdır.
+**Evren Code’dan geçiş.** Projenin yeni adı TuranX Code. v2.3.3 ve sonraki dağıtım paketleri otomatik güncellenebilir. Daha eski sürümlerden geçmek için güncel paketi bir kez kurun. Windows’ta uygulama dosyası artık `TuranXCode.exe` adını taşır. Eski `EvrenCode.exe` kurulumları ilk açılışta yeni ada kendiliğinden geçer ve kısayollar güncellenir. Mevcut ayarların kaybolmaması için ayar ve kurulum klasörleri (`EvrenCode`, `evren-code`) korunur. Linux ve macOS’ta başlatıcının yeni adı `turanx-code`; eski `evren-code` komutu yeni komuta yönlendiren bir köprü olarak kalır, menü ve masaüstü kısayolları “TuranX Code” adına geçer. Git geliştirme kopyalarında otomatik güncelleme kapalıdır.
 
 ## Bağlantı ve gizlilik
 

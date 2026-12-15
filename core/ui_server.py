@@ -16,7 +16,7 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
-from . import ai_ecosystem, bootstrap, claude_setup, error_log, evren_api, keystore, updates
+from . import ai_ecosystem, bootstrap, claude_setup, error_log, evren_api, keystore, platform_stats, updates
 from . import platform_info as pi
 from .platform_info import PlatformInfo, resource_path
 from .web import api as _api  # noqa: F401  (uç noktaları kaydeder)
@@ -244,6 +244,12 @@ class EvrenUiServer:
             if key and self.load_models(key):
                 return 200, {"status": "ok", "models": self.public_models()}
             return 200, {"status": "error", "message": "EVREN model listesi alınamadı."}
+        if route == "/api/live-status":
+            status = platform_stats.live_status()
+            return 200, {"status": "ok", **status} if status else {"status": "unavailable"}
+        if route == "/api/earning-rules":
+            rules = platform_stats.earning_rules()
+            return 200, {"status": "ok", "rules": rules} if rules else {"status": "unavailable"}
         if route == "/api/update-info":
             return 200, self.updater.status
         if route.startswith("/api/job/"):

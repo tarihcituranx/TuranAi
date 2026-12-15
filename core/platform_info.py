@@ -10,7 +10,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 APP_NAME = "TuranX Code"
+# Klasör adı: ayarlar, anahtar ve sürümler bu adla durduğu için korunur.
 EXE_STEM = "EvrenCode"
+# Windows uygulama dosyasının adı (v2.9.0 öncesinde EvrenCode.exe idi).
+EXE_NAME = "TuranXCode"
 
 
 @dataclass(frozen=True)
@@ -23,7 +26,7 @@ class PlatformInfo:
     home: Path
     config_dir: Path                # settings.json, read_key.ps1, key.dpapi burada
     cache_dir: Path
-    install_dir: Path               # EvrenCode.exe kalıcı kopya dizini
+    install_dir: Path               # TuranXCode.exe kalıcı kopya dizini
     claude_dirs: tuple[Path, ...]   # claude ikilisinin bulunabileceği ek dizinler
     powershell_exe: Path | None = None
     system_build: str = ""
@@ -34,7 +37,12 @@ class PlatformInfo:
 
     @property
     def installed_exe(self) -> Path:
-        return self.install_dir / (f"{EXE_STEM}.exe" if self.key == "windows" else "evren-code")
+        return self.install_dir / (f"{EXE_NAME}.exe" if self.key == "windows" else "evren-code")
+
+    @property
+    def legacy_installed_exe(self) -> Path | None:
+        """Eski adla (EvrenCode.exe) kurulmuş Windows kopyası; geçişte kaldırılır."""
+        return self.install_dir / f"{EXE_STEM}.exe" if self.key == "windows" else None
 
     @property
     def claude_platform(self) -> str | None:

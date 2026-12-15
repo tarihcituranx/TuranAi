@@ -283,6 +283,39 @@ def _windows_shortcut_command(info: PlatformInfo, target_exe: Path, *, preserve_
     return [_ps_exe(info), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", ps_lnk]
 
 
+def migrate_legacy_exe(info: PlatformInfo) -> bool:
+    """EvrenCode.exe adıyla kurulmuş kopyayı TuranXCode.exe'ye taşır.
+
+    Yeni kopya yoksa çalışan uygulama yeni adla yerleştirilir ve kısayollar ona çevrilir.
+    Eski dosya çalışırken silinemez; o durumda sonraki açılışta yeniden denenir.
+    Kısayollar bu çağrıda güncellendiyse True döner.
+    """
+    legacy = info.legacy_installed_exe
+    if info.key != "windows" or not getattr(sys, "frozen", False) or legacy is None or not legacy.is_file():
+        return False
+    target = info.installed_exe
+    moved = False
+    if not target.is_file():
+        temp = target.with_name(target.name + ".tmp")
+        try:
+            shutil.copy2(Path(sys.executable).resolve(), temp)
+            os.replace(temp, target)
+        except OSError:
+            temp.unlink(missing_ok=True)
+            return False
+        subprocess.Popen(
+            _windows_shortcut_command(info, target),
+            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            creationflags=no_window_flags(),
+        )
+        moved = True
+    try:
+        legacy.unlink()
+    except OSError:
+        pass
+    return moved
+
+
 def refresh_windows_shortcuts(info: PlatformInfo) -> None:
     if info.key == "windows" and getattr(sys, "frozen", False) and info.installed_exe.is_file():
         subprocess.Popen(
@@ -326,12 +359,6 @@ def install_claude(
     if progress:
         progress(100, "Kurulum tamamlandı")
     return found
-
-
-def install_skill(info: PlatformInfo) -> Path:
-    """Geriye dönük uyumluluk sarmalayıcısı (`ai_ecosystem.sync_skills` ile tüm ekosistemi eşitler)."""
-    report = ai_ecosystem.sync_skills(info)
-    return report.claude_skill_dir / "evren-llm-api"
 
 
 def prepare_claude_onboarding(info: PlatformInfo, workdir: Path) -> Path:

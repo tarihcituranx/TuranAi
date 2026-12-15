@@ -2,7 +2,7 @@
 
 | KVKK Aydınlatma Metni Sürüm Bilgisi | Değer |
 | :--- | :--- |
-| **KVKK Metin Sürümü** | `v2.4.0` |
+| **KVKK Metin Sürümü** | `v2.5.0` |
 | **İlk Yayın Tarihi** | `08 Aralık 2026` (`08.12.2026`) |
 | **Son Güncelleme Tarihi** | `15 Aralık 2026` (`15.12.2026`) |
 | **Açık Kaynak Proje Deposu** | `https://github.com/tarihcituranx/TuranAi` |
@@ -81,7 +81,7 @@ Bu tablo cihazda yapılan işlemleri ve geliştiriciye veri aktarımı olup olma
 TuranX Code çalıştırıldığında, kullanıcının bilgisayarından geliştirici sunucusuna uğramaksızın **doğrudan** aşağıdaki kurum ve kuruluşların sunucularına HTTPS bağlantısı kurulur. Bu kurum ve kuruluşların her biri kendi sistemlerine ulaşan veriler bakımından **KVKK m.3/1-ı uyarınca ayrı ve bağımsız veri sorumlusudur**:
 
 ### 4.1. T.C. Cumhurbaşkanlığı Savunma Sanayii Başkanlığı (SSB) — SSYZ / EVREN Platformu *(Yurt İçi)*
-- **Bağlanılan Sunucular:** `https://evren.ssyz.org.tr` (ve `kimlik.ssb.gov.tr`) ile `https://evren-llmapi.ssyz.org.tr/v1` (`core/evren_api.py` ve `core/claude_setup.py`).
+- **Bağlanılan Sunucular:** `https://evren.ssyz.org.tr` (ve `kimlik.ssb.gov.tr`) ile `https://evren-llmapi.ssyz.org.tr/v1` (`core/evren_api.py` ve `core/claude_setup.py`). Ayrıca EVREN’in kendi sitesinin de kullandığı herkese açık `https://api.ssyz.org.tr/api/v1/public/llm-stats` ve `…/earning-rules` uçlarından platform durumu, model yoğunluğu/hızı ve CR kazanma kuralları okunur (`core/platform_stats.py`). Bu isteklere API anahtarı ya da kişisel veri eklenmez; yalnız bağlantı IP adresi karşı sunucuya görünür. Uygulamada bu bilgilerin yanında EVREN’in resmî sitesine giden kaynak bağlantısı ve TuranX Code’un EVREN ile resmî bağı olmadığı notu gösterilir.
 - **İletilen Veriler:** Kullanıcının kendi ürettiği EVREN API anahtarı (`X-API-Key` / `Authorization`), kullanım şartları sürüm kabulü (`POST /v1/terms/accept`), model ve kota sorguları (`/v1/models`, `/v1/quota`), Claude Code oturumunda asistana gönderilen tüm sohbet/kod istemleri (`/v1/messages`, `/v1/chat/completions`), çalışma klasöründe asistanın okumasına izin verilen dosya içerikleri ve bağlantı IP adresi.
 - **EVREN Tarafındaki Veri İşleme ve KVKK Mekanizması:** EVREN'in resmi *EVREN LLM Gateway — Kullanım Şartları ve Kabul Edilebilir Kullanım Politikası* (`GET /v1/terms/text`, Madde 2–4) uyarınca; istem ve yanıt verileri Türkiye içerisindeki egemen sunucularda 6698 sayılı KVKK kapsamında işlenmekte, içerik güvenliği (`content_guard`, `content_policy`), kredi muhasebesi (`CR`), organizasyon rızası (`llm_corpus_consent`) ve kullanıcı unutulma/silme hakkı (`llm_privacy_tombstone`) mekanizmaları bizzat EVREN / SSB altyapısı tarafından yürütülmektedir. TuranX Code, kullanım şartlarını kullanıcı adına gizlice onaylamaz; metni canlı çekip kullanıcıya okutarak açık onayla iletir.
 - **İlgili Resmi Metinler:**
@@ -158,6 +158,7 @@ Başvuru, talebe konu veriler ve her veri için geçerli işleme şartları bak�
 
 | KVKK Sürümü | Yayın / Güncelleme Tarihi | Değişiklik Özeti |
 | :--- | :--- | :--- |
+| `v2.5.0` | `15.12.2026` | EVREN’in herkese açık durum ve CR kazanma kuralları uçlarına (`api.ssyz.org.tr`, anahtarsız) yapılan okuma istekleri açıklandı. |
 | `v2.4.0` | `15.12.2026` | İsteğe bağlı yerel hata kaydı ve kullanıcının kendi göndereceği GitHub hata bildirimi, cihaz içinde hesaplanan kullanım özeti açıklandı. |
 | `v2.3.0` | `15.12.2026` | İsteğe bağlı ağ testi (IPinfo, Google, Cloudflare bağlantıları), yerel tercih ve model kataloğu önbelleği, API anahtarının yalnız bellekte kısa süreli tutulması açıklandı. |
 | `v2.2.2` | `15.12.2026` | Saklama ve imha koşulları, içerik bildirimlerine ilişkin hukuki sebep ve GitHub güncelleme bağlantısı açıklandı. |

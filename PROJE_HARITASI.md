@@ -56,7 +56,9 @@ Bir düğmeye basıldığında olanlar:
 | `core/error_log.py` | İsteğe bağlı yerel hata kaydı; kişisel bilgileri temizler, kendiliğinden göndermez |
 | `core/panel_status.py` | Panel göstergesi için kota ve yerel kullanım özeti |
 | `core/system_tray.py` | Cinnamon paneli kurulumu, Windows/macOS sistem tepsisi |
-| `core/updates.py` | Otomatik güncelleme (boyut ve SHA-256 denetimli) |
+| `core/platform_stats.py` | EVREN’in herkese açık durumu (sağlık, bekleme, model yoğunluğu/hızı) ve CR kazanma kuralları; `api.ssyz.org.tr`, anahtarsız, önbellekli |
+| `core/launchers.py` | Linux/macOS başlatıcılarını `evren-code` adından `turanx-code` adına taşır (menü ve masaüstü kısayolları dâhil) |
+| `core/updates.py` | Otomatik güncelleme (3 saatte bir, boyut ve SHA-256 denetimli); Windows exe adı `TuranXCode.exe`, eski `EvrenCode` adı yalnız geçiş için |
 | `core/history_backup.py` | Şifreli sohbet yedeği |
 
 ## Arayüz
@@ -99,7 +101,7 @@ Güvenlik kuralı (CSP) satır içi `style=""` ve `<script>` kabul etmez. Görü
 ### Diğer
 
 - `ui/fonts/onest.woff2`: Türkçe karakterleri içeren yazı tipi alt kümesi (OFL lisansı `OFL-Onest.txt`).
-- `ui/cinnamon-status/`: Linux Mint Cinnamon panel göstergesi. Veriyi `evren-code --panel-status` komutundan ve `~/.config/evren-code/panel-status.json` dosyasından alır.
+- `ui/cinnamon-status/`: Linux Mint Cinnamon panel göstergesi. Veriyi `turanx-code --panel-status` komutundan ve `~/.config/evren-code/panel-status.json` dosyasından alır.
 - `payload/`: Kurulumda Claude Code'a eklenen EVREN becerisi.
 
 ## Testler

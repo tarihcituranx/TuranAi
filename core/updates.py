@@ -29,8 +29,11 @@ RELEASES = f"https://github.com/{REPOSITORY}/releases"
 _VERSION = re.compile(r"v?(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\Z")
 _ASSET_HOSTS = {"github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com"}
 _SOURCE_ASSET = "evren-code-source.zip"
-_WINDOWS_ASSET = "EvrenCode-windows-x64.exe"
-_CHECK_INTERVAL = 6 * 60 * 60
+_WINDOWS_ASSET = "TuranXCode-windows-x64.exe"
+# Eski sürümlerin güncelleyicisi bu adı arar; yayımlarda ikinci kopya olarak durur.
+_LEGACY_WINDOWS_ASSET = "EvrenCode-windows-x64.exe"
+# Uygulama, tepsi simgesi ya da panel açıkken yeni sürüm bu aralıkla kendiliğinden denetlenir.
+_CHECK_INTERVAL = 3 * 60 * 60
 _RETRY_INTERVAL = 30 * 60
 _LOG = logging.getLogger(__name__)
 
@@ -154,7 +157,11 @@ def _versions_dir(info: PlatformInfo, asset: str) -> Path:
 
 
 def _entrypoint(directory: Path, asset: str) -> Path:
-    return directory / (_WINDOWS_ASSET if asset == _WINDOWS_ASSET else "main.py")
+    if asset != _WINDOWS_ASSET:
+        return directory / "main.py"
+    current, legacy = directory / _WINDOWS_ASSET, directory / _LEGACY_WINDOWS_ASSET
+    # Eski güncelleyicinin indirdiği sürüm klasörleri eski dosya adını taşır.
+    return legacy if not current.exists() and legacy.is_file() else current
 
 
 def _prepared_version(versions: Path, asset: str) -> tuple[str, Path] | None:
