@@ -88,20 +88,20 @@ def install_tools(server: "EvrenUiServer", payload: dict) -> Response:
         cli_id = payload.get("cli_id") or ""
         chosen = next((c for c in clis if c.id == cli_id and c.installed), None)
         if not chosen:
-            return error("Seçilen AI CLI aracı sistemde bulunamadı.")
+            return error("Seçilen yapay zekâ aracı bu bilgisayarda bulunamadı.")
         bootstrap.launch_external_ai_bootstrap(info, chosen, workdir, md_path)
-        return 200, {"status": "launched", "message": f"{chosen.name} ortam kurulum göreviyle yeni pencerede açıldı."}
+        return 200, {"status": "launched", "message": f"{chosen.name} yeni bir pencerede açıldı ve eksik araçları kuruyor."}
 
     claude_bin = pi.find_claude(info)
     if not claude_bin:
         return error("Önce Claude Code kurulum adımını tamamlayın.")
     model = server.pick_model(payload.get("model_id"))
     if not model:
-        return error("Önce API anahtarınızı doğrulayıp bir model seçin.")
+        return error("Önce EVREN anahtarınızı ekleyip bir model seçin.")
     claude_setup.launch(
         info, claude_bin, claude_setup.build_settings(info, model), workdir,
         f"TuranX Code — Ortam Kurulumu ({model['id']})",
         initial_prompt=bootstrap.build_evren_bootstrap_prompt(md_path),
         synced_skills=report.all_claude_skills,
     )
-    return 200, {"status": "launched", "message": "TuranX Code ortam kurulum göreviyle yeni pencerede açıldı."}
+    return 200, {"status": "launched", "message": "Claude Code yeni bir pencerede açıldı ve eksik araçları kuruyor."}

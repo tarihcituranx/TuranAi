@@ -26,7 +26,7 @@ def _saved(server: "EvrenUiServer", key: str, models: list[dict]) -> Response:
 def verify_key(server: "EvrenUiServer", payload: dict) -> Response:
     key = keystore.clean_key(str(payload.get("key") or "")[:4096])
     if not key:
-        return error("Lütfen önce kopyaladığınız anahtarı kutuya yapıştırın.")
+        return error("Önce anahtarı kutuya yapıştırın.")
     if not keystore.looks_like_key(key):
         return error(f"Bu metin bir EVREN anahtarına benzemiyor. Anahtar '{keystore.KEY_PREFIX}' ile başlamalıdır.")
 
@@ -79,7 +79,7 @@ def reveal_key(server: "EvrenUiServer", payload: dict) -> Response:
         try:
             verified = platform_auth.verify_password(server.info.key, password)
         except platform_auth.AuthenticationUnavailable:
-            return error("Bu oturumda işletim sistemi parolası doğrulanamıyor.")
+            return error("Bu bilgisayarda parola denetimi yapılamıyor.")
         if not verified:
             server.key_auth_retry_at = time.monotonic() + _REVEAL_RETRY_DELAY
             return error("İşletim sistemi parolası doğrulanamadı.")

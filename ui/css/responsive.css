@@ -1,0 +1,134 @@
+/* Her ekran boyutu için son ayarlar. Bu dosya en son yüklenir.
+ *
+ * - Geniş ekranda içerik ortalanır, alt çubuk içerikle aynı hizada kalır.
+ * - Kota kartı kendi genişliğine bakar: dar kalınca sütunları alt alta dizer.
+ * - Kısa pencerede (küçük dizüstü, %150 ölçek) boşluklar sıkışır.
+ */
+
+.panel {
+  --column: 680px;
+}
+
+#step-5 {
+  --column: 960px;
+}
+
+.panel-body,
+#step-5 .panel-body {
+  max-width: var(--column);
+  margin-inline: auto;
+}
+
+.panel-footer {
+  padding-inline: max(34px, calc((100% - var(--column)) / 2 + 34px));
+}
+
+/* Kota kartı */
+.quota-panel {
+  container-type: inline-size;
+}
+
+@container (max-width: 600px) {
+  .quota-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .quota-account {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    grid-template-columns: repeat(2, minmax(0, max-content));
+    column-gap: 24px;
+    align-items: start;
+  }
+
+  .quota-account > div:last-child {
+    display: grid;
+    gap: 2px;
+  }
+
+  .quota-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .quota-details section + section {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}
+
+@container (max-width: 380px) {
+  .quota-account {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Alt çubuk: model seçimi hiçbir genişlikte ezilmez. */
+.launch-footer {
+  grid-template-columns: minmax(220px, 1fr) auto;
+}
+
+.launch-footer-actions {
+  flex-wrap: nowrap;
+}
+
+.launch-footer-actions .btn {
+  white-space: nowrap;
+}
+
+@media (max-width: 980px) {
+  .launch-footer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .launch-footer-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .launch-footer-actions .btn-primary {
+    margin-left: auto;
+  }
+}
+
+/* Kısa pencereler */
+@media (max-height: 720px) {
+  .panel-body {
+    padding-top: 18px;
+  }
+
+  .stage-title {
+    font-size: var(--fs-xl);
+    margin-bottom: 4px;
+  }
+
+  .panel-footer {
+    padding-top: 10px;
+    padding-bottom: 12px;
+  }
+}
+
+/* Bölümler arasında nefes payı */
+.launch-model-heading,
+.workdir-block {
+  margin-top: 28px;
+}
+
+/* Uzun pencereler (Hakkında gibi) ekrana sığar, Kapat düğmesi hep görünür. */
+.key-dialog {
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.key-dialog .key-dialog-actions {
+  position: sticky;
+  bottom: -24px;
+  margin: 16px -24px -24px;
+  padding: 12px 24px 16px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+
+.about-dialog {
+  width: min(520px, calc(100vw - 32px));
+}

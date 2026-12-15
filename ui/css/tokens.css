@@ -1,0 +1,196 @@
+/* ==========================================================================
+   Tasarım değişkenleri ve temel kurallar
+   Renk, yazı ölçeği, köşe ve boşluk değerleri yalnız burada tanımlanır.
+   ========================================================================== */
+
+/* Onest, SIL Open Font License 1.1 (fonts/OFL-Onest.txt). Uygulamaya gömülü
+   olduğu için Windows, macOS ve Linux'ta aynı görünür. */
+@font-face {
+  font-family: "Onest";
+  src: url("/fonts/onest.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* Gece gökyüzü yüzeyleri: en derinden en öne */
+  --cosmos-canvas: #070B16;
+  --cosmos-rail: #0A1022;
+  --surface: #0F1730;
+  --surface-raised: #152043;
+  --surface-selected: #1A2B5C;
+  --line: #233259;
+  --line-strong: #3A5394;
+
+  /* Logodan gelen iki imza rengi */
+  --cyan: #3EE0F5;
+  --cyan-hover: #7DEBFA;
+  --cyan-ink: #04121F;
+  --cyan-soft: rgba(62, 224, 245, 0.12);
+  --iris: #A68BFF;
+  --iris-soft: rgba(166, 139, 255, 0.14);
+
+  /* Yazı: koyu zeminde en az 7:1 (ana), 4.5:1 (soluk) karşıtlık */
+  --ink: #F2F5FC;
+  --ink-secondary: #C9D3E8;
+  --ink-dim: #9DABC8;
+
+  /* Durum renkleri yalnız durum bildirir */
+  --ok: #4ADE9F;
+  --ok-bg: rgba(74, 222, 159, 0.12);
+  --warn: #F7BD4F;
+  --warn-bg: rgba(247, 189, 79, 0.11);
+  --warn-border: rgba(247, 189, 79, 0.4);
+  --danger: #FF8A8A;
+  --danger-bg: rgba(255, 138, 138, 0.12);
+  --danger-border: rgba(255, 138, 138, 0.42);
+  --focus-ring: 0 0 0 3px rgba(62, 224, 245, 0.38);
+
+  /* Yazı tipleri */
+  --font-sans: "Onest", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "Cascadia Mono", "SF Mono", "JetBrains Mono", "DejaVu Sans Mono", ui-monospace, monospace;
+
+  /* Yazı ölçeği (1.125 oranı, en küçüğü 13 px) */
+  --fs-xs: 13px;
+  --fs-sm: 14px;
+  --fs-body-sm: 15px;
+  --fs-body: 16px;
+  --fs-md: 17px;
+  --fs-lg: 19px;
+  --fs-xl: 22px;
+  --fs-2xl: 28px;
+
+  /* Köşeler: küçük öğe < denetim < panel */
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-lg: 16px;
+  --r-pill: 999px;
+
+  /* Boşluk ölçeği */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--cosmos-canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  font-optical-sizing: auto;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+  user-select: none;
+}
+
+h1, h2, h3, h4 {
+  text-wrap: balance;
+  letter-spacing: -0.01em;
+}
+
+p, li, dd {
+  text-wrap: pretty;
+}
+
+input, textarea, pre, .terms-scroll, .status-val, .log-view, .selectable {
+  user-select: text;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+::selection {
+  background: rgba(62, 224, 245, 0.32);
+  color: var(--ink);
+}
+
+/* İnce ve her sistemde aynı görünen kaydırma çubukları */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border: 3px solid transparent;
+  border-radius: var(--r-pill);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.app-shell {
+  display: grid;
+  grid-template-columns: 256px 1fr;
+  height: 100vh;
+  width: 100vw;
+}
+
+.u-mt-1 {
+  margin-top: var(--space-1);
+}
+
+.text-ok {
+  color: var(--ok);
+}
+
+.text-warn {
+  color: var(--warn);
+}
+
+.doc-meta {
+  font-size: var(--fs-xs);
+  color: var(--ink-secondary);
+  margin-top: 2px;
+}
+
+.guide-steps.is-muted {
+  font-size: var(--fs-sm);
+  color: var(--ink-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

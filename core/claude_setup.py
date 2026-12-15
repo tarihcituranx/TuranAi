@@ -593,14 +593,14 @@ def installed_claude_version(info: PlatformInfo, claude: Path | None) -> str | N
 def doctor(info: PlatformInfo) -> list[tuple[bool, str]]:
     """Kurulum sağlık kontrolü."""
     res: list[tuple[bool, str]] = []
-    res.append((info.is_64bit_os, f"64-bit işletim sistemi ({info.label}, {info.native_arch})"))
+    res.append((info.is_64bit_os, f"64 bit işletim sistemi ({info.label}, {info.native_arch})"))
     c = find_claude(info)
     res.append((bool(c), f"Claude Code: {c or 'bulunamadı'}"))
-    res.append(((info.config_dir / "settings.json").is_file(), "EVREN geçit ayar dosyası"))
-    res.append((keystore.read_key(info) is not None, "Kayıtlı API anahtarı okunabiliyor"))
+    res.append(((info.config_dir / "settings.json").is_file(), "EVREN bağlantı ayarları yerinde"))
+    res.append((keystore.read_key(info) is not None, "Kayıtlı EVREN anahtarı okunuyor"))
     skill_ok = (ai_ecosystem.claude_skill_dir(info) / "evren-llm-api" / "SKILL.md").is_file()
-    res.append((skill_ok, "evren-llm-api becerisi kurulu"))
+    res.append((skill_ok, "EVREN becerisi (evren-llm-api) kurulu"))
     if info.key == "windows":
         gb = pi.find_git_bash(info)
-        res.append((True, f"Kabuk modu: {'Git Bash (' + str(gb) + ')' if gb else 'Yerleşik Windows PowerShell'}"))
+        res.append((True, f"Kabuk modu: {'Git Bash (' + str(gb) + ')' if gb else 'Windows PowerShell'}"))
     return res

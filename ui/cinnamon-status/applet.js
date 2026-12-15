@@ -13,15 +13,16 @@ const NUMBER = new Intl.NumberFormat("tr-TR");
 const COMPACT = new Intl.NumberFormat("tr-TR", { notation: "compact", maximumFractionDigits: 1 });
 const CLOCK = new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit" });
 const DATE_TIME = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-const METER_TRACK = [0.23, 0.30, 0.40];
+// Masaüstü uygulamasıyla aynı renkler: camgöbeği, kehribar, mercan.
+const METER_TRACK = [0.16, 0.21, 0.33];
 const METER_COLORS = {
-    normal: [0.35, 0.76, 0.94],
-    low: [0.96, 0.73, 0.39],
-    critical: [0.96, 0.49, 0.54],
+    normal: [0.24, 0.88, 0.96],
+    low: [0.97, 0.74, 0.31],
+    critical: [1.0, 0.54, 0.54],
 };
 
 function tokens(value) {
-    return Number.isFinite(value) && value >= 0 ? `${NUMBER.format(value)} token` : "—";
+    return Number.isFinite(value) && value >= 0 ? `${NUMBER.format(value)} token` : "Bilgi yok";
 }
 
 function quotaRatio(remaining, limit) {
@@ -38,8 +39,8 @@ function percent(ratio) {
 
 function resetTime(value, now = Date.now()) {
     const time = Date.parse(value);
-    if (!Number.isFinite(time)) return "—";
-    if (time <= now) return "Yenileme bekleniyor";
+    if (!Number.isFinite(time)) return "Bilgi yok";
+    if (time <= now) return "Şimdi yenileniyor";
     const minutes = Math.ceil((time - now) / 60000);
     if (minutes < 60) return `${minutes} dk sonra`;
     if (minutes < 1440) {
@@ -104,6 +105,7 @@ class EvrenStatus extends Applet.TextIconApplet {
         super(orientation, height, instance);
         this.status = {};
         this.ratio = null;
+        this.lastAttempt = 0;
         this.set_applet_icon_path(GLib.build_filenamev([metadata.path, "icon.png"]));
         this.set_show_label_in_vertical_panels(false);
 
@@ -112,28 +114,31 @@ class EvrenStatus extends Applet.TextIconApplet {
         this.manager.addMenu(this.menu);
 
         const summary = this.addSection(this.menu, "evren-panel-summary");
-        this.quotaHint = metric(summary, "Günlük kota");
+        const heading = label("evren-panel-title");
+        heading.text = "EVREN günlük kotası";
+        summary.add(heading);
+        this.quotaHint = metric(summary, "Kalan");
         this.remaining = label("evren-panel-remaining");
         summary.add(this.remaining);
         this.quotaMeter = meter("evren-panel-quota-meter", () => this.ratio);
         summary.add(this.quotaMeter);
-        this.limit = metric(summary, "Toplam limit");
-        this.reset = metric(summary, "Sıfırlanma");
+        this.limit = metric(summary, "Günlük sınır");
+        this.reset = metric(summary, "Yenilenme");
 
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         const details = this.addSection(this.menu, "evren-panel-details");
-        this.model = metric(details, "Seçili model");
+        this.model = metric(details, "Model");
         this.model.add_style_class_name("evren-panel-model");
-        this.context = metric(details, "Bağlam sınırı");
+        this.context = metric(details, "Bağlam");
 
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         const usage = this.addSection(this.menu, "evren-panel-details");
         const usageTitle = label("evren-panel-section-title");
-        usageTitle.text = "Yerel Claude Code kullanımı";
+        usageTitle.text = "Bu bilgisayardaki kullanım";
         usage.add(usageTitle);
         this.usage = {};
         for (const [key, title] of Object.entries(SHORT_PERIODS)) this.usage[key] = metric(usage, title);
-        const other = new PopupMenu.PopupSubMenuMenuItem("Diğer dönemler");
+        const other = new PopupMenu.PopupSubMenuMenuItem("Hafta, ay ve yıl");
         this.menu.addMenuItem(other);
         const periods = this.addSection(other.menu, "evren-panel-periods");
         for (const [key, title] of Object.entries(OTHER_PERIODS)) this.usage[key] = metric(periods, title);
@@ -142,7 +147,7 @@ class EvrenStatus extends Applet.TextIconApplet {
         const footer = this.addSection(this.menu, "evren-panel-footer");
         this.feedback = label("evren-panel-secondary");
         footer.add(this.feedback);
-        this.menu.addAction("Kotayı yenile", () => this.refresh());
+        this.menu.addAction("Şimdi yenile", () => this.refresh());
         this.menu.addAction("TuranX Code’u aç", () => {
             try {
                 Gio.Subprocess.new([LAUNCHER], Gio.SubprocessFlags.NONE);
@@ -209,21 +214,24 @@ class EvrenStatus extends Applet.TextIconApplet {
             APP_NAME,
             `Günlük kalan: ${tokens(remaining)}${share ? ` (${share})` : ""}`,
             s.model ? `Model: ${s.model}` : "",
-            checked ? `Son sorgu: ${checked}` : "",
+            checked ? `Son bakış: ${checked}` : "",
         ].filter(Boolean);
         this.set_applet_tooltip(tooltip.join("\n"));
 
         this.quotaHint.text = share ? `${share} kaldı` : "";
+        for (const level of ["low", "critical"]) this.remaining.remove_style_class_name(`evren-panel-${level}`);
+        if (this.ratio !== null && this.ratio <= 0.1) this.remaining.add_style_class_name("evren-panel-critical");
+        else if (this.ratio !== null && this.ratio <= 0.25) this.remaining.add_style_class_name("evren-panel-low");
         this.remaining.text = tokens(remaining);
         this.limit.text = tokens(s.daily_limit_tokens);
         this.reset.text = resetTime(s.daily_reset_at);
-        this.model.text = s.model || "—";
+        this.model.text = s.model || "Seçilmedi";
         this.context.text = tokens(s.context_length);
         for (const [key, value] of Object.entries(this.usage)) value.text = tokens(s.usage?.[key]?.tokens);
-        this.feedback.text = this.running ? "Kota yenileniyor…"
-            : s.has_key === false ? "Kota için TuranX Code’da hesabını bağla."
-            : s.refresh_error ? "Kota yenilenemedi. Son kayıt gösteriliyor."
-            : checked ? `Son sorgu ${checked}` : "Henüz kota bilgisi alınmadı.";
+        this.feedback.text = this.running ? "Yenileniyor…"
+            : s.has_key === false ? "Kotayı görmek için TuranX Code’a EVREN anahtarınızı ekleyin."
+            : s.refresh_error ? "EVREN’e ulaşılamadı. Son bilinen değerler gösteriliyor."
+            : checked ? `Son bakış ${checked}` : "Kota henüz alınmadı.";
     }
 
     refresh() {

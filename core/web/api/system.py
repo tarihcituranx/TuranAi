@@ -59,7 +59,7 @@ def export_history(server: "EvrenUiServer", payload: dict) -> Response:
     except FileNotFoundError as exc:
         if exc.filename is None:
             return error(str(exc))
-        return error("Sohbet kayıtları veya hedef klasör açılırken değişti.")
+        return error("Yedek alınırken sohbet kayıtları ya da klasör değişti. Tekrar deneyin.")
     except (OSError, ValueError):
         return error("Arşiv yazılamadı. Hedef klasörü ve boş alanı kontrol edin.")
     return 200, {"status": "ok", "path": str(archive), "count": count}

@@ -6,7 +6,16 @@
   <meta name="evren-token" content="__EVREN_SESSION_TOKEN__">
   <title>TuranX Code</title>
   <link rel="icon" href="/assets/favicon.ico">
-  <link rel="stylesheet" href="/style.css">
+  <link rel="preload" href="/fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/rail.css">
+  <link rel="stylesheet" href="/css/stage.css">
+  <link rel="stylesheet" href="/css/status.css">
+  <link rel="stylesheet" href="/css/guide.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/buttons.css">
+  <link rel="stylesheet" href="/css/drawers.css">
+  <link rel="stylesheet" href="/css/responsive.css">
 </head>
 <body>
   <div class="app-shell">
@@ -40,7 +49,7 @@
         </li>
         <li class="step-item" data-step="3">
           <span class="step-num">3</span>
-          <span class="step-name">E-Devlet girişi</span>
+          <span class="step-name">e-Devlet girişi</span>
         </li>
         <li class="step-item" data-step="4">
           <span class="step-num">4</span>
@@ -121,7 +130,7 @@
         <div class="panel-body" id="welcomeSystem" hidden>
           <h1 class="stage-title" id="welcomeSystemTitle" tabindex="-1">Bilgisayarınızın kurulum durumu</h1>
           <p class="stage-lead">
-            Sihirbaz bilgisayarınızdaki mevcut araçları kontrol eder ve eksik kurulum adımlarında sizi yönlendirir.
+            Bilgisayarınızda nelerin kurulu olduğuna baktık. Eksik olanları bir sonraki adımda TuranX Code kurar.
           </p>
 
           <div class="status-table" role="region" aria-label="Sistem özeti">
@@ -147,12 +156,12 @@
             </div>
             <div class="status-row">
               <span class="status-key">Gerekenler</span>
-              <span class="status-val">İnternet bağlantısı ve E-Devlet hesabınız</span>
+              <span class="status-val">İnternet bağlantısı ve e-Devlet hesabınız</span>
             </div>
           </div>
 
           <div class="callout callout-danger" id="warn32Bit" hidden>
-            Bu kurulum için desteklenen 64 bit bir işletim sistemi gerekiyor. Bilgisayarınız 32 bit olarak algılandı.
+            Claude Code yalnız 64 bit sistemlerde çalışır. Bu bilgisayar 32 bit görünüyor.
           </div>
 
           <p class="privacy-note">
@@ -170,9 +179,9 @@
       <!-- Adım 2: Kurulum -->
       <section class="panel" id="step-2" hidden>
         <div class="panel-body">
-          <h1 class="stage-title">Asistan bilgisayarınıza hazırlanıyor</h1>
+          <h1 class="stage-title">Claude Code kuruluyor</h1>
           <p class="stage-lead">
-            Bu adım kendiliğinden ilerler. Yönetici şifresi ya da ek ayar gerekmez; lütfen tamamlanana kadar bekleyin.
+            Kurulum kendi kendine ilerler. Yönetici şifresi istemez, sizin bir şey ayarlamanız gerekmez. Bitince Devam et düğmesi açılır.
           </p>
 
           <div class="progress-card">
@@ -181,27 +190,27 @@
               <span class="progress-pct" id="installPctText">0%</span>
             </div>
             <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="installProgressBar">
-              <div class="progress-fill" id="installProgressFill" style="width: 0%"></div>
+              <div class="progress-fill" id="installProgressFill"></div>
             </div>
           </div>
 
           <ul class="milestone-list" id="installMilestones">
             <li class="milestone" id="msClaude">
               <span class="ms-dot"></span>
-              <span>Claude Code motorunun indirilmesi ve doğrulanması</span>
+              <span>Claude Code’u indirip doğrulama</span>
             </li>
             <li class="milestone" id="msSkills">
               <span class="ms-dot"></span>
-              <span>EVREN becerisi ve bilgisayardaki ortak becerilerin bağlanması</span>
+              <span>EVREN becerisini ve bilgisayardaki becerileri bağlama</span>
             </li>
             <li class="milestone" id="msShortcuts">
               <span class="ms-dot"></span>
-              <span>Masaüstü kısayolu ve sistem yolunun hazırlanması</span>
+              <span>Masaüstü kısayolunu oluşturma</span>
             </li>
           </ul>
 
           <details class="log-Accordion" id="installLogDetails">
-            <summary>Ayrıntılı kurulum günlüğünü göster</summary>
+            <summary>Kurulum kayıtlarını göster</summary>
             <pre class="log-view" id="installLogBox"></pre>
           </details>
 
@@ -217,15 +226,15 @@
       <!-- Adım 3: E-Devlet -->
       <section class="panel" id="step-3" hidden>
         <div class="panel-body">
-          <h1 class="stage-title">EVREN hesabınıza E-Devlet ile giriş yapın</h1>
+          <h1 class="stage-title">EVREN’e e-Devlet ile giriş yapın</h1>
           <p class="stage-lead">
-            Kendi EVREN hesabınızla bağlanmak için tarayıcınızda resmî EVREN sayfasına giriş yapın.
+            Anahtar almak için önce tarayıcınızda EVREN hesabınıza girmeniz gerekiyor.
           </p>
 
           <ol class="guide-steps">
             <li>Aşağıdaki <strong>EVREN sayfasını tarayıcıda aç</strong> düğmesine tıklayın.</li>
-            <li>Açılan sayfada <strong>E-Devlet ile giriş</strong> seçeneğini seçip kimliğinizi doğrulayın.</li>
-            <li>EVREN ana sayfasına giriş yapmış olarak döndüğünüzde bu pencereye gelip devam edin.</li>
+            <li>Açılan sayfada <strong>e-Devlet ile giriş</strong>’i seçip kimliğinizi doğrulayın.</li>
+            <li>EVREN ana sayfası açılınca bu pencereye dönüp devam edin.</li>
           </ol>
 
           <div class="action-block">
@@ -233,7 +242,7 @@
           </div>
 
           <p class="privacy-note">
-            E-Devlet şifrenizi bu programa yazmanız gerekmez ve hiçbir aşamada istenmez. Giriş yalnızca kendi internet tarayıcınızda yapılır.
+            TuranX Code e-Devlet şifrenizi hiçbir zaman sormaz. Girişi yalnız kendi tarayıcınızda yaparsınız.
           </p>
         </div>
 
@@ -246,18 +255,18 @@
       <!-- Adım 4: Bağlantı Anahtarı -->
       <section class="panel" id="step-4" hidden>
         <div class="panel-body">
-          <h1 class="stage-title">Bağlantı anahtarınızı oluşturup yapıştırın</h1>
+          <h1 class="stage-title">EVREN anahtarınızı ekleyin</h1>
           <p class="stage-lead">
-            Anahtar, bilgisayarınızdaki asistanın sizin EVREN hesabınıza güvenle bağlanmasını sağlayan özel koddur.
+            TuranX Code, EVREN hesabınızı bu anahtarla kullanır. Anahtarı EVREN’deki anahtar sayfasından alırsınız.
           </p>
 
           <ol class="guide-steps compact">
-            <li><strong>Anahtar sayfasını aç</strong> düğmesine basın ve yeni bir API anahtarı oluşturun.</li>
-            <li>Ekranda beliren <code>evren_llm_...</code> kodunu kopyalayıp aşağıdaki kutuya yapıştırın.</li>
+            <li><strong>Anahtar sayfasını aç</strong> düğmesine basıp yeni bir API anahtarı oluşturun.</li>
+            <li><code>evren_llm_</code> ile başlayan kodu kopyalayıp aşağıdaki kutuya yapıştırın.</li>
           </ol>
 
           <div class="callout callout-warn">
-            <strong>Önemli:</strong> Oluşturduğunuz anahtar sitede yalnızca <strong>bir kez</strong> gösterilir. Kopyalamadan sayfayı kapatırsanız sorun değil; yeni bir anahtar üretebilirsiniz.
+            <strong>Dikkat:</strong> EVREN anahtarı yalnız <strong>bir kez</strong> gösterir. Kopyalamadan kapattıysanız yenisini oluşturmanız yeterli.
           </div>
 
           <div class="key-toolbar">
@@ -272,9 +281,9 @@
           </div>
 
           <p class="callout callout-privacy" id="keyPrivacy">
-            <strong>Anahtarınız yalnızca kendi bilgisayarınızda saklanır.</strong>
-            TuranX Code geliştiricisi Turan Kaya anahtarınızı görmez, almaz veya saklamaz.
-            Uygulama anahtarı kimlik doğrulaması için doğrudan EVREN hizmetine gönderir.
+            <strong>Anahtarınız yalnız bu bilgisayarda saklanır.</strong>
+            Geliştirici Turan Kaya anahtarınızı görmez ve almaz.
+            TuranX Code anahtarı yalnız EVREN’e, doğrulama için gönderir.
           </p>
 
           <div class="inline-feedback" id="keyFeedback" hidden></div>
@@ -293,10 +302,7 @@
             <div>
               <h1 class="stage-title">TuranX Code kullanıma hazır</h1>
               <p class="stage-lead">
-                Bir model seçip çalışma klasörünüzde TuranX Code’u başlatın.
-              </p>
-              <p class="stage-hint">
-                <strong>Nereden bakacağım?</strong> Hesap kotası kartındaki <strong>Ayrıntılar</strong> düğmesiyle kalan krediyi, günlük token penceresini ve model limitlerini açabilirsiniz. Pencere darsa alttaki <strong>Ayrıntılar için büyüt</strong> düğmesi tüm seçenekleri geniş görünüme taşır.
+                Model ve çalışma klasörünü seçip başlatın.
               </p>
             </div>
           </div>
@@ -374,18 +380,18 @@
                   </details>
                   <details>
                     <summary>Token nedir?</summary>
-                    <p>Token, modelin işlediği en küçük metin parçasıdır. Gönderdiğin istek (giriş) ve aldığın yanıt (çıkış) tokenları hem modelin bağlam penceresini hem de günlük token kotasını tüketir. Model kartındaki “varsayılan çıktı” değeri, tek yanıtta üretilebilecek en yüksek token sayısıdır.</p>
+                    <p>Token, modelin işlediği en küçük metin parçasıdır. Gönderdiğiniz istek (girdi) ve aldığınız yanıt (çıktı) tokenları hem modelin bağlam penceresini hem de günlük token kotasını tüketir. Model kartındaki “varsayılan çıktı” değeri, tek yanıtta üretilebilecek en yüksek token sayısıdır.</p>
                   </details>
                   <details>
                     <summary>Günlük kalan token nedir?</summary>
-                    <p>Günlük yenileme saatine kadar kullanabileceğin token kotasıdır. Sayaç sıfırlandığında kota yeniden dolar; “Günlük yenileme” altındaki canlı sayaç yenilenmeye kalan süreyi gösterir.</p>
+                    <p>Günlük yenileme saatine kadar kullanabileceğiniz token miktarıdır. Sayaç sıfırlandığında kota yeniden dolar; “Günlük yenileme” altındaki canlı sayaç yenilenmeye kalan süreyi gösterir.</p>
                   </details>
                   <details>
                     <summary>Kalan kredi (CR) nedir?</summary>
-                    <p>Hesabında harcanabilir kredi bakiyesidir. Her istek, modelin token ücretine ve varsa yoğun saat çarpanına göre CR düşürür. Model ve fiyat bilgileri EVREN platformunda listelenir.</p>
+                    <p>Hesabınızda harcanabilecek kredidir. Her istek, modelin token ücretine ve varsa yoğun saat çarpanına göre CR düşürür. Model ve fiyat bilgileri EVREN platformunda listelenir.</p>
                   </details>
                   <details>
-                    <summary>Ayrılmış kredi (held CR) nedir?</summary>
+                    <summary>Ayrılmış kredi nedir?</summary>
                     <p>Devam eden bir istek için geçici olarak kilitlenen kredidir. İstek tamamlanınca gerçek maliyete göre mahsup edilir; bu yüzden anlık olarak bakiyeden düşmüş gibi görünebilir.</p>
                   </details>
                   <details>
@@ -394,14 +400,14 @@
                   </details>
                   <details>
                     <summary>Eşzamanlı istek ve adil paylaşım nedir?</summary>
-                    <p>Eşzamanlı istek, aynı anda açabileceğin istek sayısıdır. Adil paylaşım ise yoğun saatlerde kaynakların kullanıcılar arasında dengeli dağıtılmasını sağlar.</p>
+                    <p>Eşzamanlı istek, aynı anda gönderebileceğiniz istek sayısıdır. Adil paylaşım ise yoğun saatlerde kaynakların kullanıcılar arasında dengeli dağıtılmasını sağlar.</p>
                   </details>
                   <details>
                     <summary>Yoğun saat çarpanı nedir?</summary>
                     <p>Yoğun saatlerde normal model ücretinin katı uygulanır. Örneğin 2× tarifede normalde 1 CR tutan istek 2 CR tutar. Güncel oranlar ve kurallar EVREN platformu tarafından belirlenir.</p>
                   </details>
                 </div>
-                <p class="quota-faq-note">Güncel kredi oranları, başlangıç miktarları ve kota limitleri EVREN platformu kurallarına göre değişebilir. Ayrıntılar için <a href="https://evren.ssyz.org.tr/llm/models" target="_blank" rel="noopener noreferrer">EVREN model ve fiyat sayfasına</a> bakabilirsin.</p>
+                <p class="quota-faq-note">Güncel kredi oranları, başlangıç miktarları ve kota limitleri EVREN platformu kurallarına göre değişebilir. Ayrıntılar için <a href="https://evren.ssyz.org.tr/llm/models" target="_blank" rel="noopener noreferrer">EVREN model ve fiyat sayfasına</a> bakabilirsiniz.</p>
               </section>
             </div>
             <p class="quota-status" id="quotaStatus" role="status" hidden></p>
@@ -410,21 +416,21 @@
           <fieldset class="launch-permissions">
             <legend>Oturum izinleri</legend>
             <p class="permission-scope">
-              TuranX Code, Claude Code’u MCP üzerinden çalıştırmaz. Bilgisayarınızdaki resmî <strong>Claude Code</strong> CLI’sini bir ayar dosyasıyla <strong>EVREN API</strong> adresine yönlendirip başlatır: yanıtları seçtiğiniz EVREN modeli üretir; komutlar, terminal arayüzü ve izin bayrakları Claude Code’e aittir. Anthropic’in resmî modelleri kullanılmaz. Aşağıdaki seçim, bu oturumun dosya ve komut işlemleri için ne kadar onay isteyeceğini belirler.
+              TuranX Code, bilgisayarınızdaki resmî <strong>Claude Code</strong>’u <strong>EVREN</strong>’e bağlayarak açar. Yanıtları seçtiğiniz EVREN modeli yazar, Anthropic’in modelleri kullanılmaz. Claude Code dosya değiştirmeden ve komut çalıştırmadan önce sizden ne kadar onay istesin?
             </p>
             <div class="permission-options">
               <label class="permission-option">
                 <input type="radio" name="launchPermission" value="plan">
                 <span class="permission-option-body">
                   <span class="permission-name">Plan</span>
-                  <span class="permission-tag">Yalnızca inceler</span>
+                  <span class="permission-tag">Yalnız okur</span>
                 </span>
               </label>
               <label class="permission-option">
                 <input type="radio" name="launchPermission" value="manual" checked>
                 <span class="permission-option-body">
                   <span class="permission-name">Onaylı</span>
-                  <span class="permission-tag">Her adımda izin</span>
+                  <span class="permission-tag">Her işte sorar</span>
                 </span>
               </label>
               <label class="permission-option">
@@ -436,13 +442,13 @@
               </label>
             </div>
             <label class="permission-remember"><input type="checkbox" id="rememberPermission" checked> Seçimimi hatırla</label>
-            <p id="permissionSummary" class="permission-summary" role="status">Claude Code dosya düzenlemeleri, komutlar ve terminal işlemleri için izin ister; her adımı siz onaylarsınız. Günlük kullanım için önerilen mod budur, ancak onay istemleri işi yavaşlatabilir.</p>
+            <p id="permissionSummary" class="permission-summary" role="status">Claude Code her dosya değişikliğinden ve komuttan önce size sorar. Günlük kullanım için bunu öneriyoruz.</p>
           </fieldset>
 
           <div class="field-label-row launch-model-heading">
             <div>
               <h2 class="model-heading" id="modelHeading">Modeller</h2>
-              <p class="model-scope">Claude Code dosya okuyup yazabilen ve araç çağrısı yapabilen modellerle çalışır. Bu yetenekleri desteklemeyen modeller (örneğin yalnızca sohbet, görsel veya OCR için olanlar) bu istemcide kullanılamaz; onları Claude Code dışında EVREN arayüzünde veya API ile değerlendirebilirsiniz. Ayrıntı için EVREN resmî model sayfasını inceleyin.</p>
+              <p class="model-scope">Listede yalnız araç çağırabilen, yani Claude Code’la çalışan modeller var. Sohbet, görsel ya da OCR modellerini EVREN’in kendi sitesinde kullanabilirsiniz.</p>
             </div>
             <div class="key-actions">
               <button type="button" class="btn btn-secondary btn-small" id="btnRevealKey">Anahtarı göster</button>
@@ -474,11 +480,11 @@
           <div class="model-filters" id="modelFilters" role="group" aria-label="Model özellikleri"></div>
           <div class="model-results">
             <p id="modelResultCount" role="status"></p>
-            <button type="button" class="btn btn-ghost btn-small" id="btnClearModelFilters" hidden>Filtreleri temizle</button>
+            <button type="button" class="btn btn-ghost btn-small" id="btnClearModelFilters" hidden>Süzgeçleri temizle</button>
           </div>
           <div class="model-list" id="modelList" role="radiogroup" aria-labelledby="modelHeading"></div>
           <p class="privacy-note">
-            Yoğun saat etiketi, EVREN’in normal model ücretine uyguladığı kredi çarpanını gösterir. Örneğin 2× tarifede normalde 1 CR tutan bir istek 2 CR tutar.
+            “Yoğun saat” etiketi, o saatte ücretin kaç katına çıktığını gösterir. 2× tarifede normalde 1 CR tutan istek 2 CR tutar.
           </p>
           <div class="resource-actions">
             <a class="btn btn-secondary btn-small resource-link" href="https://evren.ssyz.org.tr/llm/models" target="_blank" rel="noopener noreferrer">
@@ -487,7 +493,7 @@
           </div>
 
           <div class="workdir-block">
-            <label class="field-label" for="workdirInput">Çalışma klasörü <span class="field-hint">(asistan bu klasördeki dosyalarla çalışır)</span></label>
+            <label class="field-label" for="workdirInput">Çalışma klasörü <span class="field-hint">(Claude Code bu klasördeki dosyalarla çalışır)</span></label>
             <div class="workdir-row">
               <input type="text" id="workdirInput" class="mono-input" spellcheck="false">
               <button type="button" class="btn btn-secondary btn-small" id="btnPickFolder">Klasör seç</button>
@@ -508,8 +514,8 @@
             </details>
           </div>
           <div class="launch-footer-actions">
-            <button type="button" class="btn btn-ghost btn-small" id="btnOpenExpertFromLaunch">Kodlama araçları ve beceriler</button>
-            <button type="button" class="btn btn-secondary btn-small launch-maximize" id="btnMaximizeDetails">Ayrıntılar için büyüt</button>
+            <button type="button" class="btn btn-ghost btn-small" id="btnOpenExpertFromLaunch">Araçlar ve beceriler</button>
+            <button type="button" class="btn btn-secondary btn-small launch-maximize" id="btnMaximizeDetails">Pencereyi büyüt</button>
             <button type="button" class="btn btn-primary" id="btnLaunchEvren">TuranX Code'u başlat</button>
           </div>
         </footer>
@@ -545,11 +551,11 @@
 
   <dialog class="key-dialog" id="historyBackupDialog" aria-labelledby="historyBackupTitle">
     <h2 id="historyBackupTitle">Şifreli sohbet yedeği</h2>
-    <p class="privacy-note">Bu cihazdaki Claude Code kayıtlarını AES-256 şifreli ZIP olarak kaydet.</p>
+    <p class="privacy-note">Bu bilgisayardaki Claude Code sohbetleri, parolayla şifrelenmiş (AES-256) bir ZIP dosyasına kaydedilir.</p>
     <form id="historyBackupForm" autocomplete="off">
       <label for="historyBackupPassword" class="field-label">Arşiv parolası</label>
       <input type="password" id="historyBackupPassword" class="mono-input" autocomplete="new-password" maxlength="512" required autofocus>
-      <label for="historyBackupConfirm" class="field-label backup-confirm-label">Parolayı tekrar yaz</label>
+      <label for="historyBackupConfirm" class="field-label backup-confirm-label">Parolayı tekrar yazın</label>
       <input type="password" id="historyBackupConfirm" class="mono-input" autocomplete="new-password" maxlength="512" required>
       <p class="inline-feedback" id="historyBackupFeedback" role="status" hidden></p>
       <div class="key-dialog-actions">
@@ -580,8 +586,8 @@
       <li><strong>e-Devlet Kapısı</strong> — Kamu hizmetlerine çevrim içi erişim sağlar.</li>
       <li><strong>Anthropic, PBC</strong> — Claude Code’u geliştiren şirkettir.</li>
     </ul>
-    <h3>Bana ulaşın</h3>
-    <p>Hakkımda daha fazla bilgi almak, projelerimi ve açık kaynak katkılarımı görmek için GitHub hesabımı ziyaret edebilirsiniz.</p>
+    <h3>İletişim</h3>
+    <p>Projelerimi ve açık kaynak katkılarımı GitHub’da görebilirsiniz. Hata bulursanız GitHub’da konu açın.</p>
     <div class="about-links">
       <button type="button" class="btn btn-secondary btn-small about-link" data-open-url="github">
         <img src="/assets/github-mark.png" width="16" height="16" alt=""> GitHub
@@ -627,7 +633,7 @@
   <!-- Çekmece 2: Uzman Modu & Ortam / Skill Yönetimi -->
   <aside class="drawer drawer-wide" id="expertDrawer" role="dialog" aria-modal="true" aria-labelledby="expertTitle" hidden>
     <header class="drawer-header">
-      <h2 id="expertTitle">Uzman modu: Ortak beceriler ve kodlama araçları</h2>
+      <h2 id="expertTitle">Beceriler ve kodlama araçları</h2>
       <button type="button" class="btn-close" id="btnCloseExpert" aria-label="Kapat">✕</button>
     </header>
     <div class="drawer-body">
@@ -635,8 +641,8 @@
       <div class="drawer-section">
         <div class="section-head">
           <div>
-            <h3>Ortak beceri kütüphanesi</h3>
-            <p class="drawer-sub">Bilgisayarınızdaki diğer yapay zekâ araçlarının beceri klasörleri otomatik taranır ve TuranX Code'a bağlanır.</p>
+            <h3>Beceriler</h3>
+            <p class="drawer-sub">Bilgisayarınızdaki öteki yapay zekâ araçlarının becerileri bulunur ve TuranX Code’a bağlanır.</p>
           </div>
           <button type="button" class="btn btn-secondary btn-small" id="btnSyncSkills">Yeniden eşitle</button>
         </div>
@@ -646,20 +652,20 @@
 
       <!-- Bölüm B: Geliştirici Paketleri (Git, Python, Node.js) -->
       <div class="drawer-section">
-        <h3>Kodlama paketleri kurulumu</h3>
+        <h3>Kodlama araçları</h3>
         <p class="drawer-sub">
-          Yazdığınız Python, web ya da Git projelerini bilgisayarınızda çalıştırmak için eksik araçları seçip ister otomatik, ister yapay zekâ asistanına adım adım kurdurabilirsiniz.
+          Python, Node.js ya da Git eksikse buradan kurabilirsiniz. İsterseniz TuranX Code kendisi kurar, isterseniz Claude Code’a kurdurursunuz.
         </p>
 
         <div class="tool-checklist" id="devToolsList"></div>
 
         <div class="bootstrap-actions">
           <button type="button" class="btn btn-primary btn-small" id="btnInstallToolsAuto">Seçilenleri otomatik kur</button>
-          <button type="button" class="btn btn-secondary btn-small" id="btnInstallToolsEvren">TuranX Code açılışında kurdur</button>
+          <button type="button" class="btn btn-secondary btn-small" id="btnInstallToolsEvren">Claude Code’a kurdur</button>
         </div>
 
         <div class="external-cli-box" id="externalCliBox" hidden>
-          <p class="field-label" id="externalCliLabel">Kurulumu başka bir AI aracına ver</p>
+          <p class="field-label" id="externalCliLabel">Başka bir yapay zekâ aracına kurdur</p>
           <div class="workdir-row">
             <details class="choice-menu" id="externalCliSelect">
               <summary class="select-input choice-toggle" id="externalCliToggle" aria-labelledby="externalCliLabel externalCliValue">
@@ -677,7 +683,7 @@
             <span class="progress-pct" id="toolsPctText">0%</span>
           </div>
           <div class="progress-track">
-            <div class="progress-fill" id="toolsProgressFill" style="width: 0%"></div>
+            <div class="progress-fill" id="toolsProgressFill"></div>
           </div>
           <pre class="log-view compact" id="toolsLogBox"></pre>
         </div>
@@ -690,11 +696,11 @@
   <!-- Çekmece 3: Sorun Giderme -->
   <aside class="drawer" id="doctorDrawer" role="dialog" aria-modal="true" aria-labelledby="doctorTitle" hidden>
     <header class="drawer-header">
-      <h2 id="doctorTitle">Sorun giderme kontrolü</h2>
+      <h2 id="doctorTitle">Sorun giderme</h2>
       <button type="button" class="btn-close" id="btnCloseDoctor" aria-label="Kapat">✕</button>
     </header>
     <div class="drawer-body">
-      <p class="drawer-sub">Sistem bileşenlerinin ve EVREN bağlantısının anlık sağlık durumu:</p>
+      <p class="drawer-sub">Kurulumu ve EVREN bağlantısını şimdi denetler.</p>
       <ul class="doctor-list" id="doctorList"></ul>
     </div>
     <footer class="drawer-footer">
@@ -708,7 +714,7 @@
     <header class="drawer-header">
       <div>
         <h2 id="privacyTitle">Gizlilik, KVKK ve kullanım bilgileri</h2>
-        <div style="font-size: 11.5px; color: var(--ink-secondary); margin-top: 2px;">Belge sürümü v2.2.2 · 15.12.2026</div>
+        <div class="doc-meta">Belge sürümü v2.2.2 · 15.12.2026</div>
       </div>
       <button type="button" class="btn-close" id="btnClosePrivacy" aria-label="Kapat">✕</button>
     </header>
@@ -739,7 +745,7 @@
 
       <div class="drawer-section">
         <h3>Bağlanılan üçüncü taraf hizmetleri</h3>
-        <ul class="guide-steps compact" style="font-size: 13px; color: var(--ink-secondary);">
+        <ul class="guide-steps compact is-muted">
           <li><strong>T.C. Cumhurbaşkanlığı Savunma Sanayii Başkanlığı (SSB) — SSYZ / EVREN (<code>evren.ssyz.org.tr</code> &amp; <code>evren-llmapi.ssyz.org.tr</code>):</strong> Anahtar doğrulama, kota, şart onayı (<code>POST /v1/terms/accept</code>) ve tüm yapay zekâ mesajlarınız doğrudan Türkiye'deki EVREN/SSB sunucularına iletilir ve ilgili kurumun KVKK Aydınlatma Metni ile Kullanım Şartlarına tabidir (<code>ssyz@ssb.gov.tr</code>).</li>
           <li><strong>e-Devlet Kapısı (<code>turkiye.gov.tr</code>):</strong> Kurulması ve yönetilmesi T.C. Cumhurbaşkanlığı Siber Güvenlik Başkanlığının, geliştirilmesi ve işletilmesi Türksat Uydu Haberleşme Kablo TV ve İşletme A.Ş.’nin görevidir. Giriş kendi tarayıcınızda yapılır.</li>
           <li><strong>Anthropic, PBC (<code>downloads.claude.ai</code> — ABD):</strong> Kurulumda resmî Claude Code CLI dosyasını indirmek için bağlanılır (KVKK m.9 yurt dışı teknik bağlantı; Anthropic Gizlilik Politikası geçerlidir).</li>
@@ -764,6 +770,6 @@
     </footer>
   </aside>
 
-  <script src="/app.js"></script>
+  <script type="module" src="/js/main.js"></script>
 </body>
 </html>

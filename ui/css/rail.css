@@ -1,0 +1,223 @@
+/* ---------- Sol Ray ---------- */
+.rail {
+  background: var(--cosmos-rail);
+  border-right: 1px solid var(--line);
+  padding: 22px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.rail-identity {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--cosmos-rail);
+}
+
+.independence-notice {
+  margin-top: 14px;
+  padding: 10px 10px 10px 12px;
+  border: 1px solid var(--warn-border);
+  border-left: 3px solid var(--warn);
+  border-radius: var(--r-sm);
+  background: var(--warn-bg);
+}
+
+.independence-notice h2 {
+  margin: 0 0 4px;
+  color: var(--warn);
+  font-size: var(--fs-xs);
+  line-height: 1.35;
+}
+
+.independence-notice p {
+  margin: 0;
+  color: var(--ink-secondary);
+  font-size: var(--fs-xs);
+  line-height: 1.48;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 2px 6px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand-logo-wrap {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--r-sm);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 24px rgba(62, 224, 245, 0.18);
+  flex-shrink: 0;
+}
+
+.brand-logo {
+  display: block;
+  border-radius: var(--r-sm);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-title {
+  font-size: var(--fs-md);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.brand-sub {
+  font-size: var(--fs-xs);
+  color: var(--ink-secondary);
+}
+
+.brand-version {
+  margin-top: 2px;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--ink-dim);
+}
+
+/* Yörünge: adımlar tek bir dikey yörünge çizgisi üzerindeki noktalardır.
+   Tamamlanan bölüm yörüngeyi doldurur, bulunulan adım halkayla parlar. */
+.step-list {
+  --orbit-x: 21px;
+  --orbit-progress: 0;
+  position: relative;
+  list-style: none;
+  margin: var(--space-5) 0 auto;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.step-list::before,
+.step-list::after {
+  content: "";
+  position: absolute;
+  left: var(--orbit-x);
+  top: 22px;
+  bottom: 22px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: var(--r-pill);
+}
+
+.step-list::before {
+  background: var(--line);
+}
+
+.step-list::after {
+  background: linear-gradient(180deg, var(--cyan), var(--iris));
+  transform-origin: top;
+  transform: scaleY(var(--orbit-progress));
+  transition: transform 0.6s var(--ease-out);
+}
+
+.step-item {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 10px 10px 10px 8px;
+  border-radius: var(--r-sm);
+  color: var(--ink-dim);
+  font-size: var(--fs-body-sm);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.step-item.clickable {
+  cursor: pointer;
+}
+
+.step-item.clickable:hover {
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--ink);
+}
+
+.step-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--line-strong);
+  background: var(--cosmos-rail);
+  display: grid;
+  place-items: center;
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  flex-shrink: 0;
+  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.step-item.done .step-num {
+  border-color: var(--cyan);
+  background: var(--cyan);
+  color: var(--cyan-ink);
+}
+
+.step-item.done:not(.active) {
+  color: var(--ink-secondary);
+}
+
+.step-item.active {
+  color: var(--ink);
+  font-weight: 620;
+}
+
+.step-item.active .step-num,
+.step-item.active.done .step-num {
+  border-color: var(--cyan);
+  background: var(--cosmos-rail);
+  color: var(--cyan);
+  box-shadow: 0 0 0 4px var(--cyan-soft), 0 0 18px rgba(62, 224, 245, 0.45);
+}
+
+.rail-footer {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rail-tool-btn {
+  width: 100%;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  color: var(--ink-secondary);
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  text-align: left;
+}
+
+.rail-tool-btn:hover {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.rail-pill {
+  font-size: var(--fs-xs);
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: var(--cyan-soft);
+  color: var(--cyan);
+  font-weight: 600;
+}

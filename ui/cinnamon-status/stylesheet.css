@@ -31,13 +31,27 @@
     margin-bottom: 2px;
 }
 
+.evren-panel-title {
+    font-weight: 700;
+    font-size: 0.93em;
+    margin-bottom: 2px;
+}
+
 .evren-panel-remaining {
     font-size: 1.6em;
     font-weight: 700;
 }
 
+.evren-panel-low {
+    color: #f7bd4f;
+}
+
+.evren-panel-critical {
+    color: #ff8a8a;
+}
+
 .evren-panel-quota-meter {
-    height: 7px;
+    height: 8px;
     margin-top: 2px;
     margin-bottom: 5px;
 }

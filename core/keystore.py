@@ -12,6 +12,8 @@ from __future__ import annotations
 import os
 import shlex
 import subprocess
+import threading
+import time
 from pathlib import Path
 
 from .platform_info import PlatformInfo, no_window_flags
@@ -19,6 +21,18 @@ from .platform_info import PlatformInfo, no_window_flags
 SERVICE = "evren_llm"
 USERNAME = "api_key"
 KEY_PREFIX = "evren_llm_"
+
+# Windows'ta her okuma PowerShell açar (1-2 sn). Bulunan anahtar uygulama açıkken
+# kısa süre bellekte tutulur; kaydetme ve silme bu belleği hemen boşaltır.
+_CACHE_SECONDS = 300
+_cache: dict[str, tuple[float, str]] = {}
+_cache_lock = threading.Lock()
+
+
+def _forget(info: PlatformInfo) -> None:
+    with _cache_lock:
+        _cache.pop(str(info.config_dir), None)
+
 
 PS_UTF8 = (
     "[Console]::InputEncoding = [System.Text.Encoding]::UTF8; "
@@ -91,6 +105,7 @@ def _ps_exe(info: PlatformInfo) -> str:
 
 def save_key(info: PlatformInfo, key: str) -> str:
     """Anahtarı güvenli kasaya yazar; kullanılan yöntemin Türkçe adını döndürür."""
+    _forget(info)
     key = clean_key(key)
     info.config_dir.mkdir(parents=True, exist_ok=True)
 
@@ -144,6 +159,7 @@ def save_key(info: PlatformInfo, key: str) -> str:
 
 
 def delete_key(info: PlatformInfo) -> None:
+    _forget(info)
     for path in (_key_file(info), _reader_script_file(info)):
         try:
             path.unlink(missing_ok=True)
@@ -188,6 +204,19 @@ def helper_command(info: PlatformInfo) -> str:
 
 def read_key(info: PlatformInfo) -> str | None:
     """Uygulamanın ve gömülü `--api` aracının kendi kullanımı için anahtarı okur."""
+    slot = str(info.config_dir)
+    with _cache_lock:
+        hit = _cache.get(slot)
+        if hit and time.monotonic() - hit[0] < _CACHE_SECONDS:
+            return hit[1]
+    key = _read_key_from_store(info)
+    if key:
+        with _cache_lock:
+            _cache[slot] = (time.monotonic(), key)
+    return key
+
+
+def _read_key_from_store(info: PlatformInfo) -> str | None:
     if info.key == "linux":
         f = _key_file(info)
         if f.is_file():

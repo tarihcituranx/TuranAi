@@ -38,6 +38,7 @@ TuranX Code, bilgisayarınızdaki Claude Code CLI’yi bir ayar dosyasıyla EVRE
 
 - [Gizlilik politikası](PRIVACY.md)
 - [KVKK aydınlatma metni](KVKK_AYDINLATMA_METNI.md)
+- [Proje haritası (geliştiriciler için)](PROJE_HARITASI.md)
 - [Kullanım koşulları ve sorumluluk sınırları](KULLANIM_KOSULLARI_VE_SORUMLULUK_REDDI.md)
 - [MIT lisansı ve üçüncü taraf marka notu](LICENSE)
 

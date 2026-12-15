@@ -1,6 +1,6 @@
 {
   "uuid": "evren-status@tarihcituranx",
   "name": "TuranX Code",
-  "description": "EVREN kotası ve yerel Claude Code kullanım istatistikleri",
+  "description": "EVREN kotasını ve bu bilgisayardaki Claude Code kullanımını gösterir",
   "max-instances": 1
 }

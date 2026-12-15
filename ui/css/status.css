@@ -1,0 +1,149 @@
+/* ---------- Durum Tablosu & Kartlar ---------- */
+.status-table {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+}
+
+.status-row {
+  display: grid;
+  grid-template-columns: 155px 1fr;
+  gap: 12px;
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.status-row:last-child {
+  border-bottom: none;
+}
+
+.status-key {
+  color: var(--ink-secondary);
+  font-size: var(--fs-body-sm);
+}
+
+.status-val {
+  color: var(--ink);
+  font-weight: 500;
+  font-size: var(--fs-body-sm);
+}
+
+/* ---------- İlerleme Çubuğu (Tek İmza Vurgusu: Cyan -> Iris) ---------- */
+.progress-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 16px 18px;
+  margin-bottom: 16px;
+}
+
+.progress-card.compact {
+  padding: 12px 14px;
+  margin-top: 12px;
+}
+
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+  gap: 12px;
+}
+
+.progress-stage {
+  font-size: var(--fs-body-sm);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.progress-pct {
+  font-size: var(--fs-body-sm);
+  font-weight: 650;
+  color: var(--cyan);
+}
+
+.progress-track {
+  width: 100%;
+  height: 9px;
+  background: #060D21;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--cyan) 0%, #5B8DEF 58%, var(--iris) 100%);
+  border-radius: var(--r-pill);
+  transition: width 0.25s ease;
+}
+
+.milestone-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.milestone {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-body-sm);
+  color: var(--ink-secondary);
+}
+
+.ms-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--line-strong);
+  flex-shrink: 0;
+}
+
+.milestone.active {
+  color: var(--ink);
+}
+
+.milestone.active .ms-dot {
+  background: var(--cyan);
+  box-shadow: 0 0 8px var(--cyan);
+}
+
+.milestone.done {
+  color: var(--ok);
+}
+
+.milestone.done .ms-dot {
+  background: var(--ok);
+}
+
+.log-Accordion summary {
+  cursor: pointer;
+  color: var(--ink-secondary);
+  font-size: var(--fs-sm);
+  padding: 4px 0;
+}
+
+.log-view {
+  margin: 8px 0 0;
+  padding: 12px;
+  background: #030714;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  color: #CBD5E1;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  max-height: 145px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.log-view.compact {
+  max-height: 110px;
+}

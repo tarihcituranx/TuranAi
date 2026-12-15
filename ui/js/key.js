@@ -1,0 +1,220 @@
+// Adım 4: EVREN anahtarı, kullanım şartları ve kayıtlı anahtarı gösterme.
+
+import { $, api, errorText, showFeedback, state, withBusy } from "./core.js";
+import { closeAllDrawers, onDrawersClosed, openDrawer } from "./drawers.js";
+import { updateModelCatalog } from "./models.js";
+import { renderQuota } from "./quota.js";
+import { setStep } from "./steps.js";
+
+const REVEAL_SECONDS = 30;
+let termsPending = false;
+
+function onKeySaved(res) {
+  termsPending = false;
+  $("apiKeyInput").value = "";
+  if (state.app) {
+    state.app.has_key = true;
+    state.app.models = res.models || [];
+    state.app.ready = true;
+  }
+  showFeedback("keyFeedback", `Anahtar kaydedildi (${res.storage_method}).`);
+  renderQuota({});
+  $("quotaChecked").hidden = true;
+  updateModelCatalog(res.models || []);
+  setStep(5);
+}
+
+async function verifyKey() {
+  const raw = $("apiKeyInput").value.trim();
+  if (!raw) {
+    showFeedback("keyFeedback", "Önce anahtarı kutuya yapıştırın.", true);
+    $("apiKeyInput").focus();
+    return;
+  }
+  await withBusy($("btnVerifyKey"), async () => {
+    showFeedback("keyFeedback", "Anahtar EVREN'de doğrulanıyor…");
+    try {
+      const res = await api("/api/verify-key", "POST", { key: raw });
+      if (res.status === "error") {
+        showFeedback("keyFeedback", res.message, true);
+        return;
+      }
+      if (res.status === "terms_required") {
+        termsPending = true;
+        state.termsVersion = res.terms_version || 1;
+        $("termsContentBox").textContent = res.terms_content || "";
+        $("termsAgreeCheck").checked = false;
+        $("btnAcceptTerms").disabled = true;
+        showFeedback("termsFeedback", "");
+        showFeedback("keyFeedback", "");
+        openDrawer("termsDrawer");
+        return;
+      }
+      onKeySaved(res);
+    } catch (err) {
+      showFeedback("keyFeedback", errorText(err), true);
+    }
+  });
+}
+
+async function acceptTerms() {
+  if (!$("termsAgreeCheck").checked) return;
+  const btn = $("btnAcceptTerms");
+  btn.disabled = true;
+  try {
+    const res = await api("/api/accept-terms", "POST", { version: state.termsVersion, agreed: true });
+    if (res.status !== "ok") {
+      showFeedback("termsFeedback", res.message || "Onay kaydedilemedi.", true);
+      return;
+    }
+    termsPending = false;
+    closeAllDrawers();
+    onKeySaved(res);
+  } catch (err) {
+    showFeedback("termsFeedback", errorText(err), true);
+  } finally {
+    btn.disabled = !$("termsAgreeCheck").checked;
+  }
+}
+
+function bindKeyReveal() {
+  const dialog = $("keyRevealDialog");
+  const form = $("keyRevealForm");
+  const password = $("keyRevealPassword");
+  const key = $("revealedApiKey");
+  const confirm = $("btnConfirmKeyReveal");
+  let request = 0;
+  let hideTimer;
+
+  $("btnRevealKey").addEventListener("click", () => dialog.showModal());
+  $("btnCloseKeyReveal").addEventListener("click", () => dialog.close());
+  $("btnCopyRevealedKey").addEventListener("click", async () => {
+    if (!dialog.open || !key.value) return;
+    const current = request;
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(key.value);
+      copied = true;
+    } catch (_) {
+      if (current !== request || !dialog.open) return;
+      key.focus();
+      key.select();
+      try {
+        copied = document.execCommand("copy");
+      } catch (_) {
+        // Seçili metin klavyeyle kopyalanabilir.
+      }
+    }
+    if (current !== request || !dialog.open) return;
+    const shortcut = state.app?.os_key === "macos" ? "⌘C" : "Ctrl+C";
+    showFeedback("keyRevealFeedback", copied ? "Anahtar panoya kopyalandı." : `Seçili anahtarı ${shortcut} ile kopyalayın.`, !copied);
+  });
+  dialog.addEventListener("close", () => {
+    request++;
+    clearTimeout(hideTimer);
+    form.reset();
+    key.value = "";
+    $("keyAuthFields").hidden = false;
+    $("keyRevealValue").hidden = true;
+    confirm.hidden = false;
+    confirm.disabled = false;
+    showFeedback("keyRevealFeedback", "");
+  });
+  form.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    if (confirm.disabled || confirm.hidden) return;
+    const current = ++request;
+    const body = { password: password.value };
+    password.value = "";
+    confirm.disabled = true;
+    showFeedback("keyRevealFeedback", "Parola doğrulanıyor…");
+    try {
+      const result = await api("/api/reveal-key", "POST", body);
+      if (current !== request || !dialog.open) return;
+      if (result.status !== "ok") {
+        showFeedback("keyRevealFeedback", result.message, true);
+        password.focus();
+        return;
+      }
+      $("keyAuthFields").hidden = true;
+      confirm.hidden = true;
+      key.value = result.key;
+      $("keyRevealValue").hidden = false;
+      key.focus();
+      showFeedback("keyRevealFeedback", `Anahtar ${REVEAL_SECONDS} saniye sonra gizlenir.`);
+      hideTimer = setTimeout(() => dialog.close(), REVEAL_SECONDS * 1000);
+    } catch (_) {
+      if (current === request && dialog.open) {
+        showFeedback("keyRevealFeedback", "Anahtar gösterilemedi. Tekrar deneyin.", true);
+        password.focus();
+      }
+    } finally {
+      body.password = "";
+      if (current === request) confirm.disabled = false;
+    }
+  });
+}
+
+async function pasteKey() {
+  try {
+    const clip = (await navigator.clipboard?.readText?.())?.trim();
+    if (clip) {
+      $("apiKeyInput").value = clip;
+      return;
+    }
+  } catch (_) {
+    // Tarayıcı panoyu vermezse sistem panosuna bakılır.
+  }
+  try {
+    const res = await api("/api/clipboard", "POST", {});
+    if (res.text) {
+      $("apiKeyInput").value = res.text;
+      return;
+    }
+  } catch (_) {
+    // Aşağıdaki mesaj gösterilir.
+  }
+  showFeedback("keyFeedback", "Panoda anahtar bulunamadı. EVREN'deki anahtarı kopyalayıp tekrar deneyin.", true);
+}
+
+export function bindKey() {
+  bindKeyReveal();
+  $("btnPasteKey").addEventListener("click", pasteKey);
+  $("btnToggleKey").addEventListener("click", () => {
+    const input = $("apiKeyInput");
+    if (!input.value && state.app?.has_key) {
+      $("keyRevealDialog").showModal();
+      return;
+    }
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    $("btnToggleKey").textContent = show ? "Gizle" : "Göster";
+    $("btnToggleKey").setAttribute("aria-pressed", String(show));
+  });
+  $("apiKeyInput").addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter") {
+      ev.preventDefault();
+      verifyKey();
+    }
+  });
+  $("btnVerifyKey").addEventListener("click", verifyKey);
+  $("btnBackTo3").addEventListener("click", () => setStep(state.app?.ready ? 5 : 3));
+  $("btnChangeKey").addEventListener("click", () => {
+    setStep(4);
+    $("apiKeyInput").focus();
+  });
+
+  $("termsAgreeCheck").addEventListener("change", (ev) => {
+    $("btnAcceptTerms").disabled = !ev.target.checked;
+  });
+  $("btnAcceptTerms").addEventListener("click", acceptTerms);
+  $("btnCloseTerms").addEventListener("click", () => closeAllDrawers());
+  $("btnCancelTerms").addEventListener("click", () => closeAllDrawers());
+  // Şartlar onaylanmadan kapatılırsa bekleyen anahtar arka planda unutulur.
+  onDrawersClosed(() => {
+    if (!termsPending) return;
+    termsPending = false;
+    api("/api/cancel-terms", "POST", {}).catch(() => {});
+    showFeedback("keyFeedback", "Kullanım şartları onaylanmadığı için anahtar kaydedilmedi.", true);
+  });
+}

@@ -27,7 +27,7 @@ class Router:
     def dispatch(self, server: Any, path: str, payload: dict) -> Response:
         handler = self._post.get(path)
         if handler is None:
-            return 404, {"status": "error", "message": "Bilinmeyen uç nokta"}
+            return 404, {"status": "error", "message": "Bu istek tanınmadı."}
         return handler(server, payload)
 
     @property

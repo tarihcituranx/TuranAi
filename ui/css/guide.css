@@ -1,0 +1,55 @@
+/* ---------- Rehber Adımları & Uyarı Kutuları ---------- */
+.guide-steps {
+  margin: 0 0 18px;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  color: var(--ink);
+}
+
+.guide-steps.compact {
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.action-block {
+  margin: 18px 0;
+}
+
+.privacy-note {
+  font-size: var(--fs-sm);
+  color: var(--ink-secondary);
+  margin: 12px 0 0;
+}
+
+.callout {
+  padding: 12px 14px;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-body-sm);
+  margin: 12px 0;
+}
+
+.callout-warn {
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  color: #FDE68A;
+}
+
+.callout-privacy {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-inline-start: 3px solid var(--cyan);
+  color: var(--ink-secondary);
+  font-size: var(--fs-body-sm);
+}
+
+.callout-privacy strong {
+  color: var(--ink);
+}
+
+.callout-danger {
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  color: #FECACA;
+}

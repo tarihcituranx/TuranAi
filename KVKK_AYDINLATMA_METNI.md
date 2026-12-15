@@ -66,7 +66,7 @@ Bu tablo cihazda yapılan işlemleri ve geliştiriciye veri aktarımı olup olma
 | :--- | :--- | :--- | :--- |
 | **EVREN API anahtarı** | `core/keystore.py` | Windows’ta DPAPI, macOS’ta Anahtar Zinciri, Linux’ta Secret Service kullanılır. Linux’ta güvenli kasa kullanılamazsa anahtar yalnızca hesap sahibinin erişebildiği `0600` izinli yerel dosyada saklanır. | Yok |
 | **Yerel Masaüstü Arayüzü** | `core/ui_server.py` | Sunucu yalnızca `127.0.0.1` adresini dinler. API çağrılarında uygulama açılışında oluşturulan ve oturum boyunca kullanılan yerel oturum belirteci doğrulanır. | Yok |
-| **e-Devlet / SSB Kimlik Girişi** | `core/ui_server.py`, `ui/app.js` | Uygulama kendi içinde e-Devlet penceresi açmaz ve kimlik bilgisi istemez; yalnızca kullanıcının kendi varsayılan internet tarayıcısında `https://evren.ssyz.org.tr/` adresini açar. | **Yoktur (%0)** |
+| **e-Devlet / SSB Kimlik Girişi** | `core/web/api/system.py`, `ui/js/main.js` | Uygulama kendi içinde e-Devlet penceresi açmaz ve kimlik bilgisi istemez; yalnızca kullanıcının kendi varsayılan internet tarayıcısında `https://evren.ssyz.org.tr/` adresini açar. | **Yoktur (%0)** |
 | **İzole Claude Ayarları** | `core/claude_setup.py` | Kullanıcının mevcut `~/.claude/settings.json` dosyasına dokunulmaz; `%APPDATA%\EvrenCode\settings.json` (Unix'te `~/.config/evren-code/settings.json`) dosyası `0600` erişim izniyle yerel diskte üretilir. | **Yoktur (%0)** |
 | **Ortak Beceri ve Araç Tespiti** | `core/ai_ecosystem.py`, `core/bootstrap.py` | Bilgisayardaki `~/.agents/skills`, `~/.codex/skills`, `~/.gemini/config/skills` vb. klasörler ile `Git / Python / Node.js` varlığı yalnızca yerel diskte taranır ve Windows Junction / Unix Symlink ile bağlanır. | **Yoktur (%0)** |
 

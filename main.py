@@ -74,7 +74,7 @@ def main() -> int:
         import webview
         import yaml
 
-        has_ui = all(pi.resource_path(path).is_file() for path in ("ui/index.html", "ui/app.js", "ui/style.css"))
+        has_ui = all(pi.resource_path(path).is_file() for path in ("ui/index.html", "ui/js/main.js", "ui/css/tokens.css", "ui/fonts/onest.woff2"))
         return 0 if has_ui and updates.installed_version() == args[1] else 1
 
     if "--selftest" in args:

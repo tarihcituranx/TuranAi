@@ -1,0 +1,116 @@
+// Küçük pencereler: Sohbet yedeği, Hakkında (güncellemeler), Gizlilik.
+
+import { $, api, openExternal, showFeedback } from "./core.js";
+import { closeAllDrawers, openDrawer } from "./drawers.js";
+
+const UPDATE_TEXT = {
+  waiting: () => "Güncellemeler arka planda denetlenir.",
+  scheduled: () => "Bir sonraki güncelleme denetimi arka planda yapılacak.",
+  checking: () => "Güncellemeler denetleniyor…",
+  installing: (v) => `v${v} arka planda kuruluyor…`,
+  ready: (v) => `v${v} kuruldu. TuranX Code'u yeniden açtığınızda kullanılır.`,
+  unavailable: (v) => `v${v} için doğrulanmış paket henüz yayımlanmadı.`,
+  current: () => "TuranX Code güncel.",
+  disabled: () => "Bu kopyada otomatik güncelleme kapalı.",
+  error: () => "Güncelleme tamamlanamadı. Arka planda yeniden denenecek.",
+};
+
+async function refreshUpdateStatus() {
+  const button = $("btnCheckUpdates");
+  const status = $("updateStatus");
+  status.hidden = false;
+  try {
+    const result = await api("/api/update-info");
+    status.textContent = UPDATE_TEXT[result.status]?.(result.version) || "";
+    button.hidden = result.status === "disabled";
+    button.disabled = ["checking", "installing"].includes(result.status);
+  } catch (_) {
+    status.textContent = "Güncelleme durumu alınamadı.";
+  }
+}
+
+function bindHistoryBackup() {
+  const dialog = $("historyBackupDialog");
+  const form = $("historyBackupForm");
+  const password = $("historyBackupPassword");
+  const confirmation = $("historyBackupConfirm");
+  const save = $("btnSaveHistoryBackup");
+  $("btnOpenHistoryBackup").addEventListener("click", () => dialog.showModal());
+  $("btnCloseHistoryBackup").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("close", () => {
+    form.reset();
+    showFeedback("historyBackupFeedback", "");
+  });
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (save.disabled) return;
+    if (password.value !== confirmation.value) {
+      showFeedback("historyBackupFeedback", "Parolalar aynı değil.", true);
+      confirmation.focus();
+      return;
+    }
+    const body = { password: password.value };
+    form.reset();
+    save.disabled = true;
+    showFeedback("historyBackupFeedback", "Yedeğin kaydedileceği klasörü seçin. Yedek parolayla şifrelenir.");
+    try {
+      const result = await api("/api/export-history", "POST", body);
+      if (!dialog.open) return;
+      if (result.status === "cancelled") {
+        showFeedback("historyBackupFeedback", "");
+      } else if (result.status === "ok") {
+        showFeedback("historyBackupFeedback", `${result.count} sohbet yedeklendi: ${result.path}`);
+      } else {
+        showFeedback("historyBackupFeedback", result.message, true);
+      }
+    } catch (_) {
+      if (dialog.open) showFeedback("historyBackupFeedback", "Yedek oluşturulamadı.", true);
+    } finally {
+      body.password = "";
+      save.disabled = false;
+    }
+  });
+}
+
+function bindAbout() {
+  let poll;
+  const dialog = $("aboutDialog");
+  $("btnOpenAbout").addEventListener("click", () => {
+    dialog.showModal();
+    dialog.scrollTop = 0;
+    refreshUpdateStatus();
+    // Pencere açıkken durum güncel tutulur; kapanınca denetim durur.
+    clearInterval(poll);
+    poll = setInterval(refreshUpdateStatus, 2000);
+  });
+  dialog.addEventListener("close", () => clearInterval(poll));
+  $("btnCloseAbout").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", (event) => {
+    const kind = event.target.closest("button[data-open-url]")?.dataset.openUrl;
+    if (kind) openExternal(kind);
+  });
+  $("btnCheckUpdates").addEventListener("click", async () => {
+    try {
+      await api("/api/check-update", "POST", {});
+      refreshUpdateStatus();
+    } catch (_) {
+      $("updateStatus").textContent = "Güncelleme denetimi başlatılamadı.";
+    }
+  });
+}
+
+function bindPrivacy() {
+  for (const id of ["btnOpenPrivacy", "btnOpenPrivacyInline"]) {
+    $(id).addEventListener("click", () => openDrawer("privacyDrawer"));
+  }
+  for (const id of ["btnClosePrivacy", "btnDismissPrivacy"]) {
+    $(id).addEventListener("click", () => closeAllDrawers());
+  }
+  $("btnOpenGithubPrivacy").addEventListener("click", () => openExternal("github"));
+}
+
+export function bindDialogs() {
+  bindHistoryBackup();
+  bindAbout();
+  bindPrivacy();
+}
