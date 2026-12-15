@@ -529,27 +529,39 @@ def default_workdir(info: PlatformInfo) -> Path:
     return workdir
 
 
-def write_windows_launch_script(
-    info: PlatformInfo,
-    claude: Path,
-    settings: Path,
-    workdir: Path,
-    title: str,
-    initial_prompt: str | None = None,
-    permission_mode: str | None = None,
-) -> Path:
-    """UTF-8 BOM'lu, Türkçe karşılama kutulu ve hata anında kapanmayan PowerShell başlatıcısı üretir."""
-    info.config_dir.mkdir(parents=True, exist_ok=True)
-    if permission_mode is not None and permission_mode not in PERMISSION_MODES:
-        raise ValueError("Geçersiz izin modu.")
-    script = info.config_dir / (f"launch_session_{permission_mode}.ps1" if permission_mode else "launch_session.ps1")
-
-    q = keystore.ps_single_quote
+def _claude_args(settings: Path, permission_mode: str | None, initial_prompt: str | None) -> list[str]:
     args = ["--settings", str(settings)]
     if permission_mode:
         args.extend(["--permission-mode", permission_mode])
     if initial_prompt:
         args.append(initial_prompt)
+    return args
+
+
+def _windows_session_script(
+    info: PlatformInfo,
+    argv: list[str],
+    workdir: Path,
+    title: str,
+    script: Path,
+    *,
+    tool_name: str,
+    exit_hint: str,
+    key_env: str | None = None,
+    env: dict[str, str] | None = None,
+) -> Path:
+    """UTF-8 BOM'lu, Türkçe karşılama kutulu ve hata anında kapanmayan PowerShell başlatıcısı üretir."""
+    info.config_dir.mkdir(parents=True, exist_ok=True)
+    q = keystore.ps_single_quote
+    key_lines = ""
+    if key_env:
+        # Anahtar yalnız bu oturumun ortamına, güvenli kasadan okunarak konur; diske yazılmaz.
+        reader = " ".join(q(part) for part in keystore.helper_argv(info))
+        key_lines = (
+            f"$env:{key_env} = ((& {reader}) | Out-String).Trim()\n"
+            f"if (-not $env:{key_env}) {{ Write-Host '  [!] EVREN anahtarı okunamadı. TuranX Code’da anahtarınızı yeniden ekleyin.' -ForegroundColor Yellow }}\n"
+        )
+    env_lines = "".join(f"$env:{name} = {q(value)}\n" for name, value in (env or {}).items())
     ps_body = (
         "$ErrorActionPreference = 'Continue'\n"
         "try { chcp.com 65001 > $null } catch {}\n"
@@ -560,25 +572,119 @@ def write_windows_launch_script(
         f"Set-Location -LiteralPath {q(str(workdir))}\n"
         # EVREN anahtarının önüne geçebilecek kimlik değişkenleri bu oturumdan kaldırılır.
         + "".join(f"Remove-Item Env:{name} -ErrorAction SilentlyContinue\n" for name in COMPETING_AUTH_VARS)
+        + key_lines
+        + env_lines
         + "Clear-Host\n"
         "Write-Host '  ============================================================' -ForegroundColor DarkCyan\n"
         f"Write-Host ('   ' + {q(title)}) -ForegroundColor Cyan\n"
         "Write-Host '   Ne yapmak istediğinizi Türkçe yazıp Enter tuşuna basın.' -ForegroundColor Gray\n"
-        "Write-Host '   Oturumu kapatmak için /exit yazın.' -ForegroundColor DarkGray\n"
+        f"Write-Host {q('   Oturumu kapatmak için ' + exit_hint + '.')} -ForegroundColor DarkGray\n"
         "Write-Host '  ============================================================' -ForegroundColor DarkCyan\n"
         "Write-Host ''\n"
-        f"$claudeArgs = @({', '.join(q(arg) for arg in args)})\n"
-        f"& {q(str(claude))} @claudeArgs\n"
+        f"$toolArgs = @({', '.join(q(arg) for arg in argv[1:])})\n"
+        f"& {q(argv[0])} @toolArgs\n"
         "$code = $LASTEXITCODE\n"
         "if ($code -ne 0) {\n"
         "    Write-Host ''\n"
-        "    Write-Host \"  [!] Claude Code beklenmedik biçimde kapandı (kod: $code).\" -ForegroundColor Yellow\n"
+        f"    Write-Host \"  [!] {tool_name} beklenmedik biçimde kapandı (kod: $code).\" -ForegroundColor Yellow\n"
         "    Write-Host '  İnternet bağlantınızı ya da TuranX Code penceresindeki Sorun giderme bölümünü kontrol edin.' -ForegroundColor Gray\n"
         "    [void](Read-Host '  Pencereyi kapatmak için Enter tuşuna basın')\n"
         "}\n"
     )
     script.write_text(ps_body, encoding="utf-8-sig")
     return script
+
+
+def write_windows_launch_script(
+    info: PlatformInfo,
+    claude: Path,
+    settings: Path,
+    workdir: Path,
+    title: str,
+    initial_prompt: str | None = None,
+    permission_mode: str | None = None,
+) -> Path:
+    """Claude Code için PowerShell başlatıcısı."""
+    if permission_mode is not None and permission_mode not in PERMISSION_MODES:
+        raise ValueError("Geçersiz izin modu.")
+    script = info.config_dir / (f"launch_session_{permission_mode}.ps1" if permission_mode else "launch_session.ps1")
+    return _windows_session_script(
+        info, [str(claude), *_claude_args(settings, permission_mode, initial_prompt)], workdir, title, script,
+        tool_name="Claude Code", exit_hint="/exit yazın",
+    )
+
+
+def open_session(
+    info: PlatformInfo,
+    argv: list[str],
+    workdir: Path,
+    title: str,
+    script_stem: str,
+    *,
+    tool_name: str,
+    exit_hint: str,
+    key_env: str | None = None,
+    env: dict[str, str] | None = None,
+) -> None:
+    """Komutu yeni bir terminal penceresinde açar (Windows, macOS, Linux).
+
+    `key_env` verilirse EVREN anahtarı güvenli kasadan okunup yalnız bu oturumun ortamına konur.
+    `env` oturuma eklenecek öteki değişkenlerdir. EVREN anahtarının önüne geçebilecek kimlik
+    değişkenleri her durumda kaldırılır.
+    """
+    workdir.mkdir(parents=True, exist_ok=True)
+    info.config_dir.mkdir(parents=True, exist_ok=True)
+    if info.key == "windows":
+        script = _windows_session_script(
+            info, argv, workdir, title, info.config_dir / f"{script_stem}.ps1",
+            tool_name=tool_name, exit_hint=exit_hint, key_env=key_env, env=env,
+        )
+        ps = _ps_exe(info)
+        wt = shutil.which("wt.exe")
+        if wt:
+            subprocess.Popen(
+                [wt, "-d", str(workdir), "--title", title, ps, "-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)],
+                cwd=str(workdir),
+            )
+        else:
+            creation = getattr(subprocess, "CREATE_NEW_CONSOLE", 0)
+            subprocess.Popen(
+                [ps, "-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)],
+                cwd=str(workdir),
+                creationflags=creation,
+            )
+        return
+
+    # EVREN anahtarının önüne geçebilecek kimlik değişkenleri bu oturumdan kaldırılır.
+    prefix = ["env"] + [part for name in COMPETING_AUTH_VARS for part in ("-u", name)]
+    prefix += [f"{name}={value}" for name, value in (env or {}).items()]
+    cmd = " ".join(shlex.quote(a) for a in prefix + argv)
+    key_part = ""
+    if key_env:
+        # Anahtar yalnız bu oturumun ortamına, güvenli kasadan okunarak konur; diske yazılmaz.
+        key_part = (
+            f"export {key_env}=\"$({keystore.helper_command(info)})\"; "
+            f"[ -n \"${key_env}\" ] || echo 'EVREN anahtarı okunamadı. TuranX Code’da anahtarınızı yeniden ekleyin.'; "
+        )
+    shell_line = (
+        f"cd {shlex.quote(str(workdir))} && "
+        f"printf '\\033[36m=== %s ===\\033[0m\\nNe yapmak istediğinizi Türkçe yazıp Enter tuşuna basın.\\n\\n' {shlex.quote(title)} && "
+        f"{key_part}{cmd}; rc=$?; if [ $rc -ne 0 ]; then echo ''; echo \"Çıkış kodu: $rc\"; read -r -p 'Kapatmak için Enter...'; fi"
+    )
+
+    if info.key == "macos":
+        mac_sh = info.config_dir / f"{script_stem}.sh"
+        mac_sh.write_text("#!/usr/bin/env bash\n" + shell_line + "\n", encoding="utf-8")
+        os.chmod(mac_sh, 0o700)
+        escaped_path = str(mac_sh).replace("\\", "\\\\").replace('"', '\\"')
+        subprocess.Popen([
+            "osascript",
+            "-e", f'tell application "Terminal" to do script "bash \\"{escaped_path}\\""',
+            "-e", 'tell application "Terminal" to activate',
+        ])
+        return
+
+    terminal.open_bash_line(shell_line, workdir)
 
 
 def launch(
@@ -597,53 +703,11 @@ def launch(
     workdir.mkdir(parents=True, exist_ok=True)
     prepare_claude_onboarding(info, workdir)
     ensure_workspace_guide(workdir, synced_skills)
-
-    if info.key == "windows":
-        script = write_windows_launch_script(info, claude, settings, workdir, title, initial_prompt, permission_mode)
-        ps = _ps_exe(info)
-        wt = shutil.which("wt.exe")
-        if wt:
-            subprocess.Popen(
-                [wt, "-d", str(workdir), "--title", title, ps, "-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)],
-                cwd=str(workdir),
-            )
-        else:
-            creation = getattr(subprocess, "CREATE_NEW_CONSOLE", 0)
-            subprocess.Popen(
-                [ps, "-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)],
-                cwd=str(workdir),
-                creationflags=creation,
-            )
-        return
-
-    args = [str(claude), "--settings", str(settings)]
-    if permission_mode:
-        args.extend(["--permission-mode", permission_mode])
-    if initial_prompt:
-        args.append(initial_prompt)
-    # EVREN anahtarının önüne geçebilecek kimlik değişkenleri bu oturumdan kaldırılır.
-    unset = ["env"] + [part for name in COMPETING_AUTH_VARS for part in ("-u", name)]
-    cmd = " ".join(shlex.quote(a) for a in unset + args)
-    shell_line = (
-        f"cd {shlex.quote(str(workdir))} && "
-        f"printf '\\033[36m=== %s ===\\033[0m\\nNe yapmak istediğinizi Türkçe yazıp Enter tuşuna basın.\\n\\n' {shlex.quote(title)} && "
-        f"{cmd}; rc=$?; if [ $rc -ne 0 ]; then echo ''; echo \"Çıkış kodu: $rc\"; read -r -p 'Kapatmak için Enter...'; fi"
+    stem = f"launch_session_{permission_mode}" if permission_mode else "launch_session"
+    open_session(
+        info, [str(claude), *_claude_args(settings, permission_mode, initial_prompt)], workdir, title, stem,
+        tool_name="Claude Code", exit_hint="/exit yazın",
     )
-
-    if info.key == "macos":
-        mac_sh = info.config_dir / (f"launch_session_{permission_mode}.sh" if permission_mode else "launch_session.sh")
-        info.config_dir.mkdir(parents=True, exist_ok=True)
-        mac_sh.write_text("#!/usr/bin/env bash\n" + shell_line + "\n", encoding="utf-8")
-        os.chmod(mac_sh, 0o700)
-        escaped_path = str(mac_sh).replace("\\", "\\\\").replace('"', '\\"')
-        subprocess.Popen([
-            "osascript",
-            "-e", f'tell application "Terminal" to do script "bash \\"{escaped_path}\\""',
-            "-e", 'tell application "Terminal" to activate',
-        ])
-        return
-
-    terminal.open_bash_line(shell_line, workdir)
 
 
 def installed_claude_version(info: PlatformInfo, claude: Path | None) -> str | None:

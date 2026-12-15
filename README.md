@@ -4,7 +4,7 @@
 
 # TuranX Code
 
-**EVREN hesabınızla Claude Code kullanmanın en kolay yolu.**
+**EVREN hesabınızla yapay zekâ kod asistanı kullanmanın en kolay yolu.**
 Kurulumu yapar, modeli seçtirir, kotanızı gösterir. Komut ezberlemeniz gerekmez.
 
 [![Son sürüm](https://img.shields.io/github/v/release/tarihcituranx/TuranAi?label=son%20s%C3%BCr%C3%BCm&color=3EE0F5)](https://github.com/tarihcituranx/TuranAi/releases/latest)
@@ -74,7 +74,8 @@ Linux’taki 1. ve 2. adımları uygulayın; yalnız ilk satır (`sudo apt …`)
 
 | | |
 | :-- | :-- |
-| 🧠 **Model seçimi** | Claude Code’la çalışan EVREN modelleri listelenir. Ne yapacağınızı seçin (küçük düzeltme, büyük proje, ekran görüntüsü…), uygun model öne çıksın. |
+| 🤖 **Asistan seçimi** | Varsayılan **Claude Code**’dur. Bilgisayarınızda **Codex CLI** ya da **OpenCode** kuruluysa onları da EVREN’e bağlı açabilirsiniz. [Ayrıntılar](#-hangi-asistanla) |
+| 🧠 **Model seçimi** | Kod asistanlarıyla çalışan EVREN modelleri listelenir. Ne yapacağınızı seçin (küçük düzeltme, büyük proje, ekran görüntüsü…), uygun model öne çıksın. |
 | 🚦 **Canlı yoğunluk** | Her modelin o anki yoğunluğu ve hızı görünür. Seçtiğiniz model yoğunsa daha sakin olanı önerilir. *(Bilgiler EVREN’in herkese açık sayfasından okunur.)* |
 | 📊 **Kota ve kredi** | Günlük token hakkınız, kalan krediniz (CR), yoğun saat fiyatı ve **CR’yi nasıl kazanacağınız** tek ekranda. |
 | 📈 **Kullanım özeti** | Bugün, bu hafta, bu ay ve bu yıl hangi modelle ne kadar çalıştığınız. Bilgisayarınızda hesaplanır, hiçbir yere gönderilmez. |
@@ -83,10 +84,29 @@ Linux’taki 1. ve 2. adımları uygulayın; yalnız ilk satır (`sudo apt …`)
 | 🔄 **Otomatik güncelleme** | Yeni sürümler arka planda birkaç saatte bir denetlenir, doğrulanıp kurulur. İsterseniz menüdeki **Güncellemeler** düğmesiyle hemen denetleyin. |
 | 🩺 **Sorun giderme** | İnternet, ağ engelleri ve EVREN bağlantısı tek tıkla test edilir. |
 
+## 🤖 Hangi asistanla?
+
+TuranX Code, Claude Code’u kendisi kurar ve varsayılan olarak onu açar. Başka bir asistanı tercih ediyorsanız, kendiniz kurduktan sonra başlatma ekranındaki **Kod asistanı** bölümünden seçebilirsiniz. Kendi ayar dosyalarınız değişmez ve anahtarınız bu araçların ayarlarına yazılmaz.
+
+| Asistan | Yapımcı | EVREN’e nasıl bağlanır? | Nasıl kurulur? |
+| :-- | :-- | :-- | :-- |
+| **Claude Code** *(varsayılan)* | Anthropic | Anthropic mesaj protokolü (`/v1/messages`) | TuranX Code kurar |
+| **Codex CLI** | OpenAI | Responses API (`/v1/responses`) | [Resmî kurulum sayfası](https://developers.openai.com/codex/cli) |
+| **OpenCode** | açık kaynak | OpenAI uyumlu (`/v1/chat/completions`) | [Resmî kurulum sayfası](https://opencode.ai/docs/) |
+
+**Bu araçları nasıl denedik?** 15 Aralık 2026’da üç aracı da gerçek EVREN anahtarıyla aynı görevle sınadık. Görev şuydu: bir Python dosyası oluştur, çalıştır, sonra düzenleyip yeniden çalıştır. Sonucu her seferinde dosyayı kendimiz çalıştırarak kontrol ettik.
+
+| | deepseek-v4.1-flash | qwen3.8-flash-next | glm-5.3 |
+| :-- | :-: | :-: | :-: |
+| Codex CLI 0.177 | ✅ | ✅ | ✅ |
+| OpenCode 2.5 | ✅ | ✅ | ✅ |
+
+İnceleme modunda OpenCode dosya oluşturmadı, yalnız plan çıkardı; yani izin seçimi gerçekten uygulanıyor. **Aider** aynı testte komut çalıştıramadığı için listeye alınmadı. Süreler EVREN’in o anki yoğunluğuna göre bir ile üç dakika arasında değişti.
+
 ## 🔒 Gizlilik, kısaca
 
 - **Anahtarınız bilgisayarınızdan çıkmaz**; yalnız doğrulama için doğrudan EVREN’e gönderilir. Geliştirici anahtarınızı görmez.
-- Claude Code’a yazdıklarınız **EVREN’in Türkiye’deki sunucularına** gider, Anthropic’e gitmez.
+- Asistana yazdıklarınız **EVREN’in Türkiye’deki sunucularına** gider; Claude Code’da Anthropic’e, Codex CLI’da OpenAI’ye gitmez.
 - Bilgisayarınızda başka bir Anthropic anahtarı ya da Claude aboneliği varsa TuranX Code oturumlarında kullanılmaz; aboneliğinize ve öteki oturumlarınıza dokunulmaz.
 - Model yoğunluğu ve CR kuralları, anahtar gönderilmeden EVREN’in herkese açık sayfasından (`api.ssyz.org.tr`) okunur.
 

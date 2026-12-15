@@ -179,7 +179,7 @@ def test_session_neutralizes_credentials_that_would_outrank_the_evren_key(tmp_pa
     body = script.read_text(encoding="utf-8-sig")
     for name in claude_setup.COMPETING_AUTH_VARS:
         assert f"Remove-Item Env:{name}" in body
-    assert body.index("Remove-Item Env:ANTHROPIC_API_KEY") < body.index("@claudeArgs")
+    assert body.index("Remove-Item Env:ANTHROPIC_API_KEY") < body.index("@toolArgs")
 
 
 def test_unix_launch_runs_claude_without_competing_variables(tmp_path):

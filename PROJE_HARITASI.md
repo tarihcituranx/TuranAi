@@ -36,7 +36,7 @@ Bir düğmeye basıldığında olanlar:
 | `core/web/api/key.py` | Anahtar doğrulama, kullanım şartları, anahtarı gösterme, pano |
 | `core/web/api/session.py` | Oturum başlatma, klasör seçme, tercihler, kota |
 | `core/web/api/setup.py` | Claude Code kurulumu, beceri eşitleme, sorun giderme, araç kurulumu |
-| `core/web/api/system.py` | Güncelleme, pencere büyütme, dış bağlantılar, sohbet yedeği |
+| `core/web/api/system.py` | Güncelleme, dış bağlantılar, sohbet yedeği |
 | `core/web/api/diagnostics.py` | İsteğe bağlı hata kaydı: aç/kapat, liste, temizle, GitHub bildirimi |
 | `core/web/api/usage.py` | Kullanım özeti (yalnız EVREN modelleri) |
 | `core/web/jobs.py` | Uzun işler (kurulum) için iş kaydı ve günlük |
@@ -47,7 +47,8 @@ Bir düğmeye basıldığında olanlar:
 | `core/web/desktop.py` | Masaüstü penceresini açar |
 | `core/evren_api.py` | EVREN API istemcisi (yönlendirme izlemez, anahtar sızmaz) |
 | `core/keystore.py` | Anahtarı işletim sistemi kasasında saklar; okunan anahtar 5 dk bellekte tutulur |
-| `core/claude_setup.py` | Claude Code kurulumu, ayar dosyası, sorun giderme denetimi |
+| `core/claude_setup.py` | Claude Code kurulumu, ayar dosyası, terminalde oturum açma (`open_session`), sorun giderme denetimi |
+| `core/agents.py` | Öteki kod asistanları: Codex CLI (`-c` ile EVREN sağlayıcısı, Responses API) ve OpenCode (oturuma özel `OPENCODE_CONFIG`, `--standalone`); izin eşlemesi |
 | `core/bootstrap.py` | Git, Python, Node.js gibi araçların tespiti ve kurulumu |
 | `core/ai_ecosystem.py` | Bilgisayardaki yapay zekâ araçları ve becerileri |
 | `core/terminal.py` | Linux'ta terminal penceresi açma |
@@ -111,7 +112,7 @@ Güvenlik kuralı (CSP) satır içi `style=""` ve `<script>` kabul etmez. Görü
 - `test_web_security.py`: host/köken denetimi, CSP, yol aşımı, girdi doğrulama, yönlendirmede anahtar sızması
 - `test_keystore_cache.py`: anahtar belleği
 - `test_network_check.py`: ağ testi sonuçlarının sınıflanması, IP gizleme
-- `test_ui_server.py`, `test_claude_setup.py`, `test_core_foundation.py`, `test_ecosystem_bootstrap.py`, `test_local_data.py`
+- `test_ui_server.py`, `test_claude_setup.py`, `test_agents.py`, `test_core_foundation.py`, `test_ecosystem_bootstrap.py`, `test_local_data.py`
 
 ## Sürüm yayımı
 

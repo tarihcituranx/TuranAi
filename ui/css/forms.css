@@ -109,7 +109,8 @@
   min-width: 174px;
 }
 
-.launch-permissions {
+.launch-permissions,
+.launch-agents {
   margin: 16px 0 0;
   padding: 12px 14px 14px;
   border: 1px solid var(--line-strong);
@@ -117,7 +118,8 @@
   background: linear-gradient(180deg, rgba(17, 32, 70, 0.55) 0%, rgba(12, 22, 51, 0.55) 100%);
 }
 
-.launch-permissions legend {
+.launch-permissions legend,
+.launch-agents legend {
   padding: 0 6px;
   color: var(--ink);
   font-size: var(--fs-body-sm);
@@ -222,6 +224,21 @@
   line-height: 1.55;
 }
 
+.permission-option.is-unavailable {
+  cursor: default;
+  opacity: 0.62;
+}
+
+.permission-option.is-unavailable:hover {
+  border-color: var(--line-strong);
+  background: var(--surface);
+}
+
+.permission-option .source-link {
+  align-self: flex-start;
+  margin: 3px 0 0;
+}
+
 .permission-option:focus-within {
   outline: 2px solid var(--cyan);
   outline-offset: 2px;
@@ -240,16 +257,6 @@
 #historyBackupFeedback {
   overflow-wrap: anywhere;
   user-select: text;
-}
-
-.launch-maximize {
-  display: none;
-}
-
-@media (max-width: 840px), (max-height: 690px) {
-  .launch-maximize {
-    display: inline-block;
-  }
 }
 
 .model-heading {

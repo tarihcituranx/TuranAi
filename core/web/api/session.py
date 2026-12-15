@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from ... import claude_setup, evren_api, keystore, panel_status
+from ... import agents, claude_setup, evren_api, keystore, panel_status
 from ... import platform_info as pi
 from .. import dialogs, validate
 from ..routes import Response, error, router
@@ -47,6 +47,11 @@ def launch(server: "EvrenUiServer", payload: dict) -> Response:
     mode = payload.get("permission_mode", "manual")
     if not isinstance(mode, str) or mode not in claude_setup.PERMISSION_MODES:
         return error("Geçerli bir izin modu seçin.")
+    agent_id = payload.get("agent", agents.DEFAULT)
+    if agent_id not in agents.AGENTS:
+        return error("Geçerli bir kod asistanı seçin.")
+    if agent_id != "claude":
+        return _launch_other(server, payload, agent_id, mode)
     claude_bin = pi.find_claude(server.info)
     if not claude_bin:
         return error("Claude Code bulunamadı. Kurulum adımını yeniden çalıştırın.")
@@ -63,12 +68,42 @@ def launch(server: "EvrenUiServer", payload: dict) -> Response:
         f"TuranX Code — {model['id']}", synced_skills=skills.all_claude_skills, permission_mode=mode,
     )
     # Son kullanılan model, klasör ve (hatırla açıksa) izin bir sonraki açılışta geri gelir.
-    remembered = {"model_id": model["id"], "workdir": str(workdir)}
+    remembered = {"model_id": model["id"], "workdir": str(workdir), "agent": "claude"}
     if server.prefs.snapshot().get("remember_permission"):
         remembered["permission_mode"] = mode
     server.prefs.update(**remembered)
     warnings = claude_setup.competing_credentials(server.info)
     return 200, {"status": "ok", "warnings": warnings} if warnings else {"status": "ok"}
+
+
+def _launch_other(server: "EvrenUiServer", payload: dict, agent_id: str, mode: str) -> Response:
+    """Codex CLI ya da OpenCode'u EVREN'e bağlı olarak yeni bir terminalde açar."""
+    agent = agents.AGENTS[agent_id]
+    binary = agents.binaries(server.info)[agent_id]
+    if binary is None:
+        return error(f"{agent.label} bu bilgisayarda bulunamadı. Önce kurun, sonra listeyi yenileyin.")
+    model = server.pick_model(payload.get("model_id"))
+    if not model:
+        return error("Seçilen model bulunamadı. Model listesini yenileyip tekrar seçin.")
+    workdir = validate.workdir(payload.get("workdir"), server.workdir)
+    if workdir is None:
+        return error(INVALID_WORKDIR)
+    server.workdir = workdir
+    title = f"TuranX Code — {agent.label} — {model['id']}"
+    if agent_id == "codex":
+        argv, env = agents.codex_argv(binary, model, mode), None
+    else:
+        config = agents.write_opencode_config(server.info, server.public_models(), model["id"], mode)
+        argv, env = agents.opencode_argv(binary), {"OPENCODE_CONFIG": str(config)}
+    claude_setup.open_session(
+        server.info, argv, workdir, title, f"launch_{agent_id}_{mode}",
+        tool_name=agent.label, exit_hint=agent.exit_hint, key_env=agents.KEY_ENV, env=env,
+    )
+    remembered = {"model_id": model["id"], "workdir": str(workdir), "agent": agent_id}
+    if server.prefs.snapshot().get("remember_permission"):
+        remembered["permission_mode"] = mode
+    server.prefs.update(**remembered)
+    return 200, {"status": "ok"}
 
 
 @router.post("/api/pick-folder")
@@ -93,9 +128,12 @@ def prefs(server: "EvrenUiServer", payload: dict) -> Response:
         return error("Geçerli bir izin modu seçin.")
     if remember is not None and not isinstance(remember, bool):
         return error("Geçersiz hatırlama değeri.")
+    agent = payload.get("agent")
+    if agent is not None and agent not in agents.AGENTS:
+        return error("Geçerli bir kod asistanı seçin.")
     changes = {
         name: value
-        for name, value in (("permission_mode", mode), ("remember_permission", remember), ("model_id", model_id))
+        for name, value in (("permission_mode", mode), ("remember_permission", remember), ("model_id", model_id), ("agent", agent))
         if value is not None
     }
     saved = server.prefs.update(**changes)

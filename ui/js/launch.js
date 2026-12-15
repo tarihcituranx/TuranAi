@@ -1,12 +1,37 @@
-// Adım 5: oturum izni, çalışma klasörü ve Claude Code'u başlatma.
+// Adım 5: kod asistanı, oturum izni, çalışma klasörü ve başlatma.
 
 import { $, api, errorText, showFeedback, state, withBusy } from "./core.js";
 
 const PERMISSION_TEXT = {
-  plan: "Claude Code dosyaları okur, inceler ve ne yapılması gerektiğini anlatan bir plan çıkarır. Hiçbir dosyayı değiştirmez, komut çalıştırmaz. Bir projeyi ilk kez tanırken ya da yalnız fikir almak istediğinizde seçin.",
-  manual: "Claude Code her dosya değişikliğinden ve komuttan önce ne yapacağını gösterip onayınızı bekler. Günlük kullanım için önerilen moddur.",
-  bypassPermissions: "Claude Code size sormadan dosyaları değiştirir ve komut çalıştırır. Hızlıdır, ama hatalı bir değişiklik de onaysız uygulanır. Yalnız güvendiğiniz ve yedeği olan bir klasörde seçin.",
+  plan: "Asistan dosyaları okur, inceler ve ne yapılması gerektiğini anlatan bir plan çıkarır. Hiçbir dosyayı değiştirmez, komut çalıştırmaz. Bir projeyi ilk kez tanırken ya da yalnız fikir almak istediğinizde seçin.",
+  manual: "Asistan her dosya değişikliğinden ve komuttan önce ne yapacağını gösterip onayınızı bekler. Günlük kullanım için önerilen moddur.",
+  bypassPermissions: "Asistan size sormadan dosyaları değiştirir ve komut çalıştırır. Hızlıdır, ama hatalı bir değişiklik de onaysız uygulanır. Yalnız güvendiğiniz ve yedeği olan bir klasörde seçin.",
 };
+
+// Her asistanda izin seçeneğinin komuta nasıl yansıdığı.
+const PERMISSION_FLAGS = {
+  claude: (mode) => `--permission-mode ${mode}`,
+  codex: (mode) => ({
+    plan: "-s read-only -a on-request",
+    manual: "-s workspace-write -a on-request",
+    bypassPermissions: "--dangerously-bypass-approvals-and-sandbox",
+  })[mode],
+  opencode: (mode) => ({
+    plan: "plan ajanı · edit: deny · bash: ask",
+    manual: "edit: ask · bash: ask",
+    bypassPermissions: "edit: allow · bash: allow",
+  })[mode],
+};
+
+const AGENT_NOTES = {
+  claude: "Claude Code (Anthropic) TuranX Code’un varsayılan asistanıdır; kurulumu ve ayarları TuranX Code yapar.",
+  codex: "Codex CLI (OpenAI) EVREN’in Responses API’siyle çalışır. Kendi ~/.codex ayarlarınız değişmez; anahtarınız yalnız açılan terminalin ortamına konur.",
+  opencode: "OpenCode (açık kaynak) EVREN’e OpenAI uyumlu bağlantıyla bağlanır. Kendi OpenCode ayarlarınız değişmez; anahtarınız yalnız açılan terminalin ortamına konur.",
+};
+
+function selectedAgent() {
+  return document.querySelector('input[name="launchAgent"]:checked')?.value || "claude";
+}
 
 function selectedPermission() {
   return document.querySelector('input[name="launchPermission"]:checked')?.value || "manual";
@@ -20,6 +45,7 @@ async function launch() {
         model_id: state.selectedModelId,
         workdir: $("workdirInput").value.trim(),
         permission_mode: selectedPermission(),
+        agent: selectedAgent(),
       });
       if (res.status !== "ok") {
         showFeedback("launchFeedback", res.message || "Oturum başlatılamadı.", true);
@@ -46,7 +72,7 @@ function bindPermissions() {
 
   const describe = (mode) => {
     $("permissionSummary").textContent = PERMISSION_TEXT[mode] || PERMISSION_TEXT.manual;
-    $("permissionFlag").textContent = `--permission-mode ${PERMISSION_TEXT[mode] ? mode : "manual"}`;
+    $("permissionFlag").textContent = PERMISSION_FLAGS[selectedAgent()](PERMISSION_TEXT[mode] ? mode : "manual");
     for (const label of labels) label.classList.toggle("is-selected", Boolean(label.querySelector("input")?.checked));
   };
   const select = (mode) => {
@@ -72,7 +98,54 @@ function bindPermissions() {
   });
 }
 
+function bindAgents() {
+  const box = $("agentOptions");
+  const agents = state.app?.agents?.length ? state.app.agents : [{ id: "claude", label: "Claude Code", maker: "Anthropic", installed: true }];
+  const saved = state.app?.prefs?.agent;
+  const wanted = agents.find((agent) => agent.id === saved && agent.installed) ? saved : "claude";
+  box.replaceChildren(...agents.map((agent) => {
+    const label = document.createElement("label");
+    label.className = "permission-option" + (agent.installed ? "" : " is-unavailable");
+    const input = Object.assign(document.createElement("input"), {
+      type: "radio", name: "launchAgent", value: agent.id, checked: agent.id === wanted, disabled: !agent.installed,
+    });
+    const body = document.createElement("span");
+    body.className = "permission-option-body";
+    const name = Object.assign(document.createElement("span"), { className: "permission-name", textContent: agent.label });
+    const tag = Object.assign(document.createElement("span"), {
+      className: "permission-tag",
+      textContent: agent.installed ? agent.maker : `${agent.maker} · kurulu değil`,
+    });
+    body.append(name, tag);
+    if (!agent.installed && agent.install_link) {
+      const link = Object.assign(document.createElement("button"), {
+        type: "button", className: "source-link", textContent: "Nasıl kurulur? ↗",
+      });
+      link.dataset.openUrl = agent.install_link;
+      body.append(link);
+    }
+    label.append(input, body);
+    return label;
+  }));
+
+  const apply = () => {
+    const id = selectedAgent();
+    $("agentNote").textContent = AGENT_NOTES[id] || "";
+    for (const label of box.querySelectorAll(".permission-option")) {
+      label.classList.toggle("is-selected", Boolean(label.querySelector("input")?.checked));
+    }
+    for (const el of document.querySelectorAll("[data-agent-only]")) el.hidden = el.dataset.agentOnly !== id;
+    $("permissionFlag").textContent = PERMISSION_FLAGS[id](selectedPermission());
+  };
+  box.addEventListener("change", () => {
+    apply();
+    api("/api/prefs", "POST", { agent: selectedAgent() }).catch(() => {});
+  });
+  apply();
+}
+
 export function bindLaunch() {
+  bindAgents();
   bindPermissions();
   $("btnLaunchEvren").addEventListener("click", launch);
   $("btnPickFolder").addEventListener("click", (event) => withBusy(event.currentTarget, async () => {
@@ -83,27 +156,4 @@ export function bindLaunch() {
       showFeedback("launchFeedback", errorText(err), true);
     }
   }));
-  const maxButton = $("btnMaximizeDetails");
-  const showMaxLabel = (big) => {
-    maxButton.textContent = big ? "Eski boyuta dön" : "Pencereyi büyüt";
-    maxButton.setAttribute("aria-pressed", String(big));
-  };
-  showMaxLabel(Boolean(state.app?.window_maximized));
-  document.addEventListener("fullscreenchange", () => showMaxLabel(Boolean(document.fullscreenElement)));
-  maxButton.addEventListener("click", async () => {
-    try {
-      if (state.app?.desktop_window) {
-        const result = await api("/api/maximize", "POST", {});
-        if (result.status !== "ok") throw new Error();
-        state.app.window_maximized = result.maximized;
-        showMaxLabel(result.maximized);
-      } else if (document.fullscreenElement) {
-        await document.exitFullscreen();
-      } else {
-        await document.documentElement.requestFullscreen();
-      }
-    } catch (_) {
-      showFeedback("launchFeedback", "Pencerenin başlık çubuğundaki büyütme düğmesini kullanabilirsiniz.");
-    }
-  });
 }

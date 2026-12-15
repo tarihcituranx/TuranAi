@@ -74,7 +74,7 @@ def _desktop_entry(command: Path, icon: Path) -> str:
         "[Desktop Entry]\n"
         "Type=Application\n"
         f"Name={APP_NAME}\n"
-        "Comment=Claude Code ve EVREN API için bağımsız masaüstü istemcisi\n"
+        "Comment=EVREN Platformu için yapay zekâ kod asistanları (Claude Code, Codex CLI, OpenCode)\n"
         f"Exec={command}\n"
         f"Icon={icon}\n"
         "Terminal=false\n"

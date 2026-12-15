@@ -178,6 +178,14 @@ def delete_key(info: PlatformInfo) -> None:
         )
 
 
+def helper_argv(info: PlatformInfo) -> list[str]:
+    """Windows'ta anahtar okuyucuyu PowerShell içinden doğrudan çağırmak için komut parçaları."""
+    script = _reader_script_file(info)
+    if not script.is_file() and _key_file(info).is_file():
+        _write_windows_reader_script(info)
+    return [_ps_exe(info), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", str(script)]
+
+
 def helper_command(info: PlatformInfo) -> str:
     """Claude Code `apiKeyHelper` komutu: anahtarı stdout'a yazar."""
     if info.key == "windows":

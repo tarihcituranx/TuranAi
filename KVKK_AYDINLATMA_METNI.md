@@ -2,7 +2,7 @@
 
 | KVKK Aydınlatma Metni Sürüm Bilgisi | Değer |
 | :--- | :--- |
-| **KVKK Metin Sürümü** | `v2.5.0` |
+| **KVKK Metin Sürümü** | `v2.6.0` |
 | **İlk Yayın Tarihi** | `08 Aralık 2026` (`08.12.2026`) |
 | **Son Güncelleme Tarihi** | `15 Aralık 2026` (`15.12.2026`) |
 | **Açık Kaynak Proje Deposu** | `https://github.com/tarihcituranx/TuranAi` |
@@ -114,6 +114,13 @@ T.C. Cumhurbaşkanlığı Siber Güvenlik Başkanlığı e-Devlet Kapısı’nı
 - **Aktarılan veriler:** Bu hizmetler, her internet bağlantısında olduğu gibi IP adresini ve standart HTTP/TCP bağlantı bilgilerini görür. API anahtarı, e-Devlet bilgisi veya sohbet içeriği gönderilmez. TuranX Code test sonucunu saklamaz ve geliştiriciye iletmez.
 - **İlgili Resmi Metinler:** IPinfo Gizlilik Politikası (`https://ipinfo.io/privacy-policy`), Google Gizlilik Politikası (`https://policies.google.com/privacy`), Cloudflare 1.1.1.1 Gizlilik Politikası (`https://developers.cloudflare.com/1.1.1.1/privacy/public-dns-resolver/`).
 
+
+### 4.7. OpenAI, L.L.C. (Codex CLI) ve OpenCode projesi *(İsteğe Bağlı — Kullanıcının Kendi Kurduğu Araçlar)*
+- **Ne zaman devreye girer:** Varsayılan asistan Claude Code’dur. TuranX Code, Codex CLI’ı ve OpenCode’u **kurmaz ve indirmez**. Kullanıcı bu araçları kendisi kurmuşsa ve başlatma ekranında **Kod asistanı** olarak seçerse, TuranX Code yalnız aracı EVREN’e bağlı olarak yeni bir terminal penceresinde açar.
+- **Model istekleri:** Asistana yazılan istemler ve asistanın okuduğu dosya içerikleri Codex CLI’da `https://evren-llmapi.ssyz.org.tr/v1/responses`, OpenCode’da `https://evren-llmapi.ssyz.org.tr/v1/chat/completions` adresine, yani Türkiye’deki EVREN geçidine gider. Bu istekler için 4.1. bölüm geçerlidir.
+- **Anahtarın tutulması:** API anahtarı bu araçların ayar dosyalarına yazılmaz. Oturum açılırken işletim sistemi kasasından okunur ve yalnız açılan terminal penceresinin ortam değişkenine (`EVREN_API_KEY`) konur; pencere kapanınca silinir. Kullanıcının kendi `~/.codex` ve OpenCode ayar dosyaları değiştirilmez. OpenCode için TuranX Code ayar klasöründe anahtar içermeyen `opencode-evren.json` dosyası oluşturulur.
+- **Araçların kendi bağlantıları:** Bu araçlar, model istekleri dışında kendi sürüm denetimi, eklenti/paket indirme ya da kullanım ölçümü için geliştiricilerinin sunucularına bağlanabilir. Bu bağlantılar TuranX Code’un denetiminde değildir; ilgili aracın kendi gizlilik metinleri geçerlidir. OpenCode oturumlarında paylaşım (`share`) ve otomatik güncelleme ayarları kapalı açılır.
+- **İlgili Resmi Metinler:** OpenAI Gizlilik Politikası (`https://openai.com/policies/privacy-policy`), OpenCode belgeleri (`https://opencode.ai/docs/`).
 ---
 
 ## 5. Geliştiriciyle İletişim Halinde İşlenebilecek Sınırlı Veriler ve Hukuki Sebepler (KVKK m.4, m.5 ve m.10/1-b, ç)
@@ -158,6 +165,7 @@ Başvuru, talebe konu veriler ve her veri için geçerli işleme şartları bak�
 
 | KVKK Sürümü | Yayın / Güncelleme Tarihi | Değişiklik Özeti |
 | :--- | :--- | :--- |
+| `v2.6.0` | `15.12.2026` | İsteğe bağlı kod asistanları OpenAI Codex CLI ve OpenCode ile açılan oturumların veri akışı (EVREN’e giden istekler, anahtarın yalnız oturum ortamında tutulması, araçların kendi bağlantıları) açıklandı. |
 | `v2.5.0` | `15.12.2026` | EVREN’in herkese açık durum ve CR kazanma kuralları uçlarına (`api.ssyz.org.tr`, anahtarsız) yapılan okuma istekleri açıklandı. |
 | `v2.4.0` | `15.12.2026` | İsteğe bağlı yerel hata kaydı ve kullanıcının kendi göndereceği GitHub hata bildirimi, cihaz içinde hesaplanan kullanım özeti açıklandı. |
 | `v2.3.0` | `15.12.2026` | İsteğe bağlı ağ testi (IPinfo, Google, Cloudflare bağlantıları), yerel tercih ve model kataloğu önbelleği, API anahtarının yalnız bellekte kısa süreli tutulması açıklandı. |

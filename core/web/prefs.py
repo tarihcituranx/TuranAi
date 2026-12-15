@@ -12,12 +12,14 @@ import threading
 from pathlib import Path
 from typing import Any
 
-from .. import claude_setup
+from .. import agents, claude_setup
 
 DEFAULTS: dict[str, Any] = {
     "permission_mode": "manual",
     "remember_permission": True,
     "model_id": None,
+    # Son kullanılan kod asistanı (claude, codex, opencode).
+    "agent": "claude",
     "workdir": None,
     # İsteğe bağlı yerel hata kaydı; varsayılan kapalı.
     "error_log": False,
@@ -43,6 +45,8 @@ class PrefsStore:
             values["permission_mode"] = mode
         if isinstance(raw.get("remember_permission"), bool):
             values["remember_permission"] = raw["remember_permission"]
+        if raw.get("agent") in agents.AGENTS:
+            values["agent"] = raw["agent"]
         model = raw.get("model_id")
         if isinstance(model, str) and 0 < len(model) <= 200:
             values["model_id"] = model
