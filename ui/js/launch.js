@@ -79,16 +79,27 @@ export function bindLaunch() {
       showFeedback("launchFeedback", errorText(err), true);
     }
   }));
-  $("btnMaximizeDetails").addEventListener("click", async () => {
+  const maxButton = $("btnMaximizeDetails");
+  const showMaxLabel = (big) => {
+    maxButton.textContent = big ? "Eski boyuta dön" : "Pencereyi büyüt";
+    maxButton.setAttribute("aria-pressed", String(big));
+  };
+  showMaxLabel(Boolean(state.app?.window_maximized));
+  document.addEventListener("fullscreenchange", () => showMaxLabel(Boolean(document.fullscreenElement)));
+  maxButton.addEventListener("click", async () => {
     try {
-      if (state.app.desktop_window) {
+      if (state.app?.desktop_window) {
         const result = await api("/api/maximize", "POST", {});
         if (result.status !== "ok") throw new Error();
+        state.app.window_maximized = result.maximized;
+        showMaxLabel(result.maximized);
+      } else if (document.fullscreenElement) {
+        await document.exitFullscreen();
       } else {
         await document.documentElement.requestFullscreen();
       }
     } catch (_) {
-      showFeedback("launchFeedback", "Pencerenin büyütme düğmesini kullanabilirsiniz.");
+      showFeedback("launchFeedback", "Pencerenin başlık çubuğundaki büyütme düğmesini kullanabilirsiniz.");
     }
   });
 }

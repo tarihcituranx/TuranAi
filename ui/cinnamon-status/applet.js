@@ -223,6 +223,8 @@ function metric(container, title) {
     row.add(key);
     row.add(value, { expand: true, x_fill: false, x_align: St.Align.END });
     container.add(row);
+    value.keyLabel = key;
+    value.keyTitle = title;
     return value;
 }
 
@@ -278,7 +280,7 @@ class EvrenStatus extends Applet.TextIconApplet {
         summary.add(this.quotaMeter);
         this.cheer = label("evren-panel-secondary");
         summary.add(this.cheer);
-        this.limit = metric(summary, "Günlük sınır");
+        this.limit = metric(summary, "EVREN’in günlük hakkı");
         this.reset = metric(summary, "Yenilenme");
         this.credit = metric(summary, "CR bakiyesi");
         this.peak = label("evren-panel-secondary");
@@ -442,7 +444,12 @@ class EvrenStatus extends Applet.TextIconApplet {
         this.model.text = s.model ? modelName(s.model) : "Seçilmedi";
         this.permission.text = PERMISSION_NAMES[s.permission] || "Bilgi yok";
         this.context.text = tokens(s.context_length);
-        for (const [key, value] of Object.entries(this.usage)) value.text = usageText(s.usage?.[key]);
+        // Yanıt sayısı soldaki etikete, token sayısı sağa: satırlar menüye sığar.
+        for (const [key, value] of Object.entries(this.usage)) {
+            const period = s.usage?.[key];
+            value.keyLabel.text = period?.replies ? `${value.keyTitle}, ${NUMBER.format(period.replies)} yanıt` : value.keyTitle;
+            value.text = !period ? "Bilgi yok" : period.replies ? tokens(period.tokens) : "Kullanılmadı";
+        }
         this.breakdown.text = breakdownText(s.usage);
         this.feedback.text = this.running ? "Yenileniyor…"
             : s.has_key === false ? "Kotayı görmek için TuranX Code’a EVREN anahtarınızı ekleyin."

@@ -46,6 +46,7 @@ class EvrenUiServer:
         if saved_workdir and Path(saved_workdir).is_dir():
             self.workdir = Path(saved_workdir)
         self.webview_window: Any = None
+        self.window_maximized = False
         self.pending_key: str | None = None
         self.key_auth_lock = threading.Lock()
         self.key_auth_retry_at = 0.0
@@ -222,6 +223,7 @@ class EvrenUiServer:
             "has_key": bool(key),
             "ready": bool(claude_bin and key),
             "desktop_window": self.webview_window is not None,
+            "window_maximized": self.window_maximized,
             "workdir": str(self.workdir),
             "prefs": self.prefs.snapshot(),
             "models": self.public_models(),

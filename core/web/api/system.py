@@ -40,12 +40,29 @@ def check_update(server: "EvrenUiServer", payload: dict) -> Response:
     return 200, server.updater.check_now()
 
 
+def _unmaximize(window) -> None:
+    """pywebview'in restore() işlevi Linux'ta (GTK) yalnız simge durumundan geri getirir,
+    büyütmeyi kaldırmaz; orada GTK penceresinin kendi unmaximize'ı kullanılır."""
+    gtk_window = getattr(getattr(window, "native", None), "window", None)
+    if gtk_window is not None and hasattr(gtk_window, "unmaximize"):
+        from gi.repository import GLib
+        GLib.idle_add(gtk_window.unmaximize)
+        return
+    window.restore()
+
+
 @router.post("/api/maximize")
 def maximize(server: "EvrenUiServer", payload: dict) -> Response:
+    """Pencereyi büyütür ya da (zaten büyükse) eski boyutuna döndürür."""
     if server.webview_window is None:
         return 200, {"status": "unavailable"}
-    server.webview_window.maximize()
-    return 200, {"status": "ok"}
+    if server.window_maximized:
+        _unmaximize(server.webview_window)
+        server.window_maximized = False
+    else:
+        server.webview_window.maximize()
+        server.window_maximized = True
+    return 200, {"status": "ok", "maximized": server.window_maximized}
 
 
 @router.post("/api/open-url")

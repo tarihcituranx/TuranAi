@@ -99,6 +99,9 @@ def _run_webview(info: PlatformInfo, srv: "EvrenUiServer") -> bool:
         )
         srv.attach_webview_window(win)
         win.events.shown += _apply_dark_titlebar_to_foreground
+        # "Pencereyi büyüt" düğmesi pencerenin gerçek durumunu bilsin (kullanıcı başlık çubuğundan da büyütebilir).
+        win.events.maximized += lambda *_: setattr(srv, "window_maximized", True)
+        win.events.restored += lambda *_: setattr(srv, "window_maximized", False)
         icon = str(resource_path("assets/evren-256.png")) if info.key != "windows" else None
         webview.start(icon=icon, debug=False)
         return True

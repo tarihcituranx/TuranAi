@@ -131,7 +131,7 @@ export function renderQuota(quota) {
   if (!available) setQuotaDetails(false);
   $("quotaRemaining").textContent = fmt.value(remaining);
   $("quotaLimit").hidden = limit === null;
-  $("quotaLimit").textContent = `${fmt.value(limit)} günlük limit`;
+  $("quotaLimit").textContent = `EVREN’in verdiği günlük hak: ${fmt.value(limit)} token`;
   $("quotaMeterWrap").hidden = !hasMeter;
   if (hasMeter) $("quotaMeter").value = Math.max(0, Math.min(100, (100 * remaining) / limit));
   $("quotaCredit").textContent = fmt.value(quota.remaining_cr, fmt.credit);
