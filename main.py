@@ -4,6 +4,14 @@ from __future__ import annotations
 import ctypes
 import json
 import sys
+import tempfile
+from dataclasses import replace
+from pathlib import Path
+
+if not getattr(sys, "frozen", False):
+    dependencies = Path(__file__).resolve().parent / ".dependencies"
+    if dependencies.is_dir():
+        sys.path.insert(0, str(dependencies))
 
 from core import ai_ecosystem, bootstrap, claude_setup, evren_api, panel_status, system_tray, updates
 from core import platform_info as pi
@@ -50,34 +58,61 @@ def selftest() -> int:
     tools = [f"{t.id}={'var' if t.installed else 'yok'}" for t in bootstrap.detect_dev_tools(info)]
     print("Geliştirici araçları:", ", ".join(tools))
     fake = {"id": "test-model", "context_length": 128000, "capabilities": {"tools": True, "thinking": True}}
-    p = claude_setup.build_settings(info, fake)
-    print("Ayar dosyası:", p)
-    print(p.read_text(encoding="utf-8"))
+    with tempfile.TemporaryDirectory(prefix="evren-selftest-") as temp:
+        test_info = replace(info, config_dir=Path(temp))
+        p = claude_setup.build_settings(test_info, fake)
+        print("Geçici ayar dosyası:", p)
+        print(p.read_text(encoding="utf-8"))
     return 0
 
 
 def main() -> int:
-    if len(sys.argv) >= 2 and sys.argv[1] == "--api":
-        _attach_windows_console_if_parent()
-        return evren_api.run_cli(sys.argv[2:])
+    args = sys.argv[1:]
+    if len(args) == 2 and args[0] == "--update-probe":
+        import keyring
+        import pyzipper
+        import webview
+        import yaml
 
-    if "--selftest" in sys.argv:
+        has_ui = all(pi.resource_path(path).is_file() for path in ("ui/index.html", "ui/app.js", "ui/style.css"))
+        return 0 if has_ui and updates.installed_version() == args[1] else 1
+
+    if "--selftest" in args:
         _attach_windows_console_if_parent()
         return selftest()
 
-    if sys.argv[1:] == ["--version"]:
+    info = pi.detect()
+    with updates.running_version(info):
+        return run(info, args)
+
+
+def run(info: pi.PlatformInfo, args: list[str]) -> int:
+    if args and args[0] in ("--api", "--version"):
         _attach_windows_console_if_parent()
+    forwarded = updates.launch_prepared(info, args)
+    if forwarded is not None:
+        return forwarded
+
+    if args and args[0] == "--api":
+        return evren_api.run_cli(args[1:])
+
+    if args == ["--version"]:
         print(updates.installed_version())
         return 0
 
-    info = pi.detect()
-    if sys.argv[1:] == ["--panel-status"]:
+    if args == ["--panel-status"]:
+        if info.key == "linux":
+            updates.launch_background_check(info)
         print(json.dumps(panel_status.refresh(info), ensure_ascii=False))
         return 0
-    if sys.argv[1:] == ["--install-panel"]:
+
+    if args == ["--check-update"]:
+        updates.AutomaticUpdater(info).check_once()
+        return 0
+    if args == ["--install-panel"]:
         system_tray.install_cinnamon(info)
         return 0
-    if sys.argv[1:] == ["--panel-tray"]:
+    if args == ["--panel-tray"]:
         return system_tray.run_tray(info)
     try:
         system_tray.launch_background(info)

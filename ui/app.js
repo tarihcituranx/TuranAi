@@ -1112,30 +1112,29 @@
     });
   }
 
-  async function checkUpdates() {
+  async function refreshUpdateStatus() {
     const button = $("btnCheckUpdates");
-    const download = $("btnDownloadUpdate");
     const status = $("updateStatus");
-    if (button.disabled) return;
-    button.disabled = true;
-    download.hidden = true;
-    status.hidden = false;
-    status.textContent = "GitHub yayımları denetleniyor…";
     try {
       const result = await api("/api/update-info");
-      if (result.status !== "ok") throw new Error();
-      if (result.version) {
-        status.textContent = result.verified_asset
-          ? `v${result.version} indirilebilir.`
-          : `v${result.version} yayımlandı. Doğrulanmış paketin durumuna GitHub’dan bak.`;
-        download.hidden = !result.verified_asset;
-      } else {
-        status.textContent = "Daha yeni bir yayımlanmış sürüm bulunamadı.";
-      }
+      const messages = {
+        waiting: "Güncellemeler arka planda denetlenir.",
+        scheduled: "Sonraki güncelleme denetimi arka planda yapılacak.",
+        checking: "Güncellemeler denetleniyor…",
+        installing: `v${result.version} arka planda kuruluyor…`,
+        ready: `v${result.version} kuruldu. Evren Code’u yeniden açınca kullanıma hazır.`,
+        unavailable: `v${result.version} için doğrulanabilir paket bekleniyor.`,
+        current: "Evren Code güncel.",
+        disabled: "Bu kopyada otomatik güncelleme kapalı.",
+        error: "Güncelleme tamamlanamadı. Arka planda yeniden denenecek.",
+      };
+      status.hidden = false;
+      status.textContent = messages[result.status] || "";
+      button.hidden = result.status === "disabled";
+      button.disabled = ["checking", "installing"].includes(result.status);
     } catch (_) {
-      status.textContent = "GitHub yayımları denetlenemedi. Yeniden deneyebilirsin.";
-    } finally {
-      button.disabled = false;
+      status.hidden = false;
+      status.textContent = "Güncelleme durumu alınamadı.";
     }
   }
 
@@ -1321,7 +1320,10 @@
     $("btnClosePrivacy").addEventListener("click", closeAllDrawers);
     $("btnDismissPrivacy").addEventListener("click", closeAllDrawers);
     $("btnOpenGithubPrivacy").addEventListener("click", () => api("/api/open-url", "POST", { kind: "github" }));
-    $("btnOpenAbout").addEventListener("click", () => $("aboutDialog").showModal());
+    $("btnOpenAbout").addEventListener("click", () => {
+      $("aboutDialog").showModal();
+      refreshUpdateStatus();
+    });
     $("btnCloseAbout").addEventListener("click", () => $("aboutDialog").close());
     $("aboutDialog").addEventListener("click", async (event) => {
       const kind = event.target.closest("button[data-open-url]")?.dataset.openUrl;
@@ -1333,23 +1335,17 @@
         $("updateStatus").textContent = "Bağlantı tarayıcıda açılamadı.";
       }
     });
-    $("btnCheckUpdates").addEventListener("click", checkUpdates);
-    $("btnDownloadUpdate").addEventListener("click", async () => {
-      const button = $("btnDownloadUpdate");
-      const status = $("updateStatus");
-      button.disabled = true;
-      status.textContent = "Paket için klasör seç…";
+    $("btnCheckUpdates").addEventListener("click", async () => {
       try {
-        const result = await api("/api/download-update", "POST", {});
-        status.textContent = result.status === "ok" ? `Paket doğrulandı ve kaydedildi. ${result.path}`
-          : result.status === "cancelled" ? "İndirme iptal edildi." : result.message;
+        await api("/api/check-update", "POST", {});
+        refreshUpdateStatus();
       } catch (_) {
-        status.textContent = "Paket indirilemedi.";
-      } finally {
-        button.disabled = false;
+        $("updateStatus").textContent = "Güncelleme denetimi başlatılamadı.";
       }
     });
-    checkUpdates();
+    setInterval(() => {
+      if ($("aboutDialog").open) refreshUpdateStatus();
+    }, 2000);
 
     $("drawerBackdrop").addEventListener("click", closeAllDrawers);
 

@@ -29,7 +29,9 @@ python3 -m venv --system-site-packages .venv
 
 ## Sürümler ve güvenlik
 
-**Hakkında** bölümü kurulu sürümü gösterir ve GitHub yayımlarını denetler. Uygulama indirilen paketin boyutunu ve GitHub’ın bildirdiği SHA-256 özetini doğrular. Kaynak ve Windows paketlerinin sürüm numarası yayımlama etiketinden üretilir.
+Evren Code açılışta ve açık kaldığı sürece GitHub sürümlerini arka planda denetler. Evren Code veya panel göstergesi çalışırken yeni sürüm bulunduğunda ve kurulum tamamlandığında masaüstü bildirimi gösterilir. Uygulama yeni paketin boyutunu ve SHA-256 özetini doğrular, paketi kullanıcı hesabına ait bir dizinde kurar. Uygulamayı bir sonraki açışınızda yeni sürüm devreye girer. Açık oturumlar çalışmaya devam eder. İndirme dosyaları kurulum tamamlandığında silinir. Kullanımdan çıkan eski otomatik kurulumlar sonraki denetimde temizlenir. İlerleme ve kurulu sürüm **Hakkında** bölümünde görünür.
+
+Otomatik güncelleme v2.3.3 ve sonraki dağıtım paketlerinde çalışır. Daha eski bir sürüm kullanıyorsanız otomatik güncellemeye geçmek için güncel paketi bir kez kurun. Git geliştirme kopyalarında otomatik güncelleme kapalıdır.
 
 API anahtarı işletim sisteminin güvenli kasasında tutulur. Linux’ta kasa kullanılamazsa uygulama yalnızca kullanıcıya açık bir dosyaya geçebilir. Kayıtlı anahtarı görüntülemek için işletim sistemi parolası doğrulanır. EVREN anahtarını ve sohbet içeriğini GitHub yedeğine, hata raporuna veya yerel ayar dosyalarını içeren bir commit’e eklemeyin. `.gitignore` anahtar, günlük, sohbet, yedek, sanal ortam ve derleme dosyalarını dışarıda tutar.
 

@@ -162,6 +162,28 @@ def no_window_flags() -> int:
     return getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
+def try_file_lock(file, platform: str) -> bool:
+    if platform == "windows":
+        import msvcrt
+
+        if os.fstat(file.fileno()).st_size == 0:
+            file.write(b" ")
+            file.flush()
+        file.seek(0)
+        try:
+            msvcrt.locking(file.fileno(), msvcrt.LK_NBLCK, 1)
+        except OSError:
+            return False
+    else:
+        import fcntl
+
+        try:
+            fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            return False
+    return True
+
+
 def find_claude(info: PlatformInfo) -> Path | None:
     for d in info.claude_dirs:
         p = d / info.claude_exe_name

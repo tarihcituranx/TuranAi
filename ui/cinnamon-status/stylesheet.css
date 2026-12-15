@@ -1,0 +1,49 @@
+.evren-panel-mini-meter {
+    width: 24px;
+    height: 4px;
+    margin-left: 5px;
+}
+
+.evren-panel-summary,
+.evren-panel-details,
+.evren-panel-periods,
+.evren-panel-footer {
+    spacing: 5px;
+}
+
+.evren-panel-summary {
+    min-width: 270px;
+}
+
+.evren-panel-metric {
+    spacing: 16px;
+}
+
+.evren-panel-secondary {
+    font-size: 0.93em;
+}
+
+.evren-panel-value {
+    max-width: 170px;
+    font-weight: 600;
+}
+
+.evren-panel-section-title {
+    font-weight: 700;
+    margin-bottom: 2px;
+}
+
+.evren-panel-remaining {
+    font-size: 1.6em;
+    font-weight: 700;
+}
+
+.evren-panel-quota-meter {
+    height: 7px;
+    margin-top: 2px;
+    margin-bottom: 5px;
+}
+
+.evren-panel-footer {
+    margin-top: 2px;
+}

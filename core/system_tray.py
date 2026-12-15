@@ -9,8 +9,8 @@ import threading
 from datetime import datetime
 from pathlib import Path
 
-from . import panel_status
-from .platform_info import PlatformInfo, no_window_flags, resource_path
+from . import panel_status, updates
+from .platform_info import PlatformInfo, no_window_flags, resource_path, try_file_lock
 
 _CINNAMON_ID = "evren-status@tarihcituranx"
 
@@ -20,7 +20,7 @@ def install_cinnamon(info: PlatformInfo) -> None:
 
     dest = Path(GLib.get_user_data_dir()) / "cinnamon" / "applets" / _CINNAMON_ID
     dest.mkdir(parents=True, exist_ok=True)
-    for name in ("applet.js", "metadata.json"):
+    for name in ("applet.js", "metadata.json", "stylesheet.css"):
         shutil.copy2(resource_path(f"ui/cinnamon-status/{name}"), dest / name)
     shutil.copy2(resource_path("assets/evren-48.png"), dest / "icon.png")
 
@@ -63,29 +63,8 @@ def launch_background(info: PlatformInfo) -> None:
         subprocess.Popen(
             _command() + ["--panel-tray"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL, creationflags=no_window_flags(),
+            env={**os.environ, "PYINSTALLER_RESET_ENVIRONMENT": "1"},
         )
-
-
-def _lock_tray(file, platform: str) -> bool:
-    if platform == "windows":
-        import msvcrt
-
-        if os.fstat(file.fileno()).st_size == 0:
-            file.write(b" ")
-            file.flush()
-        file.seek(0)
-        try:
-            msvcrt.locking(file.fileno(), msvcrt.LK_NBLCK, 1)
-        except OSError:
-            return False
-    else:
-        import fcntl
-
-        try:
-            fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError:
-            return False
-    return True
 
 
 def run_tray(info: PlatformInfo) -> int:
@@ -94,7 +73,7 @@ def run_tray(info: PlatformInfo) -> int:
 
     info.cache_dir.mkdir(parents=True, exist_ok=True)
     with (info.cache_dir / "panel-tray.lock").open("a+b") as lock:
-        if not _lock_tray(lock, info.key):
+        if not try_file_lock(lock, info.key):
             return 0
         return _show_tray(info, pystray, Image)
 
@@ -117,7 +96,7 @@ def _show_tray(info: PlatformInfo, tray, image) -> int:
         return f"{number(data.get('tokens'))} token" + (f" · {model}" if model else "")
 
     menu = tray.Menu(
-        item("Evren Code'u aç", lambda: subprocess.Popen(_command()), default=True),
+        item("Evren Code'u aç", lambda: subprocess.Popen(_command(), env={**os.environ, "PYINSTALLER_RESET_ENVIRONMENT": "1"}), default=True),
         item(lambda _: f"Model   {status.get('model') or '—'}", None, enabled=False),
         item(lambda _: f"Bağlam   {number(status.get('context_length'))} token", None, enabled=False),
         item(lambda _: f"Günlük kalan   {number(status.get('daily_remaining_tokens'))} token", None, enabled=False),
@@ -146,8 +125,12 @@ def _show_tray(info: PlatformInfo, tray, image) -> int:
         finally:
             refresh_lock.release()
 
+    notify = icon.notify if icon.HAS_NOTIFICATION else None
+    updater = updates.AutomaticUpdater(info, notify)
+
     def periodic(current):
         current.visible = True
+        updater.start()
         while not stopped.is_set():
             try:
                 refresh()
@@ -160,4 +143,5 @@ def _show_tray(info: PlatformInfo, tray, image) -> int:
         icon.run(setup=periodic)
     finally:
         stopped.set()
+        updater.stop()
     return 0

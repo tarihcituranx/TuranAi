@@ -64,6 +64,13 @@ jobs:
           --name EvrenCode-windows-x64 --icon assets/favicon.ico
           --add-data "assets;assets" --add-data "ui;ui" --add-data "payload;payload" --add-data "VERSION;."
           --hidden-import keyring.backends.Windows --hidden-import pystray._win32 --collect-all webview main.py
+      - name: Paketlenmiş Windows uygulamasını doğrula
+        env:
+          RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          $version = $env:RELEASE_TAG.TrimStart('v')
+          $process = Start-Process -FilePath ./dist/EvrenCode-windows-x64.exe -ArgumentList "--update-probe", $version -PassThru -Wait
+          if ($process.ExitCode -ne 0) { throw "Evren Code paket doğrulaması başarısız: $($process.ExitCode)" }
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: EvrenCode-windows

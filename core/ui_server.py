@@ -73,6 +73,7 @@ def _serialize_models(raw_models: list[dict]) -> list[dict]:
 class EvrenUiServer:
     def __init__(self, info: PlatformInfo) -> None:
         self.info = info
+        self.updater = updates.AutomaticUpdater(info)
         self.token = secrets.token_urlsafe(32)
         self.ui_dir = resource_path("ui")
         self.assets_dir = resource_path("assets")
@@ -222,14 +223,7 @@ class EvrenUiServer:
                             self._send_json(HTTPStatus.OK, {"status": "error", "message": "EVREN model listesi alınamadı."})
                         return
                     if route == "/api/update-info":
-                        try:
-                            release = updates.latest_release(server_ref.info)
-                            self._send_json(HTTPStatus.OK, {
-                                "status": "ok", "version": release.version if release else None,
-                                "verified_asset": bool(release and release.sha256),
-                            })
-                        except (OSError, ValueError, KeyError):
-                            self._send_json(HTTPStatus.OK, {"status": "error"})
+                        self._send_json(HTTPStatus.OK, server_ref.updater.status)
                         return
                     if route.startswith("/api/job/"):
                         jid = route[len("/api/job/"):]
@@ -501,15 +495,8 @@ class EvrenUiServer:
         return None
 
     def handle_post(self, route: str, payload: dict) -> tuple[int, dict]:
-        if route == "/api/download-update":
-            folder = self._pick_folder(str(self.info.home), "Güncelleme paketinin klasörünü seçin")
-            if not folder:
-                return 200, {"status": "cancelled"}
-            try:
-                package = updates.download_release(self.info, Path(folder))
-            except (OSError, ValueError, KeyError):
-                return 200, {"status": "error", "message": "Doğrulanmış güncelleme paketi indirilemedi."}
-            return 200, {"status": "ok", "path": str(package)}
+        if route == "/api/check-update":
+            return 200, self.updater.check_now()
 
         if route == "/api/maximize":
             if self._webview_window is None:
@@ -856,6 +843,7 @@ def run_desktop_ui(info: PlatformInfo) -> int:
     srv = EvrenUiServer(info)
     srv.start()
     try:
+        srv.updater.start()
         try:
             import webview
 
@@ -903,4 +891,5 @@ def run_desktop_ui(info: PlatformInfo) -> int:
             time.sleep(2)
         return 0
     finally:
+        srv.updater.stop()
         srv.stop()
