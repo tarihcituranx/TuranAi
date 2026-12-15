@@ -30,7 +30,7 @@ def test_captive_portal_states():
         assert nc.captive_portal()["status"] == "ok"
     with mock.patch("http.client.HTTPConnection", return_value=_conn(_Res(302, "http://giris.yurt/"))):
         item = nc.captive_portal()
-        assert item["status"] == "warn" and "oturum" in item["text"]
+        assert item["status"] == "warn" and "giriş" in item["text"]
     with mock.patch("http.client.HTTPConnection", return_value=_conn(exc=OSError("ağ yok"))):
         assert nc.captive_portal()["status"] == "fail"
 
@@ -42,15 +42,16 @@ def test_ip_is_masked():
 
 def test_service_failures_are_explained():
     with mock.patch("socket.getaddrinfo", side_effect=socket.gaierror):
-        assert "DNS" in nc.service("X", "x.invalid", "/", "")["text"]
+        assert "bulunamadı" in nc.service("X", "x.invalid", "/", "")["text"]
     with mock.patch("socket.getaddrinfo", return_value=[]), \
          mock.patch("http.client.HTTPSConnection", return_value=_conn(exc=ssl.SSLCertVerificationError())):
-        assert "araya" in nc.service("X", "x", "/", "")["text"]
+        assert "arasına" in nc.service("X", "x", "/", "")["text"]
     with mock.patch("socket.getaddrinfo", return_value=[]), \
          mock.patch("http.client.HTTPSConnection", return_value=_conn(_Res(401))):
         assert nc.service("X", "x", "/", "")["status"] == "ok"
 
 
 def test_network_check_route_is_registered():
+    import core.web.api.setup  # noqa: F401  (yolları kaydeder)
     from core.web.routes import router
     assert "/api/network-check" in router.paths

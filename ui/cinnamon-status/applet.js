@@ -51,35 +51,59 @@ function resetTime(value, now = Date.now()) {
     return DATE_TIME.format(time);
 }
 
-// Paneldeki kısa süre: "11 sa", "45 dk".
-function shortWait(value, now = Date.now()) {
+// "24,9 milyon", "850 bin": "Mn" kısaltması yerine okunur sayı.
+function amountWords(value) {
+    const one = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 });
+    if (value >= 1e6) return `${one.format(value / 1e6)} milyon`;
+    if (value >= 1e3) return `${Math.round(value / 1e3)} bin`;
+    return NUMBER.format(value);
+}
+
+// Yenilenmeye bir saatten az kaldıysa dakika, değilse saat: "03.00’te", "40 dakika sonra".
+function renewText(value, now = Date.now()) {
     const time = Date.parse(value);
     if (!Number.isFinite(time) || time <= now) return null;
     const minutes = Math.ceil((time - now) / 60000);
-    if (minutes < 60) return `${minutes} dk`;
-    if (minutes < 1440) return `${Math.floor(minutes / 60)} sa`;
-    return `${Math.floor(minutes / 1440)} gün`;
+    if (minutes < 60) return `Kota ${minutes} dakika sonra yenileniyor`;
+    const date = new Date(time);
+    const clock = CLOCK.format(date).replace(":", ".");
+    return `Kota ${clock}’${clockSuffix(date.getHours(), date.getMinutes())} yenileniyor`;
 }
 
-function shortModel(id) {
-    return id && id.length > 20 ? `${id.slice(0, 19)}…` : id;
+// Okunuşa göre bulunma eki: 03.00’te, 06.00’da, 01.00’de, 10.30’da.
+function clockSuffix(hour, minute) {
+    const n = minute || hour;
+    const tens = { 0: "da", 10: "da", 20: "de", 30: "da", 40: "ta", 50: "de" };
+    const ones = { 1: "de", 2: "de", 3: "te", 4: "te", 5: "te", 6: "da", 7: "de", 8: "de", 9: "da" };
+    return n % 10 ? ones[n % 10] : tens[n];
+}
+
+const MODEL_WORDS = { deepseek: "DeepSeek", qwen: "Qwen", glm: "GLM", gemma: "Gemma", llama: "Llama", gpt: "GPT", vl: "VL" };
+
+// "deepseek-v4.1-flash" -> "DeepSeek V4.1 Flash"
+function modelName(id) {
+    return id.split(/[-_]/).filter(Boolean).map((part) => {
+        const low = part.toLowerCase();
+        const known = Object.keys(MODEL_WORDS).find((key) => low.startsWith(key));
+        if (known) return MODEL_WORDS[known] + part.slice(known.length);
+        if (/^v\d/.test(low) || /^\d+(\.\d+)?b$/.test(low)) return part.toUpperCase();
+        return part.charAt(0).toUpperCase() + part.slice(1);
+    }).join(" ");
 }
 
 // Panelde sırayla gösterilecek kısa bilgiler.
 function panelLines(s, ratio) {
-    if (s.has_key === false) return [APP_NAME];
+    if (s.has_key === false) return ["EVREN anahtarı girilmedi"];
     const remaining = s.daily_remaining_tokens;
-    if (!Number.isFinite(remaining) || remaining < 0) return [s.refresh_error ? "EVREN’e ulaşılamadı" : APP_NAME];
+    if (!Number.isFinite(remaining) || remaining < 0) return [s.refresh_error ? "EVREN’e ulaşılamıyor" : APP_NAME];
     const lines = [];
-    const amount = COMPACT.format(remaining);
-    // Yüzde yalnız kota azaldığında anlamlı; doluyken kalabalık eder.
-    lines.push(ratio !== null && ratio < 0.25 ? `${amount} kaldı · ${percent(ratio)}` : `${amount} token kaldı`);
-    const wait = shortWait(s.daily_reset_at);
-    if (wait) lines.push(`${wait} sonra yenilenir`);
-    const today = s.usage?.day?.tokens;
-    if (Number.isFinite(today) && today > 0) lines.push(`Bu PC bugün: ${COMPACT.format(today)} token`);
-    if (s.model) lines.push(shortModel(s.model));
-    if (s.refresh_error) lines.push("EVREN’e ulaşılamadı");
+    if (remaining === 0) lines.push("Günlük kota bitti");
+    else if (ratio !== null && ratio < 0.25) lines.push(`Kota azaldı: ${amountWords(remaining)} token (${percent(ratio)})`);
+    else lines.push(`Kalan kota: ${amountWords(remaining)} token`);
+    const renew = renewText(s.daily_reset_at);
+    if (renew) lines.push(renew);
+    if (s.model) lines.push(`Model: ${modelName(s.model)}`);
+    if (s.refresh_error) lines.push("Son sorgu başarısız, eski bilgi");
     return lines;
 }
 
@@ -135,6 +159,7 @@ function meter(styleClass, getRatio) {
 class EvrenStatus extends Applet.TextIconApplet {
     constructor(metadata, orientation, height, instance) {
         super(orientation, height, instance);
+        this.metadata = metadata;
         this.status = {};
         this.ratio = null;
         this.lastAttempt = 0;
@@ -223,6 +248,9 @@ class EvrenStatus extends Applet.TextIconApplet {
         const lines = this.lines || [APP_NAME];
         this.lineIndex = (this.lineIndex || 0) % lines.length;
         this.set_applet_label(lines[this.lineIndex]);
+        // Yazı kendini anlatıyorsa ikon fazlalık; yalnız bilgi yokken ikon kalsın.
+        if (lines.length > 1) this.hide_applet_icon();
+        else this.set_applet_icon_path(GLib.build_filenamev([this.metadata.path, "icon.png"]));
     }
 
     addSection(menu, styleClass) {
@@ -260,7 +288,7 @@ class EvrenStatus extends Applet.TextIconApplet {
             APP_NAME,
             `Günlük kalan: ${tokens(remaining)}${share ? ` (${share})` : ""}`,
             s.daily_reset_at ? `Yenilenme: ${resetTime(s.daily_reset_at)}` : "",
-            Number.isFinite(s.usage?.day?.tokens) ? `Bugün bu bilgisayarda: ${tokens(s.usage.day.tokens)}` : "",
+            Number.isFinite(s.usage?.day?.tokens) ? `Bu bilgisayarda bugün işlenen: ${tokens(s.usage.day.tokens)} (önbellek dahil)` : "",
             s.model ? `Model: ${s.model}` : "",
             checked ? `Son bakış: ${checked}` : "",
         ].filter(Boolean);

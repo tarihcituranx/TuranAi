@@ -434,8 +434,9 @@
           <fieldset class="launch-permissions">
             <legend>Oturum izinleri</legend>
             <p class="permission-scope">
-              TuranX Code, bilgisayarınızdaki resmî <strong>Claude Code</strong>’u <strong>EVREN</strong>’e bağlayarak açar. Yanıtları seçtiğiniz EVREN modeli yazar, Anthropic’in modelleri kullanılmaz. Claude Code dosya değiştirmeden ve komut çalıştırmadan önce sizden ne kadar onay istesin?
+              <strong>Claude Code</strong>, seçtiğiniz klasördeki dosyaları okuyup kod yazan ve komut çalıştıran bir asistandır. Normalde Anthropic’in kendi modelleriyle çalışır. TuranX Code onu sizin anahtarınızla açar ve bütün istekleri Savunma Sanayii Başkanlığı’nın yapay zekâ platformu <strong>EVREN</strong>’in dil modeli hizmetine (EVREN LLM API) gönderir: Claude Code’un araçlarını kullanırsınız, yanıtları ise seçtiğiniz EVREN modeli yazar ve harcama EVREN kotanızdan düşer.
             </p>
+            <p class="permission-scope">Claude Code dosyalarınıza dokunmadan ve komut çalıştırmadan önce size ne kadar sorsun?</p>
             <div class="permission-options">
               <label class="permission-option">
                 <input type="radio" name="launchPermission" value="plan">
@@ -613,7 +614,7 @@
       <li><strong>T.C. Cumhurbaşkanlığı Savunma Sanayii Başkanlığı (SSB)</strong></li>
       <li><strong>Savunma Sanayii Yapay Zekâ Platformu (SSYZ)</strong></li>
       <li><strong>Savunma Sanayii Yapay Zekâ Yetenek Kümelenmesi (SAYZEK)</strong></li>
-      <li><strong>EVREN platformu ve yönetimi</strong> — EVREN, uygulamanın bağlandığı yapay zekâ hizmetidir.</li>
+      <li><strong>EVREN platformu ve yönetimi</strong> — “Savunma Sanayiinin Yapay Zeka EVREN’i”: SSB ve SSYZ’nin veri etiketleme, model eğitimi, görüntü ve dil modeli (LLM) çıkarımı sunan yapay zekâ platformu. TuranX Code bunun <em>EVREN LLM API</em> hizmetini kullanır.</li>
       <li><strong>e-Devlet Kapısı</strong> — Kamu hizmetlerine çevrim içi erişim sağlar.</li>
       <li><strong>Anthropic, PBC</strong> — Claude Code’u geliştiren şirkettir.</li>
     </ul>
@@ -743,7 +744,7 @@
         <h3 class="doctor-heading">Ağ ve bağlantı</h3>
         <button type="button" class="btn btn-secondary btn-small" id="btnNetworkCheck">Ağı test et</button>
       </div>
-      <p class="drawer-sub">İnternet bağlantısını, ağın oturum açma isteyip istemediğini, araya giren bir güvenlik cihazı (FortiGate, Sophos vb.) ya da VPN olup olmadığını, EVREN bağlantısının kararlılığını ve EVREN, Claude Code ile GitHub adreslerine erişimi denetler. Sağlıklı sonuç için mümkünse Ethernet kablosuyla bağlanın. Sağlayıcınızı göstermek için IP adresiniz ipinfo.io’ya, ağ girişi ve IPv6 denetimi için Google ile Cloudflare’e görünür; anahtarınız gönderilmez.</p>
+      <p class="drawer-sub">İnternetinizi, ağdaki engelleri ve EVREN’e bağlantıyı denetler. En doğru sonuç için Ethernet kablosuyla bağlanın. Test sırasında IP adresiniz ipinfo.io, Google ve Cloudflare’e görünür; anahtarınız gönderilmez.</p>
       <ul class="doctor-list" id="networkList"></ul>
     </div>
     <footer class="drawer-footer">

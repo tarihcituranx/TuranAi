@@ -41,16 +41,16 @@ def captive_portal() -> dict:
         status, location = res.status, res.getheader("Location") or ""
         conn.close()
     except OSError:
-        return _item("İnternet", "fail", "İnternete çıkılamıyor.",
-                     "Kablo ya da Wi-Fi bağlantısını, modemi kontrol edin.")
+        return _item("İnternet", "fail", "İnternete bağlanılamıyor.",
+                     "Kabloyu ya da Wi-Fi bağlantısını kontrol edin; gerekirse modemi kapatıp açın.")
     if status == 204:
-        return _item("İnternet", "ok", "İnternet bağlantısı var.")
+        return _item("İnternet", "ok", "Bağlısınız, giriş sayfası yok.")
     if 300 <= status < 400:
-        return _item("İnternet", "warn", "Bu ağ oturum açmanızı istiyor.",
-                     "Tarayıcıda herhangi bir siteyi açın; çıkan giriş sayfasında oturum açın."
+        return _item("İnternet", "warn", "Bu ağda önce giriş yapmanız gerekiyor.",
+                     "Otel, yurt ya da kafe ağlarında olur. Tarayıcıda herhangi bir siteyi açın, çıkan sayfadan giriş yapın, sonra testi yineleyin."
                      + (f" Yönlendirilen adres: {location[:80]}" if location else ""))
-    return _item("İnternet", "warn", "Ağ, internet isteğine beklenmeyen yanıt verdi.",
-                 f"HTTP {status}. Ağda bir giriş sayfası ya da süzgeç olabilir.")
+    return _item("İnternet", "warn", "Ağdan beklenmedik bir yanıt geldi.",
+                 f"HTTP {status} döndü. Ağda bir giriş sayfası ya da süzgeç olabilir.")
 
 
 def _mask_ip(ip: str) -> str:
@@ -132,34 +132,34 @@ def ip_versions() -> dict:
     except OSError:
         evren_v6 = False
     if v4 and v6:
-        text = "IPv4 ve IPv6 destekleniyor."
+        text = "IPv4 ve IPv6 ikisi de çalışıyor."
     elif v4:
-        text = "Yalnız IPv4 kullanılıyor."
+        text = "IPv4 var, IPv6 yok."
     elif v6:
-        text = "Yalnız IPv6 kullanılıyor."
+        text = "IPv6 var, IPv4 yok."
     else:
-        return _item("IP sürümü", "fail", "IPv4 ile de IPv6 ile de dışarı çıkılamadı.")
-    detail = "EVREN API IPv6 adresi de veriyor." if evren_v6 else "EVREN API yalnız IPv4 ile çalışıyor; IPv4 yeterli."
+        return _item("IP sürümü", "fail", "Ne IPv4 ne IPv6 ile dışarı çıkılabildi.")
+    detail = "EVREN iki yolu da destekliyor." if evren_v6 else "EVREN zaten yalnız IPv4 kullanıyor, eksik bir şey yok."
     if v6 and not v4:
         return _item("IP sürümü", "warn" if not evren_v6 else "ok", text,
-                     detail if evren_v6 else "EVREN API yalnız IPv4 adresi veriyor; bu ağdan erişim sorunlu olabilir.")
+                     detail if evren_v6 else "EVREN yalnız IPv4 kullandığı için bu ağdan EVREN’e ulaşılamayabilir.")
     return _item("IP sürümü", "ok", text, detail)
 
 
 def connection_type() -> dict:
     iface = net_tools.default_iface()
     if not iface:
-        return _item("Bağlantı türü", "warn", "Bağlantı türü anlaşılamadı.")
+        return _item("Bağlantı türü", "warn", "Bağlantı türü okunamadı.")
     if net_tools.iface_is_vpn(iface):
-        return _item("Bağlantı türü", "warn", f"İnternet bir VPN üzerinden gidiyor ({iface}).",
-                     "Sonuçlar VPN sunucusunun ağını gösterir. EVREN’e bağlanamıyorsanız VPN’i kapatıp yeniden deneyin.")
+        return _item("Bağlantı türü", "warn", f"VPN açık ({iface}).",
+                     "Aşağıdaki sonuçlar sizin ağınızı değil VPN sunucusunun ağını gösterir. EVREN açılmıyorsa VPN’i kapatıp deneyin.")
     wifi = net_tools.iface_is_wifi(iface)
     if wifi:
-        return _item("Bağlantı türü", "warn", f"Wi-Fi ({iface})",
-                     "Ölçümlerin sağlıklı olması için mümkünse Ethernet kablosuyla bağlanıp testi tekrarlayın. "
-                     "Kablosuz bağlantıda gecikme ve kayıp, ağın değil havanın sorunu olabilir.")
+        return _item("Bağlantı türü", "warn", f"Wi-Fi ile bağlısınız ({iface}).",
+                     "Kablosuz ağda ölçümler oynayabilir; duvar, mesafe ya da komşu ağlar sonucu bozar. "
+                     "En doğru sonuç için Ethernet kablosu takıp testi yineleyin.")
     if wifi is False:
-        return _item("Bağlantı türü", "ok", f"Kablolu bağlantı ({iface})", "Ölçümler için en sağlıklı bağlantı türü.")
+        return _item("Bağlantı türü", "ok", f"Kabloyla bağlısınız ({iface}).", "Ölçümler bu bağlantıda en doğru sonucu verir.")
     return _item("Bağlantı türü", "ok", f"Ağ arayüzü: {iface}")
 
 
@@ -167,27 +167,28 @@ def evren_stability() -> dict:
     """EVREN API'ye 10 kez bağlanıp gecikme, dalgalanma ve kaybı ölçer."""
     stats = net_tools.stability_stats(net_tools.tcp_samples(SERVICES[0][1], count=10))
     if stats.get("avg") is None:
-        return _item("EVREN bağlantı kararlılığı", "fail", "EVREN’e hiç bağlanılamadı.")
-    detail = (f"Ortalama {stats['avg']:.0f} ms, en yüksek {stats['max']:.0f} ms, "
-              f"dalgalanma {stats['jitter']:.0f} ms, kayıp %{stats['loss']:.0f}.")
+        return _item("EVREN’e gecikme", "fail", "10 denemenin hiçbiri bağlanamadı.")
+    lost = round(stats["count"] * stats["loss"] / 100)
+    detail = (f"10 denemede ortalama {stats['avg']:.0f} ms, en kötüsü {stats['max']:.0f} ms. "
+              f"Ölçümler arasında ortalama {stats['jitter']:.0f} ms fark var"
+              + (f", {lost} deneme başarısız." if lost else ", kopma yok."))
     if stats["loss"] > 0:
-        return _item("EVREN bağlantı kararlılığı", "warn", "Bazı bağlantılar kayboldu.",
-                     detail + " Yanıtlar yarıda kesilebilir; mümkünse kablolu bağlanın.")
+        return _item("EVREN’e gecikme", "warn", "Bağlantı ara ara kopuyor.",
+                     detail + " Uzun yanıtlar yarıda kesilebilir; mümkünse kabloyla bağlanın.")
     if stats["jitter"] > 60 or stats["avg"] > 400:
-        return _item("EVREN bağlantı kararlılığı", "warn", "Bağlantı yavaş ya da dalgalı.", detail)
-    return _item("EVREN bağlantı kararlılığı", "ok", "Bağlantı kararlı.", detail)
+        return _item("EVREN’e gecikme", "warn", "Gecikme yüksek ya da inip çıkıyor.", detail + " Model yanıtları biraz geç başlayabilir.")
+    return _item("EVREN’e gecikme", "ok", "Hızlı ve düzenli." if stats["avg"] < 150 else "Düzenli.", detail)
 
 
 def dns_check() -> dict:
     outside = net_tools.dns_query("1.1.1.1", "example.com")
     if not outside.get("ok"):
-        return _item("DNS", "ok", "Dışarıdaki DNS sunucularına doğrudan çıkış kapalı.",
-                     "Kurum ve okul ağlarında olağandır; sistem DNS’i çalıştığı sürece sorun değil.")
+        return _item("DNS", "ok", "Ağ, dışarıdaki DNS sunucularını kapatmış.",
+                     "Kurum ve okul ağlarında olağan. Bilgisayarın kendi DNS’i çalıştığı için sorun yok.")
     if net_tools.dns_hijacked():
-        return _item("DNS", "warn", "Ağınız DNS sorgularına araya giriyor.",
-                     "Var olmayan bir sunucuya giden sorguya yanıt geldi. Ağ, adres sorgularını yönlendiriyor ya da süzüyor; "
-                     "bazı siteler engelli ya da farklı yere yönlendirilmiş olabilir.")
-    return _item("DNS", "ok", "DNS sorguları değiştirilmeden gidiyor.", f"1.1.1.1 yanıt süresi {outside['ms']:.0f} ms.")
+        return _item("DNS", "warn", "Ağ, adres sorgularını kendi üzerinden geçiriyor.",
+                     "Var olmayan bir sunucuya sorulan soruya yanıt geldi. Bazı siteler engelli ya da başka yere yönlendirilmiş olabilir.")
+    return _item("DNS", "ok", "Adres sorguları olduğu gibi gidiyor.", f"1.1.1.1 {outside['ms']:.0f} ms’de yanıt verdi.")
 
 
 def middlebox() -> dict:
@@ -195,22 +196,22 @@ def middlebox() -> dict:
     status, page = net_tools.plain_http_probe()
     who = net_tools.find_middlebox(page) if page else None
     if who:
-        return _item("Güvenlik cihazı", "warn", f"Ağda {who} var.",
-                     "İnternet trafiği bir güvenlik duvarından geçiyor; bazı adresler engellenebilir. "
-                     "EVREN’e erişilemiyorsa ağ yöneticisinden evren.ssyz.org.tr ve evren-llmapi.ssyz.org.tr adreslerinin açılmasını isteyin.")
+        return _item("Güvenlik cihazı", "warn", f"{who} bulundu.",
+                     "Trafiğiniz bu güvenlik duvarından geçiyor, bazı adresler kapalı olabilir. "
+                     "EVREN açılmazsa ağ yöneticisinden evren.ssyz.org.tr ve evren-llmapi.ssyz.org.tr adreslerine izin vermesini isteyin.")
     if status is not None and status >= 400:
-        return _item("Güvenlik cihazı", "warn", f"Ağ, sıradan bir siteye HTTP {status} döndürdü.",
-                     "Bir süzgeç ya da engel sayfası olabilir.")
-    return _item("Güvenlik cihazı", "ok", "Araya giren bir güvenlik cihazı görülmedi.",
-                 "HTTPS denetimi yapan bir cihaz ya da antivirüs olsaydı, aşağıdaki erişim satırlarında adıyla görünürdü.")
+        return _item("Güvenlik cihazı", "warn", f"Sıradan bir site HTTP {status} hatasıyla döndü.",
+                     "Ağda bir süzgeç ya da engel sayfası olabilir.")
+    return _item("Güvenlik cihazı", "ok", "Görülmedi.",
+                 "FortiGate, Sophos gibi bir cihaz ya da güvenli bağlantılara bakan bir antivirüs bulunmadı. Sessizce süzen bir cihaz bu testte görünmeyebilir.")
 
 
 def proxy() -> dict:
     found = {k: v for k, v in urllib.request.getproxies().items() if k in ("http", "https", "all")}
     if not found:
-        return _item("Vekil sunucu", "ok", "Vekil sunucu (proxy) yok.")
-    return _item("Vekil sunucu", "warn", "Bağlantılar bir vekil sunucudan geçiyor.",
-                 "Kurum ağlarında olağandır. Bağlantı sorunu varsa ağ yöneticisine EVREN adreslerini sorun.")
+        return _item("Vekil sunucu", "ok", "Yok, bağlantılar doğrudan gidiyor.")
+    return _item("Vekil sunucu", "warn", "Bağlantılar bir vekil sunucudan (proxy) geçiyor.",
+                 "Kurum ağlarında olağan. EVREN açılmazsa ağ yöneticisine EVREN adreslerine izin verilip verilmediğini sorun.")
 
 
 def service(name: str, host: str, path: str, purpose: str) -> dict:
@@ -218,8 +219,8 @@ def service(name: str, host: str, path: str, purpose: str) -> dict:
     try:
         socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
     except OSError:
-        return _item(name, "fail", "Adres bulunamadı (DNS).",
-                     f"{host} çözülemedi. DNS ayarınız ya da ağınız bu adresi engelliyor olabilir. {purpose}")
+        return _item(name, "fail", "Adres bulunamadı.",
+                     f"{host} adresi çözülemedi; ağ ya da DNS ayarınız bu adresi engelliyor olabilir. {purpose}")
     try:
         conn = http.client.HTTPSConnection(host, 443, timeout=TIMEOUT, context=ssl.create_default_context())
         conn.request("GET", path, headers={"User-Agent": "TuranX-Code"})
@@ -228,20 +229,20 @@ def service(name: str, host: str, path: str, purpose: str) -> dict:
         conn.close()
     except ssl.SSLCertVerificationError:
         who = net_tools.find_middlebox(net_tools.unverified_cert(host))
-        return _item(name, "fail", "Güvenli bağlantıya araya giriliyor.",
+        return _item(name, "fail", "Güvenli bağlantının arasına giriliyor.",
                      (f"Sertifikayı {who} imzalamış. " if who else "Sertifika doğrulanamadı. ")
                      + "Kurum ağı, güvenlik duvarı ya da antivirüs bağlantıyı denetliyor. "
                      "Anahtarınızı bu ağda kullanmayın. " + purpose)
     except (socket.timeout, TimeoutError):
-        return _item(name, "fail", "Sunucu zamanında yanıt vermedi.", f"{host}: ağ engelliyor ya da sunucu yoğun. {purpose}")
+        return _item(name, "fail", "Yanıt gelmedi.", f"{host} {TIMEOUT:.0f} saniyede yanıt vermedi. Ağ engelliyor ya da sunucu yoğun. {purpose}")
     except ConnectionRefusedError:
-        return _item(name, "fail", "Bağlantı reddedildi.", f"{host}: ağınız bu adrese bağlantıyı engelliyor olabilir. {purpose}")
+        return _item(name, "fail", "Ağ bağlantıya izin vermedi.", f"{host} adresine bağlantı geri çevrildi. {purpose}")
     except (OSError, http.client.HTTPException) as exc:
         return _item(name, "fail", "Bağlanılamadı.", f"{host}: {type(exc).__name__}. {purpose}")
     ms = round((time.perf_counter() - started) * 1000)
     if res.status >= 500:
-        return _item(name, "warn", f"Ulaşılıyor ama sunucu sorunlu (HTTP {res.status}).", f"{ms} ms. {purpose}")
-    return _item(name, "ok", f"Erişilebiliyor ({ms} ms).", purpose)
+        return _item(name, "warn", f"Açık ama sunucu hata veriyor (HTTP {res.status}).", f"Sorun sizde değil, sunucu tarafında; biraz sonra yeniden deneyin. {purpose}")
+    return _item(name, "ok", f"Açık, {ms} ms’de yanıt verdi.", purpose)
 
 
 def run() -> list[dict]:
