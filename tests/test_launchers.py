@@ -51,7 +51,7 @@ def test_old_launchers_move_to_the_new_name(tmp_path):
     if os.name != "nt":  # Windows'ta çalıştırma izni yoktur.
         assert (bin_dir / "turanx-code").stat().st_mode & 0o111
     entry = (apps / "turanx-code.desktop").read_text(encoding="utf-8")
-    assert "Name=TuranX Code" in entry and f"Exec={bin_dir}/turanx-code" in entry
+    assert "Name=TuranX Code" in entry and f"Exec={bin_dir / 'turanx-code'}" in entry
     assert not (apps / "evren-code.desktop").exists()
     assert (desktop / "TuranX Code.desktop").is_file()
     assert not (desktop / "Evren Code.desktop").exists()
