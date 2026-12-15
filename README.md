@@ -4,7 +4,7 @@ Kendi EVREN hesabınızla Claude Code oturumları açabileceğiniz bağımsız, 
 
 [Son sürümü indir](https://github.com/tarihcituranx/TuranAi/releases/latest) · [Sorun bildir veya öneri gönder](https://github.com/tarihcituranx/TuranAi/issues)
 
-> **Bağımsızlık beyanı.** TuranX Code, [Turan Kaya (tarihcituranx)](https://github.com/tarihcituranx) tarafından geliştirilir. SSB, SSYZ, SAYZEK, EVREN yönetimi, e-Devlet Kapısı ve Anthropic ile resmî veya kurumsal bağı yoktur. Uygulama bu kuruluşlar adına sunulmaz ve onaylarını taşımaz.
+> **Bağımsızlık beyanı.** TuranX Code, [Turan Kaya (tarihcituranx)](https://github.com/tarihcituranx) tarafından geliştirilir. T.C. Cumhurbaşkanlığı Savunma Sanayii Başkanlığı (SSB), Savunma Sanayii Yapay Zekâ Platformu (SSYZ), Savunma Sanayii Yapay Zekâ Yetenek Kümelenmesi (SAYZEK), EVREN platformu ve yönetimi, e-Devlet Kapısı ve Claude Code’u geliştiren Anthropic, PBC ile resmî veya kurumsal bağı yoktur. Uygulama bu kuruluşlar adına sunulmaz ve onaylarını taşımaz.
 
 ## Kurulum
 
