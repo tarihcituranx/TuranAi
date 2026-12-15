@@ -114,6 +114,15 @@ export function setQuotaDetails(expanded) {
 /** Kotayı ekrana yazar. Gösterilecek veri varsa `true` döner. */
 let lastPeak = null;
 
+/** Saatin okunuşuna göre yönelme eki: 18.00 on sekiz→e, 17.00 on yedi→ye, 09.00 dokuz→a. */
+export function dative(clock) {
+  const [h, m] = clock.split(":").map(Number);
+  const spoken = m ? m : h;
+  const ONES = ["", "e", "ye", "e", "e", "e", "ya", "ye", "e", "a"];
+  const TENS = ["a", "a", "ye", "a", "a", "ye"];
+  return spoken === 0 ? "a" : spoken % 10 ? ONES[spoken % 10] : TENS[spoken / 10];
+}
+
 /** EVREN yoğun saat tarifesi: şu an yoğun saatte miyiz? (İstanbul saati, UTC+3) */
 export function peakState(peak, now = Date.now()) {
   if (!peak || !peak.start || !peak.end || !Array.isArray(peak.days)) return null;
@@ -127,7 +136,11 @@ export function peakState(peak, now = Date.now()) {
   const workday = peak.days.includes(day) && !(peak.excluded_dates || []).includes(date);
   const weekdays = peak.days.length === 5 && peak.days.every((d) => d >= 1 && d <= 5) ? "hafta içi" : "belirli günlerde";
   if (workday && minutes >= toMinutes(peak.start) && minutes < toMinutes(peak.end)) {
-    return { active: true, text: `Şu an yoğun saatlerdesiniz; bitiş ${peak.end.replace(":", ".")}.${factor}` };
+    const end = peak.end.replace(":", ".");
+    const price = Number(peak.multiplier) > 1 ? `; bu sürede CR fiyatı ${fmt.credit.format(peak.multiplier)} kat` : "";
+    const secondsNow = local.getUTCHours() * 3600 + local.getUTCMinutes() * 60 + local.getUTCSeconds();
+    const left = toMinutes(peak.end) * 60 - secondsNow;
+    return { active: true, left, text: `Yoğun saatler ${end}’${dative(peak.end)} kadar sürüyor${price}.` };
   }
   return { active: false, text: `Yoğun saat dışındasınız. Yoğun saatler ${weekdays} ${times}.${factor}` };
 }
@@ -137,7 +150,14 @@ function renderPeak() {
   const el = $("quotaPeak");
   el.hidden = !peak;
   if (!peak) return;
-  el.textContent = peak.text;
+  let text = peak.text;
+  if (peak.active && peak.left > 0) {
+    const pad = (n) => String(n).padStart(2, "0");
+    const h = Math.floor(peak.left / 3600);
+    const m = Math.floor((peak.left % 3600) / 60);
+    text += ` Bitmesine ${h ? `${h} sa ` : ""}${pad(m)} dk ${pad(peak.left % 60)} sn kaldı.`;
+  }
+  el.textContent = text;
   el.classList.toggle("is-active", peak.active);
 }
 
@@ -222,7 +242,7 @@ export function bindQuota() {
     setQuotaDetails(event.currentTarget.getAttribute("aria-expanded") !== "true");
   });
   setInterval(refreshQuotaIfStale, HOUR);
-  setInterval(renderPeak, 60000);
+  setInterval(renderPeak, 1000);
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) refreshQuotaIfStale();
   });
