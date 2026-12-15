@@ -29,7 +29,9 @@ def test_encrypted_history_preserves_sessions_and_excludes_settings(tmp_path):
         assert sealed.namelist() == ["sohbetler.tar.gz"]
         assert sealed.infolist()[0].flag_bits & 1
         sealed.setpassword(b"wrong")
-        with pytest.raises(RuntimeError):
+        # AES-ZIP'in 2 baytlık parola denetimi yanlış parolayı 65536'da bir kaçırır;
+        # o zaman hata bir sonraki HMAC denetiminde BadZipFile olarak gelir.
+        with pytest.raises((RuntimeError, pyzipper.BadZipFile)):
             sealed.read("sohbetler.tar.gz")
         sealed.setpassword(b"test archive password")
         with tarfile.open(fileobj=io.BytesIO(sealed.read("sohbetler.tar.gz")), mode="r:gz") as inner:
