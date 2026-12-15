@@ -517,3 +517,30 @@
   column-gap: var(--space-4);
   row-gap: 2px;
 }
+
+.permission-flag {
+  margin: 8px 0 0;
+  font-size: 0.86rem;
+  color: var(--ink-secondary);
+}
+
+.permission-flag code,
+.permission-details code {
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.permission-details {
+  margin-top: 8px;
+  font-size: 0.88rem;
+  color: var(--ink-secondary);
+}
+
+.permission-details summary {
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.permission-details p {
+  margin: 8px 0;
+}

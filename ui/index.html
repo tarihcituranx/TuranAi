@@ -461,7 +461,20 @@
               </label>
             </div>
             <label class="permission-remember"><input type="checkbox" id="rememberPermission" checked> Seçimimi hatırla</label>
-            <p id="permissionSummary" class="permission-summary" role="status">Claude Code her dosya değişikliğinden ve komuttan önce size sorar. Günlük kullanım için bunu öneriyoruz.</p>
+            <p id="permissionSummary" class="permission-summary" role="status">Claude Code her dosya değişikliğinden ve komuttan önce ne yapacağını gösterip onayınızı bekler. Günlük kullanım için önerilen moddur.</p>
+            <p class="permission-flag">Claude Code’a eklenen bayrak: <code id="permissionFlag">--permission-mode manual</code></p>
+            <details class="permission-details">
+              <summary>TuranX Code, Claude Code’u hangi ayarlarla açıyor?</summary>
+              <p>Claude Code şu komutla açılır: <code>claude --settings &lt;EVREN ayar dosyası&gt; --permission-mode &lt;mod&gt;</code>. Kendi <code>~/.claude/settings.json</code> dosyanıza dokunulmaz; ayarlar yalnız bu oturum için ayrı bir dosyadan okunur.</p>
+              <ul class="guide-steps compact">
+                <li><code>ANTHROPIC_BASE_URL</code>: İstekleri Anthropic yerine EVREN LLM API’ye (<code>evren-llmapi.ssyz.org.tr</code>) gönderir.</li>
+                <li><code>ANTHROPIC_MODEL</code> ve <code>ANTHROPIC_DEFAULT_OPUS/SONNET/HAIKU_MODEL</code>: Claude Code hangi modeli isterse istesin seçtiğiniz EVREN modeli kullanılır.</li>
+                <li><code>CLAUDE_CODE_MAX_CONTEXT_TOKENS</code> ve <code>CLAUDE_CODE_MAX_OUTPUT_TOKENS</code>: Bağlam ve yanıt sınırı seçtiğiniz modelin sınırlarına göre ayarlanır.</li>
+                <li><code>CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1</code>: EVREN’in desteklemediği deneysel Anthropic özellikleri kapatılır.</li>
+                <li><code>CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1</code>: Claude Code, model listesini EVREN’den alır.</li>
+                <li><code>apiKeyHelper</code>: Anahtarınız ayar dosyasına yazılmaz; her oturumda bilgisayarınızın güvenli kasasından okunur.</li>
+              </ul>
+            </details>
           </fieldset>
 
           <div class="field-label-row launch-model-heading">

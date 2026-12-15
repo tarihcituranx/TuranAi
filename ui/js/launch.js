@@ -42,6 +42,7 @@ function bindPermissions() {
 
   const describe = (mode) => {
     $("permissionSummary").textContent = PERMISSION_TEXT[mode] || PERMISSION_TEXT.manual;
+    $("permissionFlag").textContent = `--permission-mode ${PERMISSION_TEXT[mode] ? mode : "manual"}`;
     for (const label of labels) label.classList.toggle("is-selected", Boolean(label.querySelector("input")?.checked));
   };
   const select = (mode) => {
