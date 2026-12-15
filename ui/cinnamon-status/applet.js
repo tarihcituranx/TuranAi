@@ -144,6 +144,7 @@ function cheer(used) {
 
 // TuranX Code’daki “Oturum izinleri” seçimi.
 const PERMISSIONS = { plan: "İnceleme (yalnız okur)", manual: "Onaylı (her adımda sorar)", bypassPermissions: "Tam yetki (sormadan çalışır)" };
+const PERMISSION_NAMES = { plan: "İnceleme", manual: "Onaylı", bypassPermissions: "Tam yetki" };
 const PERMISSION_LINE = { plan: "İnceleme modundasınız", manual: "Onaylı moddasınız", bypassPermissions: "Tam yetki modundasınız" };
 
 // EVREN yoğun saat tarifesi (İstanbul saati, UTC+3). Döner: { active, text } ya da null.
@@ -436,7 +437,7 @@ class EvrenStatus extends Applet.TextIconApplet {
         this.credit.text = Number.isFinite(s.remaining_cr) ? `${CREDIT.format(s.remaining_cr)} CR` : "Bilgi yok";
         this.peak.text = peakState(s.peak)?.text || "";
         this.model.text = s.model ? modelName(s.model) : "Seçilmedi";
-        this.permission.text = PERMISSIONS[s.permission] || "Bilgi yok";
+        this.permission.text = PERMISSION_NAMES[s.permission] || "Bilgi yok";
         this.context.text = tokens(s.context_length);
         for (const [key, value] of Object.entries(this.usage)) value.text = usageText(s.usage?.[key]);
         this.breakdown.text = breakdownText(s.usage);
