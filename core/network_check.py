@@ -15,7 +15,7 @@ import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-from . import updates
+from . import net_tools, updates
 
 TIMEOUT = 6.0
 
@@ -146,6 +146,65 @@ def ip_versions() -> dict:
     return _item("IP sürümü", "ok", text, detail)
 
 
+def connection_type() -> dict:
+    iface = net_tools.default_iface()
+    if not iface:
+        return _item("Bağlantı türü", "warn", "Bağlantı türü anlaşılamadı.")
+    if net_tools.iface_is_vpn(iface):
+        return _item("Bağlantı türü", "warn", f"İnternet bir VPN üzerinden gidiyor ({iface}).",
+                     "Sonuçlar VPN sunucusunun ağını gösterir. EVREN’e bağlanamıyorsanız VPN’i kapatıp yeniden deneyin.")
+    wifi = net_tools.iface_is_wifi(iface)
+    if wifi:
+        return _item("Bağlantı türü", "warn", f"Wi-Fi ({iface})",
+                     "Ölçümlerin sağlıklı olması için mümkünse Ethernet kablosuyla bağlanıp testi tekrarlayın. "
+                     "Kablosuz bağlantıda gecikme ve kayıp, ağın değil havanın sorunu olabilir.")
+    if wifi is False:
+        return _item("Bağlantı türü", "ok", f"Kablolu bağlantı ({iface})", "Ölçümler için en sağlıklı bağlantı türü.")
+    return _item("Bağlantı türü", "ok", f"Ağ arayüzü: {iface}")
+
+
+def evren_stability() -> dict:
+    """EVREN API'ye 10 kez bağlanıp gecikme, dalgalanma ve kaybı ölçer."""
+    stats = net_tools.stability_stats(net_tools.tcp_samples(SERVICES[0][1], count=10))
+    if stats.get("avg") is None:
+        return _item("EVREN bağlantı kararlılığı", "fail", "EVREN’e hiç bağlanılamadı.")
+    detail = (f"Ortalama {stats['avg']:.0f} ms, en yüksek {stats['max']:.0f} ms, "
+              f"dalgalanma {stats['jitter']:.0f} ms, kayıp %{stats['loss']:.0f}.")
+    if stats["loss"] > 0:
+        return _item("EVREN bağlantı kararlılığı", "warn", "Bazı bağlantılar kayboldu.",
+                     detail + " Yanıtlar yarıda kesilebilir; mümkünse kablolu bağlanın.")
+    if stats["jitter"] > 60 or stats["avg"] > 400:
+        return _item("EVREN bağlantı kararlılığı", "warn", "Bağlantı yavaş ya da dalgalı.", detail)
+    return _item("EVREN bağlantı kararlılığı", "ok", "Bağlantı kararlı.", detail)
+
+
+def dns_check() -> dict:
+    outside = net_tools.dns_query("1.1.1.1", "example.com")
+    if not outside.get("ok"):
+        return _item("DNS", "ok", "Dışarıdaki DNS sunucularına doğrudan çıkış kapalı.",
+                     "Kurum ve okul ağlarında olağandır; sistem DNS’i çalıştığı sürece sorun değil.")
+    if net_tools.dns_hijacked():
+        return _item("DNS", "warn", "Ağınız DNS sorgularına araya giriyor.",
+                     "Var olmayan bir sunucuya giden sorguya yanıt geldi. Ağ, adres sorgularını yönlendiriyor ya da süzüyor; "
+                     "bazı siteler engelli ya da farklı yere yönlendirilmiş olabilir.")
+    return _item("DNS", "ok", "DNS sorguları değiştirilmeden gidiyor.", f"1.1.1.1 yanıt süresi {outside['ms']:.0f} ms.")
+
+
+def middlebox() -> dict:
+    """Ağda FortiGate, Sophos gibi bir güvenlik cihazı ya da HTTPS denetleyen antivirüs var mı?"""
+    status, page = net_tools.plain_http_probe()
+    who = net_tools.find_middlebox(page) if page else None
+    if who:
+        return _item("Güvenlik cihazı", "warn", f"Ağda {who} var.",
+                     "İnternet trafiği bir güvenlik duvarından geçiyor; bazı adresler engellenebilir. "
+                     "EVREN’e erişilemiyorsa ağ yöneticisinden evren.ssyz.org.tr ve evren-llmapi.ssyz.org.tr adreslerinin açılmasını isteyin.")
+    if status is not None and status >= 400:
+        return _item("Güvenlik cihazı", "warn", f"Ağ, sıradan bir siteye HTTP {status} döndürdü.",
+                     "Bir süzgeç ya da engel sayfası olabilir.")
+    return _item("Güvenlik cihazı", "ok", "Araya giren bir güvenlik cihazı görülmedi.",
+                 "HTTPS denetimi yapan bir cihaz ya da antivirüs olsaydı, aşağıdaki erişim satırlarında adıyla görünürdü.")
+
+
 def proxy() -> dict:
     found = {k: v for k, v in urllib.request.getproxies().items() if k in ("http", "https", "all")}
     if not found:
@@ -168,8 +227,10 @@ def service(name: str, host: str, path: str, purpose: str) -> dict:
         res.read(1024)
         conn.close()
     except ssl.SSLCertVerificationError:
+        who = net_tools.find_middlebox(net_tools.unverified_cert(host))
         return _item(name, "fail", "Güvenli bağlantıya araya giriliyor.",
-                     "Sertifika doğrulanamadı. Kurum ağı, antivirüs ya da başka bir yazılım bağlantıyı denetliyor olabilir. "
+                     (f"Sertifikayı {who} imzalamış. " if who else "Sertifika doğrulanamadı. ")
+                     + "Kurum ağı, güvenlik duvarı ya da antivirüs bağlantıyı denetliyor. "
                      "Anahtarınızı bu ağda kullanmayın. " + purpose)
     except (socket.timeout, TimeoutError):
         return _item(name, "fail", "Sunucu zamanında yanıt vermedi.", f"{host}: ağ engelliyor ya da sunucu yoğun. {purpose}")
@@ -185,7 +246,7 @@ def service(name: str, host: str, path: str, purpose: str) -> dict:
 
 def run() -> list[dict]:
     """Bütün testleri aynı anda çalıştırır; en uzun süre yaklaşık TIMEOUT kadardır."""
-    jobs = [captive_portal, provider, ip_versions, proxy] + [
+    jobs = [captive_portal, connection_type, provider, ip_versions, proxy, dns_check, middlebox, evren_stability] + [
         (lambda s=s: service(*s)) for s in SERVICES
     ]
     with ThreadPoolExecutor(max_workers=len(jobs)) as pool:

@@ -50,6 +50,7 @@ Bir düğmeye basıldığında olanlar:
 | `core/ai_ecosystem.py` | Bilgisayardaki yapay zekâ araçları ve becerileri |
 | `core/terminal.py` | Linux'ta terminal penceresi açma |
 | `core/network_check.py` | Sorun giderme ağ testi: internet, ağ girişi, sağlayıcı, IPv4/IPv6, vekil sunucu, hizmet erişimi |
+| `core/net_tools.py` | Ağ ölçüm araçları (oyun ağ testinden uyarlandı): TCP kararlılık, DNS, VPN/Wi-Fi, güvenlik cihazı imzaları |
 | `core/panel_status.py` | Panel göstergesi için kota ve yerel kullanım özeti |
 | `core/system_tray.py` | Cinnamon paneli kurulumu, Windows/macOS sistem tepsisi |
 | `core/updates.py` | Otomatik güncelleme (boyut ve SHA-256 denetimli) |
