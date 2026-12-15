@@ -3,6 +3,7 @@
 import { $, api, errorText, pollJob, showFeedback, state, withBusy } from "./core.js";
 import { bindChoiceMenu, selectChoice } from "./choice-menu.js";
 import { closeAllDrawers, openDrawer } from "./drawers.js";
+import { loadErrorLog } from "./error-log.js";
 import { collator } from "./format.js";
 import { updateRailSkillPill } from "./steps.js";
 
@@ -185,6 +186,7 @@ async function refreshDoctor() {
     button.disabled = false;
     button.textContent = "Yeniden kontrol et";
   }
+  loadErrorLog();
   // Ağ testi daha önce yapıldıysa o da yenilenir.
   if ($("networkList").children.length) runNetworkCheck();
 }

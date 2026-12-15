@@ -5,4 +5,4 @@
 - `setup`: Kurulum, beceriler, sorun giderme, geliştirici araçları.
 - `system`: Güncelleme, pencere, bağlantılar, sohbet yedeği.
 """
-from . import key, session, setup, system  # noqa: F401
+from . import diagnostics, key, session, setup, system, usage  # noqa: F401

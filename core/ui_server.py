@@ -16,7 +16,7 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
-from . import ai_ecosystem, bootstrap, claude_setup, evren_api, keystore, updates
+from . import ai_ecosystem, bootstrap, claude_setup, error_log, evren_api, keystore, updates
 from . import platform_info as pi
 from .platform_info import PlatformInfo, resource_path
 from .web import api as _api  # noqa: F401  (uç noktaları kaydeder)
@@ -40,6 +40,7 @@ class EvrenUiServer:
         self.assets_dir = resource_path("assets")
         self.jobs = JobRegistry()
         self.prefs = PrefsStore(info.config_dir)
+        error_log.configure(info.config_dir, self.prefs.snapshot().get("error_log", False), updates.installed_version())
         self.workdir: Path = claude_setup.default_workdir(info)
         saved_workdir = self.prefs.snapshot().get("workdir")
         if saved_workdir and Path(saved_workdir).is_dir():
@@ -139,8 +140,8 @@ class EvrenUiServer:
             if key:
                 self.load_models(key, refresh=True)
             self._quick_ecosystem_report()
-        except Exception:
-            pass
+        except Exception as exc:  # noqa: BLE001
+            error_log.record("açılış", str(exc), exc, "warm_up")
 
     def find_model(self, model_id: str) -> dict | None:
         with self._models_lock:
@@ -256,6 +257,8 @@ class EvrenUiServer:
 
 def run_desktop_ui(info: PlatformInfo) -> int:
     srv = EvrenUiServer(info)
+    threading.excepthook = lambda args: error_log.record(
+        "iş parçacığı", str(args.exc_value), args.exc_value, args.thread.name if args.thread else "")
     srv._load_models_cache()
     srv.start()
     threading.Thread(target=srv.warm_up, daemon=True, name="ui-warm-up").start()

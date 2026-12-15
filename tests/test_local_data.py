@@ -54,7 +54,9 @@ def test_local_usage_deduplicates_message_snapshots_and_counts_token_kinds(tmp_p
     (project / "session.jsonl").write_text("\n".join(map(json.dumps, entries)), encoding="utf-8")
     stats = panel_status.usage_statistics(tmp_path, now)
     assert stats["hour"] == {"tokens": 11, "top_model": "fixture-model", "top_model_tokens": 11,
-                             "sent": 4, "cached": 2, "output": 5, "replies": 1}
+                             "sent": 4, "cached": 2, "output": 5, "replies": 1,
+                             "models": [{"model": "fixture-model", "tokens": 11, "replies": 1}]}
+    assert stats["highlights"]["active_days"] == 1 and stats["highlights"]["sessions"] == 1
     assert stats["day"]["tokens"] == 18 and stats["day"]["replies"] == 2
 
 

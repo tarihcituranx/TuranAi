@@ -37,6 +37,8 @@ Bir düğmeye basıldığında olanlar:
 | `core/web/api/session.py` | Oturum başlatma, klasör seçme, tercihler, kota |
 | `core/web/api/setup.py` | Claude Code kurulumu, beceri eşitleme, sorun giderme, araç kurulumu |
 | `core/web/api/system.py` | Güncelleme, pencere büyütme, dış bağlantılar, sohbet yedeği |
+| `core/web/api/diagnostics.py` | İsteğe bağlı hata kaydı: aç/kapat, liste, temizle, GitHub bildirimi |
+| `core/web/api/usage.py` | Kullanım özeti (yalnız EVREN modelleri) |
 | `core/web/jobs.py` | Uzun işler (kurulum) için iş kaydı ve günlük |
 | `core/web/prefs.py` | `ui_prefs.json` tercih deposu |
 | `core/web/models.py` | Model bilgisini arayüze uygun biçime çevirir |
@@ -51,6 +53,7 @@ Bir düğmeye basıldığında olanlar:
 | `core/terminal.py` | Linux'ta terminal penceresi açma |
 | `core/network_check.py` | Sorun giderme ağ testi: internet, ağ girişi, sağlayıcı, IPv4/IPv6, vekil sunucu, hizmet erişimi |
 | `core/net_tools.py` | Ağ ölçüm araçları (oyun ağ testinden uyarlandı): TCP kararlılık, DNS, VPN/Wi-Fi, güvenlik cihazı imzaları |
+| `core/error_log.py` | İsteğe bağlı yerel hata kaydı; kişisel bilgileri temizler, kendiliğinden göndermez |
 | `core/panel_status.py` | Panel göstergesi için kota ve yerel kullanım özeti |
 | `core/system_tray.py` | Cinnamon paneli kurulumu, Windows/macOS sistem tepsisi |
 | `core/updates.py` | Otomatik güncelleme (boyut ve SHA-256 denetimli) |
@@ -111,3 +114,7 @@ Güvenlik kuralı (CSP) satır içi `style=""` ve `<script>` kabul etmez. Görü
 ## Sürüm yayımı
 
 `VERSION` dosyası değişip `main` dalına gönderildiğinde `.github/workflows/release.yml` yeni sürümü derleyip yayımlar.
+
+## Yayın
+
+- `scripts/release_notes.py`: Bir önceki yayından bu yana yapılan commit’lerden Türkçe sürüm notu üretir; `release.yml` yayın sayfasına bunu yazar.

@@ -19,6 +19,8 @@ DEFAULTS: dict[str, Any] = {
     "remember_permission": True,
     "model_id": None,
     "workdir": None,
+    # İsteğe bağlı yerel hata kaydı; varsayılan kapalı.
+    "error_log": False,
 }
 
 
@@ -44,6 +46,8 @@ class PrefsStore:
         model = raw.get("model_id")
         if isinstance(model, str) and 0 < len(model) <= 200:
             values["model_id"] = model
+        if isinstance(raw.get("error_log"), bool):
+            values["error_log"] = raw["error_log"]
         workdir = raw.get("workdir")
         if isinstance(workdir, str) and Path(workdir).is_absolute():
             values["workdir"] = workdir

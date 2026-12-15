@@ -11,6 +11,7 @@ const SHORT_PERIODS = { day: "Bugün", hour: "Son 1 saat" };
 const OTHER_PERIODS = { week: "Bu hafta", month: "Bu ay", year: "Bu yıl" };
 const NUMBER = new Intl.NumberFormat("tr-TR");
 const COMPACT = new Intl.NumberFormat("tr-TR", { notation: "compact", maximumFractionDigits: 1 });
+const CREDIT = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 4 });
 const CLOCK = new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit" });
 const DATE_TIME = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 // Masaüstü uygulamasıyla aynı renkler: camgöbeği, kehribar, mercan.
@@ -165,8 +166,11 @@ function panelLines(s, ratio) {
     }
     const renew = renewText(s.daily_reset_at);
     if (renew) lines.push(renew);
+    if (Number.isFinite(s.remaining_cr)) lines.push(`CR bakiyesi: ${CREDIT.format(s.remaining_cr)} CR`);
     if (s.model) lines.push(`Model: ${modelName(s.model)}`);
     if (PERMISSION_LINE[s.permission]) lines.push(PERMISSION_LINE[s.permission]);
+    const year = s.usage?.year;
+    if (year?.top_model) lines.push(`Bu yıl en çok: ${modelName(year.top_model)}`);
     const today = s.usage?.day;
     if (today?.replies) lines.push(`Claude Code bugün ${NUMBER.format(today.replies)} yanıt aldı`);
     if (s.refresh_error) lines.push("Son sorgu başarısız, eski bilgi");
@@ -249,6 +253,7 @@ class EvrenStatus extends Applet.TextIconApplet {
         summary.add(this.cheer);
         this.limit = metric(summary, "Günlük sınır");
         this.reset = metric(summary, "Yenilenme");
+        this.credit = metric(summary, "CR bakiyesi");
 
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         const details = this.addSection(this.menu, "evren-panel-details");
@@ -403,6 +408,7 @@ class EvrenStatus extends Applet.TextIconApplet {
             ? `Günlük kotanın ${percentObject(usedPercent(usedShare))} kullandınız. ${cheer(usedShare)}.`
             : `${cheer(usedShare)}.`;
         this.reset.text = resetTime(s.daily_reset_at);
+        this.credit.text = Number.isFinite(s.remaining_cr) ? `${CREDIT.format(s.remaining_cr)} CR` : "Bilgi yok";
         this.model.text = s.model ? modelName(s.model) : "Seçilmedi";
         this.permission.text = PERMISSIONS[s.permission] || "Bilgi yok";
         this.context.text = tokens(s.context_length);

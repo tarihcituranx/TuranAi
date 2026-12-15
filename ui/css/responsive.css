@@ -318,3 +318,25 @@
 #networkList:empty {
   display: none;
 }
+
+.error-log {
+  margin-top: 10px;
+}
+
+.error-log-report {
+  max-height: 220px;
+  overflow: auto;
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: rgba(4, 9, 26, 0.55);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.error-log-report:empty {
+  display: none;
+}

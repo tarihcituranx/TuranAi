@@ -62,6 +62,9 @@
       </ol>
 
       <div class="rail-footer">
+        <button type="button" class="rail-tool-btn" id="btnOpenUsage">
+          <span class="rail-tool-label">Kullanım özetiniz</span>
+        </button>
         <button type="button" class="rail-tool-btn" id="btnOpenHistoryBackup">
           <span class="rail-tool-label">Sohbet yedeği</span>
         </button>
@@ -752,6 +755,32 @@
   </aside>
 
   <!-- Çekmece 3: Sorun Giderme -->
+  <aside class="drawer drawer-wide" id="usageDrawer" role="dialog" aria-modal="true" aria-labelledby="usageTitle" hidden>
+    <header class="drawer-header">
+      <h2 id="usageTitle">Kullanım özetiniz</h2>
+      <button type="button" class="btn-close" id="btnCloseUsage" aria-label="Kapat">✕</button>
+    </header>
+    <div class="drawer-body usage-body">
+      <div class="usage-periods" role="tablist" aria-label="Dönem">
+        <button type="button" role="tab" class="usage-period" data-period="day">Bugün</button>
+        <button type="button" role="tab" class="usage-period" data-period="week">Bu hafta</button>
+        <button type="button" role="tab" class="usage-period" data-period="month">Bu ay</button>
+        <button type="button" role="tab" class="usage-period" data-period="year">Bu yıl</button>
+      </div>
+      <section class="usage-hero" aria-live="polite">
+        <p class="usage-lead" id="usageLead">Yükleniyor…</p>
+        <p class="usage-number" id="usageNumber"></p>
+        <p class="usage-sub" id="usageSub"></p>
+      </section>
+      <ul class="usage-models" id="usageModels"></ul>
+      <section class="usage-year" id="usageYear" hidden>
+        <h3>Bu yıl EVREN’le</h3>
+        <ul class="usage-facts" id="usageFacts"></ul>
+      </section>
+      <p class="privacy-note">Yalnız EVREN modelleriyle açılan Claude Code oturumları sayılır. Bilgiler bu bilgisayardaki Claude Code kayıtlarından hesaplanır, hiçbir yere gönderilmez. EVREN’in kendi kota sayacı başka uygulamalardan yapılan kullanımı da içerdiği için rakamlar farklı olabilir.</p>
+    </div>
+  </aside>
+
   <aside class="drawer" id="doctorDrawer" role="dialog" aria-modal="true" aria-labelledby="doctorTitle" hidden>
     <header class="drawer-header">
       <h2 id="doctorTitle">Sorun giderme</h2>
@@ -767,6 +796,19 @@
       </div>
       <p class="drawer-sub">İnternetinizi, ağdaki engelleri ve EVREN’e bağlantıyı denetler. En doğru sonuç için Ethernet kablosuyla bağlanın. Test sırasında IP adresiniz ipinfo.io, Google ve Cloudflare’e görünür; anahtarınız gönderilmez.</p>
       <ul class="doctor-list" id="networkList"></ul>
+      <h3 class="doctor-heading">Hata kaydı</h3>
+      <p class="drawer-sub">İsteğe bağlıdır ve varsayılan olarak kapalıdır. Açarsanız uygulamada oluşan hatalar yalnız bu bilgisayarda kaydedilir. Kullanıcı adınız, klasör yolları, anahtarlar, e-posta ve IP adresleri yazılmadan önce silinir. Hiçbir kayıt kendiliğinden gönderilmez.</p>
+      <label class="permission-remember"><input type="checkbox" id="errorLogToggle"> Hataları bu bilgisayarda kaydet</label>
+      <div id="errorLogBox" class="error-log" hidden>
+        <p id="errorLogSummary" class="doctor-detail" role="status"></p>
+        <pre id="errorLogReport" class="error-log-report" tabindex="0"></pre>
+        <div class="about-updates">
+          <button type="button" class="btn btn-secondary btn-small" id="btnCopyErrorLog">Raporu kopyala</button>
+          <button type="button" class="btn btn-secondary btn-small" id="btnReportErrorLog">GitHub’da bildir</button>
+          <button type="button" class="btn btn-ghost btn-small" id="btnClearErrorLog">Kayıtları sil</button>
+        </div>
+        <p class="privacy-note">GitHub’da açılan bildirimler herkese açıktır. Bildirim sayfası raporla dolu açılır; göndermeden önce okuyun, istemediğiniz satırı silin. Siz göndermedikçe geliştiriciye hiçbir şey ulaşmaz.</p>
+      </div>
     </div>
     <footer class="drawer-footer">
       <span class="doctor-checked" id="doctorCheckedAt" role="status"></span>
@@ -779,7 +821,7 @@
     <header class="drawer-header">
       <div>
         <h2 id="privacyTitle">Gizlilik, KVKK ve kullanım bilgileri</h2>
-        <div class="doc-meta">Belge sürümü v2.3.0 · 15.12.2026</div>
+        <div class="doc-meta">Belge sürümü v2.4.0 · 15.12.2026</div>
       </div>
       <button type="button" class="btn-close" id="btnClosePrivacy" aria-label="Kapat">✕</button>
     </header>
@@ -813,7 +855,7 @@
       <div class="drawer-section">
         <h3>Cihazınızdaki kayıtlar</h3>
         <p class="drawer-sub">
-          Arayüz kendi bilgisayarınızda çalışır (<code>127.0.0.1</code>). Son seçtiğiniz model, çalışma klasörü ve izin modu yalnız bu bilgisayardaki ayar klasöründe hatırlanır. T.C. Kimlik Numaranız, e-Devlet şifreniz, API anahtarınız ve sohbet içerikleriniz geliştiriciye iletilmez. Uygulama API anahtarını kimlik doğrulaması için doğrudan EVREN hizmetine gönderir ve yalnızca kendi bilgisayarınızda saklar. Depolama için Windows DPAPI, macOS Anahtar Zinciri veya Linux Secret Service kullanılır. Linux’ta Secret Service kullanılamazsa anahtar, yalnızca hesabınızın erişebildiği bir dosyada saklanır.
+          Arayüz kendi bilgisayarınızda çalışır (<code>127.0.0.1</code>). Son seçtiğiniz model, çalışma klasörü ve izin modu yalnız bu bilgisayardaki ayar klasöründe hatırlanır. Hata kaydı varsayılan olarak kapalıdır; açarsanız hatalar kişisel bilgilerden temizlenip yalnız bu bilgisayarda tutulur ve siz göndermedikçe kimseye ulaşmaz. Kullanım özeti de bilgisayarınızda hesaplanır, gönderilmez. T.C. Kimlik Numaranız, e-Devlet şifreniz, API anahtarınız ve sohbet içerikleriniz geliştiriciye iletilmez. Uygulama API anahtarını kimlik doğrulaması için doğrudan EVREN hizmetine gönderir ve yalnızca kendi bilgisayarınızda saklar. Depolama için Windows DPAPI, macOS Anahtar Zinciri veya Linux Secret Service kullanılır. Linux’ta Secret Service kullanılamazsa anahtar, yalnızca hesabınızın erişebildiği bir dosyada saklanır.
         </p>
       </div>
 

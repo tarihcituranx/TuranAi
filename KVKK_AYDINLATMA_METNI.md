@@ -2,7 +2,7 @@
 
 | KVKK Aydınlatma Metni Sürüm Bilgisi | Değer |
 | :--- | :--- |
-| **KVKK Metin Sürümü** | `v2.3.0` |
+| **KVKK Metin Sürümü** | `v2.4.0` |
 | **İlk Yayın Tarihi** | `08 Aralık 2026` (`08.12.2026`) |
 | **Son Güncelleme Tarihi** | `15 Aralık 2026` (`15.12.2026`) |
 | **Açık Kaynak Proje Deposu** | `https://github.com/tarihcituranx/TuranAi` |
@@ -70,6 +70,8 @@ Bu tablo cihazda yapılan işlemleri ve geliştiriciye veri aktarımı olup olma
 | **İzole Claude Ayarları** | `core/claude_setup.py` | Kullanıcının mevcut `~/.claude/settings.json` dosyasına dokunulmaz; `%APPDATA%\EvrenCode\settings.json` (Unix'te `~/.config/evren-code/settings.json`) dosyası `0600` erişim izniyle yerel diskte üretilir. | **Yoktur (%0)** |
 | **Yerel tercihler ve önbellekler** | `core/web/prefs.py`, `core/ui_server.py`, `core/panel_status.py` | Ayar klasöründe (`~/.config/evren-code`, Windows’ta `%APPDATA%\EvrenCode`) yalnız bu cihazda tutulur: `ui_prefs.json` (izin modu, son seçilen model adı, çalışma klasörünün yolu), `models-cache.json` (EVREN’in herkese açık model kataloğu; anahtar içermez), `panel-status.json` (kota özeti ve bu bilgisayardaki Claude Code kullanım sayıları). Okunan API anahtarı uygulama açıkken en çok 5 dakika yalnız bellekte tutulur, diske yazılmaz. | **Yoktur (%0)** |
 | **Ağ testi** | `core/network_check.py` | Yalnız kullanıcı Sorun giderme’de **Ağı test et** düğmesine bastığında çalışır. Sonuç ekranda gösterilir, kaydedilmez. IP adresi ekranda kısmen gizlenir; şehir bilgisi gösterilmez. API anahtarı hiçbir test isteğine eklenmez. Bağlanılan hizmetler 4.6 bölümünde yazılıdır. | **Yoktur (%0)** |
+| **İsteğe bağlı hata kaydı** | `core/error_log.py` | Varsayılan olarak **kapalıdır**; yalnız kullanıcı Sorun giderme’de “Hataları bu bilgisayarda kaydet” kutusunu işaretlerse çalışır. Uygulamada oluşan hatalar ayar klasöründeki `errors.jsonl` dosyasına (`0600` izinli, en çok 200 kayıt) yazılır. Yazılmadan önce kullanıcı adı, ev klasörü yolu, API anahtarı ve parola benzeri diziler, e-posta ve IP adresleri silinir veya maskelenir. Kayıt kapatıldığında dosya silinir. Kayıtlar kendiliğinden hiçbir yere gönderilmez. Kullanıcı “GitHub’da bildir” düğmesine basarsa tarayıcıda raporla doldurulmuş bir GitHub sorun bildirimi sayfası açılır; bildirim yalnız kullanıcı kendisi gönderirse ve herkese açık olarak yayımlanır (bkz. 4.4). | **Yalnız kullanıcı kendisi gönderirse** |
+| **Kullanım özeti** | `core/panel_status.py`, `ui/js/usage.js` | Bu bilgisayardaki Claude Code oturum kayıtlarından yalnız EVREN modelleriyle yapılan kullanım (yanıt ve token sayıları, en çok kullanılan modeller, etkin gün sayısı, en yoğun gün ve saat, proje ve oturum sayısı) cihaz içinde hesaplanır ve gösterilir. Sohbet içeriği okunmaz; hesaplanan özet saklanmaz ve gönderilmez. | **Yoktur (%0)** |
 | **Ortak Beceri ve Araç Tespiti** | `core/ai_ecosystem.py`, `core/bootstrap.py` | Bilgisayardaki `~/.agents/skills`, `~/.codex/skills`, `~/.gemini/config/skills` vb. klasörler ile `Git / Python / Node.js` varlığı yalnızca yerel diskte taranır ve Windows Junction / Unix Symlink ile bağlanır. | **Yoktur (%0)** |
 
 ---
@@ -156,6 +158,7 @@ Başvuru, talebe konu veriler ve her veri için geçerli işleme şartları bak�
 
 | KVKK Sürümü | Yayın / Güncelleme Tarihi | Değişiklik Özeti |
 | :--- | :--- | :--- |
+| `v2.4.0` | `15.12.2026` | İsteğe bağlı yerel hata kaydı ve kullanıcının kendi göndereceği GitHub hata bildirimi, cihaz içinde hesaplanan kullanım özeti açıklandı. |
 | `v2.3.0` | `15.12.2026` | İsteğe bağlı ağ testi (IPinfo, Google, Cloudflare bağlantıları), yerel tercih ve model kataloğu önbelleği, API anahtarının yalnız bellekte kısa süreli tutulması açıklandı. |
 | `v2.2.2` | `15.12.2026` | Saklama ve imha koşulları, içerik bildirimlerine ilişkin hukuki sebep ve GitHub güncelleme bağlantısı açıklandı. |
 | `v2.2.1` | `10.12.2026` | Geliştiriciyle iletişime ilişkin aydınlatmanın kapsamı, veri akışı ve başvuru yolları açıklığa kavuşturuldu. |

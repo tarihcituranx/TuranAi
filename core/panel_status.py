@@ -13,7 +13,7 @@ from .platform_info import PlatformInfo
 
 _CACHE_LOCK = threading.Lock()
 _TOKEN_FIELDS = ("input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
-_QUOTA_FIELDS = ("daily_remaining_tokens", "daily_limit_tokens", "daily_reset_at")
+_QUOTA_FIELDS = ("daily_remaining_tokens", "daily_limit_tokens", "daily_reset_at", "remaining_cr")
 
 
 def _assistant_usage(path: Path):
@@ -84,8 +84,9 @@ def usage_statistics(config_dir: Path, now: datetime | None = None, catalog: set
                     if previous:
                         when = min(when, previous[1])
                         parts = {k: max(parts[k], previous[2][k]) for k in parts}
-                    messages[id_] = model, when, parts
-    for model, when, parts in messages.values():
+                    messages[id_] = model, when, parts, path
+    replies_by_model = {period: Counter() for period in boundaries}
+    for model, when, parts, _path in messages.values():
         for period, start in boundaries.items():
             if when >= start:
                 tallies[period][model] += sum(parts.values())
@@ -93,6 +94,7 @@ def usage_statistics(config_dir: Path, now: datetime | None = None, catalog: set
                 kinds[period]["cached"] += parts["cache_read_input_tokens"]
                 kinds[period]["output"] += parts["output_tokens"]
                 kinds[period]["replies"] += 1
+                replies_by_model[period][model] += 1
     result = {}
     for period, tally in tallies.items():
         top = tally.most_common(1)
@@ -101,8 +103,34 @@ def usage_statistics(config_dir: Path, now: datetime | None = None, catalog: set
             "top_model": top[0][0] if top else None,
             "top_model_tokens": top[0][1] if top else 0,
             **{key: kinds[period][key] for key in ("sent", "cached", "output", "replies")},
+            "models": [{"model": m, "tokens": t, "replies": replies_by_model[period][m]} for m, t in tally.most_common(5)],
         }
+    result["highlights"] = _highlights([(when, path) for _m, when, _p, path in messages.values()], now)
     return result
+
+
+def _highlights(events: list, now: datetime) -> dict:
+    """Bu yılın özeti: kaç gün kullanıldı, en uzun seri, en yoğun gün ve saat, proje ve oturum sayısı."""
+    if not events:
+        return {"active_days": 0}
+    days = Counter(datetime.fromtimestamp(when).date() for when, _ in events)
+    hours = Counter(datetime.fromtimestamp(when).hour for when, _ in events)
+    ordered = sorted(days)
+    longest = run = 1
+    for before, after in zip(ordered, ordered[1:]):
+        run = run + 1 if (after - before).days == 1 else 1
+        longest = max(longest, run)
+    busiest, busiest_count = days.most_common(1)[0]
+    return {
+        "active_days": len(days),
+        "longest_streak": longest,
+        "busiest_day": busiest.isoformat(),
+        "busiest_day_replies": busiest_count,
+        "favorite_hour": hours.most_common(1)[0][0],
+        "projects": len({path.parent.name for _, path in events}),
+        "sessions": len({path for _, path in events}),
+        "first_day": ordered[0].isoformat(),
+    }
 
 
 def read_status(info: PlatformInfo) -> dict:

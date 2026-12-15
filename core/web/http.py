@@ -20,6 +20,8 @@ from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from .. import error_log
+
 if TYPE_CHECKING:
     from ..ui_server import EvrenUiServer
 
@@ -134,7 +136,11 @@ def make_handler(server: "EvrenUiServer") -> type[BaseHTTPRequestHandler]:
                     self._send_json(HTTPStatus.FORBIDDEN, {"error": "forbidden"})
                     return
                 server.touch()
-                code, body = server.handle_get(route, urllib.parse.parse_qs(parsed.query))
+                try:
+                    code, body = server.handle_get(route, urllib.parse.parse_qs(parsed.query))
+                except Exception as exc:  # noqa: BLE001
+                    error_log.record("sunucu", str(exc), exc, f"GET {route}")
+                    code, body = 500, {"status": "error", "message": "İşlem tamamlanamadı."}
                 self._send_json(code, body)
                 return
 
@@ -183,7 +189,8 @@ def make_handler(server: "EvrenUiServer") -> type[BaseHTTPRequestHandler]:
                 return
             try:
                 code, body = server.handle_post(route, payload)
-            except Exception:
+            except Exception as exc:  # noqa: BLE001
+                error_log.record("sunucu", str(exc), exc, f"POST {route}")
                 code, body = 500, {"status": "error", "message": "İşlem tamamlanamadı."}
             self._send_json(code, body)
 

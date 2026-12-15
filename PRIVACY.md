@@ -1,6 +1,6 @@
 # Gizlilik Politikası, Kurumsal Tanımlar, Bağımsızlık ve Yetkili Kurum İş Birliği (Takedown) Politikası
 
-- **Belge Sürümü:** `v2.3.0` • **İlk Yayın Tarihi:** `08.12.2026` • **Son Güncelleme:** `15.12.2026`
+- **Belge Sürümü:** `v2.4.0` • **İlk Yayın Tarihi:** `08.12.2026` • **Son Güncelleme:** `15.12.2026`
 - **Geliştirici:** Turan KAYA — `tarihcituranx@proton.me` — [github.com/tarihcituranx](https://github.com/tarihcituranx)
 - **İlgili Hukuki Belgeler:** [KVKK Aydınlatma Metni (`KVKK_AYDINLATMA_METNI.md`)](./KVKK_AYDINLATMA_METNI.md) • [Kullanım Koşulları ve Sorumluluk Reddi (`KULLANIM_KOSULLARI_VE_SORUMLULUK_REDDI.md`)](./KULLANIM_KOSULLARI_VE_SORUMLULUK_REDDI.md)
 
@@ -23,6 +23,8 @@ Bu politika TuranX Code’un veri akışını açıklar. Kullanıcıdan bu polit
 - **API anahtarınız cihazınızda saklanır:** TuranX Code geliştiricisi anahtarı görmez, almaz veya saklamaz. TuranX Code, kimlik doğrulaması için anahtarı doğrudan EVREN’e gönderir. Yerel saklama Windows’ta DPAPI, macOS’ta Anahtar Zinciri, Linux’ta Secret Service ile yapılır. Linux’ta güvenli kasa kullanılamazsa anahtar `0600` izinli yerel dosyada tutulur.
 - **Hatırlanan seçimler cihazınızda kalır:** Son seçtiğiniz model, çalışma klasörünün yolu ve izin modu ayar klasöründeki `ui_prefs.json` dosyasında; EVREN’in herkese açık model listesi `models-cache.json` dosyasında tutulur. Bunlar geliştiriciye gönderilmez.
 - **Ağ testi isteğe bağlıdır:** Sorun giderme’deki **Ağı test et** düğmesine basmadıkça çalışmaz. Basarsanız internet sağlayıcınızı göstermek için IP adresiniz ipinfo.io’ya, ağ girişi denetimi için Google’a, IPv4/IPv6 denetimi için Cloudflare’e görünür. Anahtarınız gönderilmez, sonuç saklanmaz.
+- **Hata kaydı isteğe bağlıdır:** Varsayılan olarak kapalıdır. Açarsanız hatalar yalnız bilgisayarınızda, kişisel bilgilerden temizlenerek kaydedilir. Geliştiriciye kendiliğinden hiçbir şey gitmez; raporu görüp isterseniz GitHub’da herkese açık bir sorun bildirimi olarak kendiniz gönderirsiniz.
+- **Kullanım özeti cihazınızda hesaplanır:** En çok kullandığınız modeller ve yıl özeti bilgisayarınızdaki Claude Code kayıtlarından hesaplanır; sohbet içeriği okunmaz, sonuç gönderilmez.
 - **Mevcut Claude ayarlarınız bozulmaz:** Kendi `~/.claude/settings.json` dosyanıza dokunulmaz; TuranX Code ayrı bir ayar dosyası (`--settings`) ile çalışır.
 - **Cihazınızdaki uygulama kayıtları:** TuranX Code ayarları, kota önbelleği, şifreli anahtar dosyası veya işletim sistemi kasasındaki `evren_llm` kaydı cihazınızda bulunur. Bu kayıtları cihazınızdan kaldırabilirsiniz. Claude Code oturum kayıtları kendi yapılandırma dizininde, dışa aktardığınız sohbet arşivleri ise seçtiğiniz klasörde ayrı tutulur. EVREN’de veya GitHub’da tutulan kayıtlarla ilgili başvuru yolları [KVKK Aydınlatma Metni’nin 6. bölümünde](./KVKK_AYDINLATMA_METNI.md) açıklanır.
 

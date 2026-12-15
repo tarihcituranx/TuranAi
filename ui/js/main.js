@@ -16,12 +16,14 @@
 import { $, api, errorText, openExternal, state } from "./core.js";
 import { bindDialogs } from "./dialogs.js";
 import { bindDrawers } from "./drawers.js";
+import { bindErrorLog } from "./error-log.js";
 import { bindExpert } from "./expert.js";
 import { bindInstall } from "./install.js";
 import { bindKey } from "./key.js";
 import { bindLaunch } from "./launch.js";
 import { bindModels, loadStartupModels, updateModelCatalog } from "./models.js";
 import { bindQuota } from "./quota.js";
+import { bindUsage } from "./usage.js";
 import { bindSteps, renderWelcome, setStep, updateRailSkillPill } from "./steps.js";
 
 // Tarayıcı sekmesi yedeğinde uygulamanın açık olduğunu bildirir.
@@ -55,6 +57,8 @@ async function init() {
   bindQuota();
   bindLaunch();
   bindExpert();
+  bindErrorLog();
+  bindUsage();
   bindDialogs();
   bindDrawers();
   bindStaticLinks();
