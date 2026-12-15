@@ -193,7 +193,12 @@ def friendly_error(res: ApiResult) -> str:
         "orgMember": "Bu anahtar, üyeliği sona eren bir kuruma bağlı. Kendi hesabınızla yeni anahtar oluşturun.",
         "apiClosed": "EVREN hizmeti bakım nedeniyle geçici olarak kapalı. Biraz sonra tekrar deneyin.",
         "terms": "Kullanım şartları henüz kabul edilmemiş.",
-    }.get(res.code, f"Beklenmeyen sunucu yanıtı (HTTP {res.status}). Yeni bir anahtar oluşturup tekrar deneyin.")
+    }.get(res.code) or {
+        429: "EVREN aynı anda gönderilebilecek istek sınırına ulaştınız. Birkaç saniye bekleyip tekrar deneyin.",
+        502: "EVREN sunucusu şu an yanıt veremiyor. Biraz sonra tekrar deneyin.",
+        503: "Bu model şu an kullanılamıyor (yoğunluk ya da bakım). Başka bir model seçin ya da biraz sonra deneyin.",
+        504: "EVREN zamanında yanıt vermedi. Biraz sonra tekrar deneyin.",
+    }.get(res.status, f"Beklenmeyen sunucu yanıtı (HTTP {res.status}). Yeni bir anahtar oluşturup tekrar deneyin.")
 
 
 # ---------- Gömülü CLI (`EvrenCode.exe --api ...`) ----------

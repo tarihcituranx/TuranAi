@@ -406,6 +406,19 @@
                     <summary>Yoğun saat çarpanı nedir?</summary>
                     <p>Yoğun saatlerde normal model ücretinin katı uygulanır. Örneğin 2× tarifede normalde 1 CR tutan istek 2 CR tutar. Güncel oranlar ve kurallar EVREN platformu tarafından belirlenir.</p>
                   </details>
+                  <details>
+                    <summary>“Çok fazla istek” (429) uyarısı neden çıkar?</summary>
+                    <p>EVREN, aynı anda gönderilebilecek istek sayısını hesap ve model başına sınırlar. Claude Code bir işi birkaç parçaya bölüp aynı anda yürütürse bu sınıra takılabilir. Birkaç saniye bekleyip tekrar deneyin. Sınırınızı kota kartındaki <strong>Ayrıntılar</strong> bölümünde, “eşzamanlı istek” satırında görebilirsiniz.</p>
+                  </details>
+                  <details>
+                    <summary>Model neden yanıt vermiyor (503)?</summary>
+                    <p>Model, yoğunluk ya da bakım yüzünden bir süre kapalı olabilir. Hesabınızda bir sorun yoktur. Listeden başka bir model seçin ya da biraz sonra yeniden deneyin.</p>
+                  </details>
+                  <details>
+                    <summary>Modeller neden farklı hızda yanıt verir?</summary>
+                    <p>Her model farklı büyüklükte ve farklı sunucularda çalışır. Derin düşünen modeller yanıt vermeden önce bir süre düşünür; bu yüzden ilk kelime geç gelebilir ama zor işlerde daha tutarlıdır. Hız, EVREN’in o anki yüküne göre de değişir.</p>
+                    <p>15 Aralık 2026’da üç kısa görevle yaptığımız ölçümde saniyede üretilen yaklaşık metin miktarı: qwen3-vl-30b 95–140, gemma-4-31b 20–80, deepseek-v4.1-flash 5–30, qwen3.8-flash-next 12–14 token. Bu sayılar yön göstermek içindir; sizin denemenizde farklı çıkabilir.</p>
+                  </details>
                 </div>
                 <p class="quota-faq-note">Güncel kredi oranları, başlangıç miktarları ve kota limitleri EVREN platformu kurallarına göre değişebilir. Ayrıntılar için <a href="https://evren.ssyz.org.tr/llm/models" target="_blank" rel="noopener noreferrer">EVREN model ve fiyat sayfasına</a> bakabilirsiniz.</p>
               </section>

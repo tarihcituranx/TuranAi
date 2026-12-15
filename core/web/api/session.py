@@ -37,6 +37,8 @@ def quota_error(result: evren_api.ApiResult) -> str:
         return "EVREN kota sorgusuna erişim vermedi (HTTP 403)."
     if result.status == 429:
         return "EVREN kota sorgusunu geçici olarak sınırladı (HTTP 429). Biraz sonra yeniden deneyin."
+    if result.status in (502, 503, 504):
+        return "EVREN şu an yoğun ya da bakımda. Kotayı biraz sonra yeniden yenileyin."
     return "EVREN kotası alınamadı. Biraz sonra yeniden deneyin."
 
 

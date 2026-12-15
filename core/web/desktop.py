@@ -9,7 +9,7 @@ import sys
 import time
 import webbrowser
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import Any, TYPE_CHECKING
 
 from .. import platform_info as pi
 from ..platform_info import PlatformInfo, resource_path
@@ -59,11 +59,31 @@ def find_app_browser(info: PlatformInfo) -> Path | None:
             if candidate.is_file():
                 return candidate
         return None
+    if info.key == "macos":
+        for app in ("Google Chrome", "Microsoft Edge", "Chromium", "Brave Browser"):
+            for root in (Path("/Applications"), info.home / "Applications"):
+                candidate = root / f"{app}.app" / "Contents" / "MacOS" / app
+                if candidate.is_file():
+                    return candidate
+        return None
     for name in ("microsoft-edge", "google-chrome", "chromium", "chromium-browser"):
         found = shutil.which(name)
         if found:
             return Path(found)
     return None
+
+
+def window_size(webview_module: Any = None) -> tuple[int, int]:
+    """Ekranın büyüklüğüne göre açılış boyutu: küçük dizüstünde ekrana sığar,
+    büyük ekranda gereksiz küçük kalmaz."""
+    width, height = 980, 700
+    try:
+        screen = webview_module.screens[0]
+        width = int(min(max(screen.width * 0.62, 980), 1440, screen.width - 40))
+        height = int(min(max(screen.height * 0.8, 700), 1000, screen.height - 60))
+    except Exception:
+        pass
+    return max(width, 820), max(height, 580)
 
 
 def _run_webview(info: PlatformInfo, srv: "EvrenUiServer") -> bool:
@@ -72,8 +92,9 @@ def _run_webview(info: PlatformInfo, srv: "EvrenUiServer") -> bool:
     except Exception:
         return False
     try:
+        width, height = window_size(webview)
         win = webview.create_window(
-            pi.APP_NAME, srv.launch_url, width=980, height=700, min_size=(820, 580),
+            pi.APP_NAME, srv.launch_url, width=width, height=height, min_size=(820, 580),
             background_color="#070B16", text_select=True,
         )
         srv.attach_webview_window(win)
@@ -97,7 +118,7 @@ def run(info: PlatformInfo, srv: "EvrenUiServer") -> int:
         profile = info.cache_dir / "app-window"
         profile.mkdir(parents=True, exist_ok=True)
         subprocess.Popen([
-            str(browser), f"--app={srv.launch_url}", "--window-size=980,700",
+            str(browser), f"--app={srv.launch_url}", "--window-size={},{}".format(*window_size()),
             f"--user-data-dir={profile}", "--no-first-run", "--no-default-browser-check",
         ]).wait()
         return 0

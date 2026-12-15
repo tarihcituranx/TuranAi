@@ -115,6 +115,7 @@
 
 /* Uzun pencereler (Hakkında gibi) ekrana sığar, Kapat düğmesi hep görünür. */
 .key-dialog {
+  max-height: calc(100vh - 32px);
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
   overscroll-behavior: contain;

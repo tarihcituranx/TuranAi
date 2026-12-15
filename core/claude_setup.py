@@ -494,8 +494,8 @@ def write_windows_launch_script(
         "Clear-Host\n"
         "Write-Host '  ============================================================' -ForegroundColor DarkCyan\n"
         f"Write-Host ('   ' + {q(title)}) -ForegroundColor Cyan\n"
-        "Write-Host '   Ne yapmak istediginizi Turkce yazip Enter tusuna basin.' -ForegroundColor Gray\n"
-        "Write-Host '   Oturumu kapatmak icin /exit yazabilirsiniz.' -ForegroundColor DarkGray\n"
+        "Write-Host '   Ne yapmak istediğinizi Türkçe yazıp Enter tuşuna basın.' -ForegroundColor Gray\n"
+        "Write-Host '   Oturumu kapatmak için /exit yazın.' -ForegroundColor DarkGray\n"
         "Write-Host '  ============================================================' -ForegroundColor DarkCyan\n"
         "Write-Host ''\n"
         f"$claudeArgs = @({', '.join(q(arg) for arg in args)})\n"
@@ -503,9 +503,9 @@ def write_windows_launch_script(
         "$code = $LASTEXITCODE\n"
         "if ($code -ne 0) {\n"
         "    Write-Host ''\n"
-        "    Write-Host \"  [!] TuranX Code beklenmedik bir durumla kapandi (kod: $code).\" -ForegroundColor Yellow\n"
-        "    Write-Host '  Internet baglantinizi veya TuranX Code penceresindeki Sorun Giderme bolumunu kontrol edin.' -ForegroundColor Gray\n"
-        "    [void](Read-Host '  Pencereyi kapatmak icin Enter tusuna basin')\n"
+        "    Write-Host \"  [!] Claude Code beklenmedik biçimde kapandı (kod: $code).\" -ForegroundColor Yellow\n"
+        "    Write-Host '  İnternet bağlantınızı ya da TuranX Code penceresindeki Sorun giderme bölümünü kontrol edin.' -ForegroundColor Gray\n"
+        "    [void](Read-Host '  Pencereyi kapatmak için Enter tuşuna basın')\n"
         "}\n"
     )
     script.write_text(ps_body, encoding="utf-8-sig")
