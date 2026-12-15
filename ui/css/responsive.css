@@ -212,3 +212,50 @@
   margin: 8px 0 0;
   font-size: var(--fs-sm);
 }
+
+/* Hakkında: tıklanınca GitHub'da açılan çalışmalar */
+.about-work {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.about-work-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.about-work-link:hover,
+.about-work-link:focus-visible {
+  border-color: var(--cyan);
+  background: rgba(62, 224, 245, 0.06);
+}
+
+.about-work-link strong {
+  grid-column: 1;
+}
+
+.about-work-link span:not(.about-work-arrow) {
+  grid-column: 1;
+  color: var(--ink-secondary);
+  font-size: var(--fs-sm);
+}
+
+.about-work-arrow {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  color: var(--cyan);
+}

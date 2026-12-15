@@ -21,6 +21,11 @@ EXTERNAL_LINKS = {
     "instagram": "https://www.instagram.com/tarihcituranx",
     "releases": updates.RELEASES,
     "site": evren_api.SITE,
+    # Hakkında penceresindeki çalışmalar
+    "work-3xui": "https://github.com/MHSanaei/3x-ui/pulls?q=is%3Apr+author%3Atarihcituranx",
+    "work-easyeffects": "https://github.com/wwmm/easyeffects",
+    "work-gtfs": "https://github.com/tarihcituranx/Samsun-GTFS-RT",
+    "work-turanx": f"https://github.com/{updates.REPOSITORY}",
 }
 
 
