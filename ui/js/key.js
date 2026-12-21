@@ -3,14 +3,17 @@
 import { $, api, errorText, showFeedback, state, withBusy } from "./core.js";
 import { closeAllDrawers, onDrawersClosed, openDrawer } from "./drawers.js";
 import { updateModelCatalog } from "./models.js";
-import { renderQuota } from "./quota.js";
+import { refreshQuota, renderQuota } from "./quota.js";
 import { setStep } from "./steps.js";
 
 const REVEAL_SECONDS = 30;
 let termsPending = false;
+// Kayıtlı anahtar için (anahtarı yeniden yapıştırmadan) şart onayı açıldı mı?
+let savedKeyTerms = false;
 
 function onKeySaved(res) {
   termsPending = false;
+  savedKeyTerms = false;
   $("apiKeyInput").value = "";
   if (state.app) {
     state.app.has_key = true;
@@ -41,6 +44,7 @@ async function verifyKey() {
       }
       if (res.status === "terms_required") {
         termsPending = true;
+        savedKeyTerms = false;
         state.termsVersion = res.terms_version || 1;
         $("termsContentBox").textContent = res.terms_content || "";
         $("termsAgreeCheck").checked = false;
@@ -67,13 +71,35 @@ async function acceptTerms() {
       showFeedback("termsFeedback", res.message || "Onay kaydedilemedi.", true);
       return;
     }
+    const wasSavedKey = savedKeyTerms;
     termsPending = false;
+    savedKeyTerms = false;
     closeAllDrawers();
     onKeySaved(res);
+    if (wasSavedKey) refreshQuota();
   } catch (err) {
     showFeedback("termsFeedback", errorText(err), true);
   } finally {
     btn.disabled = !$("termsAgreeCheck").checked;
+  }
+}
+
+/** Kayıtlı anahtar için EVREN şart onayı istiyorsa onay çekmecesini açar. */
+export async function openTermsRequirement() {
+  try {
+    const res = await api("/api/terms-requirement", "POST", {});
+    if (res.status !== "terms_required") return false;
+    termsPending = true;
+    savedKeyTerms = true;
+    state.termsVersion = res.terms_version || 1;
+    $("termsContentBox").textContent = res.terms_content || "";
+    $("termsAgreeCheck").checked = false;
+    $("btnAcceptTerms").disabled = true;
+    showFeedback("termsFeedback", "");
+    openDrawer("termsDrawer");
+    return true;
+  } catch (_) {
+    return false;
   }
 }
 
@@ -246,6 +272,13 @@ export function bindKey() {
     if (!termsPending) return;
     termsPending = false;
     api("/api/cancel-terms", "POST", {}).catch(() => {});
-    showFeedback("keyFeedback", "Kullanım şartları onaylanmadığı için anahtar kaydedilmedi.", true);
+    showFeedback(
+      "keyFeedback",
+      savedKeyTerms
+        ? "Kullanım şartları onaylanmadı. EVREN, anahtarınızı kullanmak için güncel şartların onaylanmasını istiyor."
+        : "Kullanım şartları onaylanmadığı için anahtar kaydedilmedi.",
+      true,
+    );
+    savedKeyTerms = false;
   });
 }

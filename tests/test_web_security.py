@@ -130,7 +130,7 @@ def test_every_route_is_registered_once():
         "/api/error-log", "/api/error-log/clear", "/api/error-log/client", "/api/error-log/report-issue", "/api/error-log/settings",
         "/api/export-history", "/api/install-tools", "/api/launch", "/api/network-check", "/api/network-quick", "/api/report-detection", "/api/open-url",
         "/api/pick-folder", "/api/prefs", "/api/quota", "/api/reveal-key", "/api/start-install",
-        "/api/sync-skills", "/api/usage-summary", "/api/verify-key",
+        "/api/sync-skills", "/api/terms-requirement", "/api/usage-summary", "/api/verify-key",
     }
     assert set(routes.router.paths) == expected
 
@@ -177,3 +177,68 @@ def test_api_key_is_not_forwarded_on_redirect():
         httpd.server_close()
     assert result.status == 302 and not result.ok
     assert [path for path, _ in seen] == ["/v1/models"]
+
+
+def test_verify_key_shows_terms_even_if_models_error_code_differs(server):
+    """EVREN /models farklı bir 403 kodu dönse bile şart onayı eksikse onay ekranı açılır."""
+    from core import evren_api, keystore
+
+    repo_key = "evren_llm_test_key_123456789"
+    with mock.patch("core.evren_api.list_models", return_value=evren_api.ApiResult(403, {"error": {"code": "forbidden"}})), \
+         mock.patch("core.evren_api.terms_status", return_value=evren_api.ApiResult(200, {"current_version": 2, "accepted": False})), \
+         mock.patch("core.evren_api.terms_text", return_value=evren_api.ApiResult(200, {"version": 2, "content": "Şartlar metni"})), \
+         mock.patch.object(keystore, "looks_like_key", return_value=True):
+        _, result = server.handle_post("/api/verify-key", {"key": repo_key})
+    assert result["status"] == "terms_required"
+    assert result["terms_version"] == 2
+    assert result["terms_content"] == "Şartlar metni"
+    assert server.pending_key == repo_key
+
+
+def test_saved_key_without_terms_acceptance_prompts_and_accepts(server):
+    """Önceden kayıtlı anahtar şart onayı olmadan kullanılamıyorsa onay akışı yine çalışır."""
+    from core import evren_api
+
+    repo_key = "evren_llm_saved_key_123456789"
+    saved = {}
+    with mock.patch("core.evren_api.terms_status", return_value=evren_api.ApiResult(200, {"current_version": 3, "accepted": False})), \
+         mock.patch("core.evren_api.terms_text", return_value=evren_api.ApiResult(200, {"version": 3, "content": "Güncel şartlar"})), \
+         mock.patch("core.keystore.read_key", return_value=repo_key):
+        _, prompted = server.handle_post("/api/terms-requirement", {})
+    assert prompted["status"] == "terms_required"
+    assert prompted["terms_version"] == 3
+    assert server.pending_key == repo_key
+
+    def fake_save(info, key):
+        saved["key"] = key
+        return "Test Kasası"
+
+    with mock.patch("core.evren_api.accept_terms", return_value=evren_api.ApiResult(200, {"accepted_version": 3})), \
+         mock.patch("core.evren_api.list_models", return_value=evren_api.ApiResult(200, {"data": [{"id": "m1", "task": "chat", "context_length": 1000, "capabilities": {"tools": True}}]})), \
+         mock.patch("core.keystore.save_key", side_effect=fake_save):
+        _, accepted = server.handle_post("/api/accept-terms", {"agreed": True, "version": 3})
+    assert accepted["status"] == "ok"
+    assert saved["key"] == repo_key
+    assert server.pending_key is None
+
+
+def test_accept_terms_refreshes_stale_version_once(server):
+    """EVREN şart sürümünü yenilemişse güncel sürüm otomatik alınıp bir kez daha denenir."""
+    from core import evren_api
+
+    server.pending_key = "evren_llm_x"
+    calls = []
+
+    def fake_accept(key, version):
+        calls.append(version)
+        if version == 1:
+            return evren_api.ApiResult(400, {"error": {"code": "termsVersion"}})
+        return evren_api.ApiResult(200, {"accepted_version": 2})
+
+    with mock.patch("core.evren_api.accept_terms", side_effect=fake_accept), \
+         mock.patch("core.evren_api.terms_text", return_value=evren_api.ApiResult(200, {"version": 2, "content": "Yeni şartlar"})), \
+         mock.patch("core.evren_api.list_models", return_value=evren_api.ApiResult(200, {"data": []})), \
+         mock.patch("core.keystore.save_key", return_value="Test Kasası"):
+        _, result = server.handle_post("/api/accept-terms", {"agreed": True, "version": 1})
+    assert result["status"] == "ok"
+    assert calls == [1, 2]

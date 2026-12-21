@@ -156,7 +156,10 @@ def quota(server: "EvrenUiServer", payload: dict) -> Response:
             pass
     result = evren_api.get_quota(key, model_id) if model_id else evren_api.get_quota(key)
     if not result.ok or not isinstance(result.data, dict):
-        return error(quota_error(result))
+        message = quota_error(result)
+        if result.code == "terms" or (result.status == 403 and result.code in ("", "termsVersion")):
+            return 200, {"status": "error", "message": message, "terms_required": True}
+        return error(message)
     try:
         panel_status.record_quota(server.info, result.data, model_id)
     except OSError:

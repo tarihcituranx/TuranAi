@@ -216,6 +216,10 @@ export async function refreshQuota() {
     if (request !== state.quotaRequest) return;
     if (res.status !== "ok") {
       status.textContent = res.message;
+      // Kayıtlı anahtar şart onayı olmadan kullanılamıyor: onay ekranını aç.
+      if (res.terms_required) {
+        import("./key.js").then((m) => m.openTermsRequirement());
+      }
       return;
     }
     status.hidden = renderQuota(res.quota);

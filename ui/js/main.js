@@ -19,7 +19,7 @@ import { bindDrawers } from "./drawers.js";
 import { bindErrorLog } from "./error-log.js";
 import { bindExpert } from "./expert.js";
 import { bindInstall } from "./install.js";
-import { bindKey } from "./key.js";
+import { bindKey, openTermsRequirement } from "./key.js";
 import { bindLaunch } from "./launch.js";
 import { bindModels, loadStartupModels, updateModelCatalog } from "./models.js";
 import { bindQuota } from "./quota.js";
@@ -76,6 +76,8 @@ async function init() {
       loadStartupModels();
     }
     setStep(5);
+    // Anahtar kayıtlı olsa da EVREN şart onayı eksik olabilir; sessizce denetle.
+    openTermsRequirement();
   } else {
     setStep(1);
   }
