@@ -49,7 +49,7 @@ function renderQuotaWindow(quota) {
   detail.textContent = `Sınır ${friendlyDay(reset)} yenilenir.`;
 }
 
-/** "Bugün 18.30’da", "Yarın 03.00’te", yoksa "16.12.2026 03.00’te" (İstanbul saati). */
+/** "bugün 18.30’da", "yarın 03.00’te", yoksa "16.12.2026 03.00’te" (İstanbul saati). */
 export function friendlyDay(ts, now = Date.now()) {
   const shift = (t) => new Date(t + 3 * 3600000);
   const at = shift(ts);
@@ -64,8 +64,8 @@ export function friendlyDay(ts, now = Date.now()) {
   const TENS = ["da", "da", "de", "da", "ta", "de"];
   const suffix = spoken === 0 ? "da" : spoken % 10 ? ONES[spoken % 10] : TENS[spoken / 10];
   const clock = `${hh}.${mm}’${suffix}`;
-  if (day(at) === day(today)) return `Bugün ${clock}`;
-  if (day(at) === day(tomorrow)) return `Yarın ${clock}`;
+  if (day(at) === day(today)) return `bugün ${clock}`;
+  if (day(at) === day(tomorrow)) return `yarın ${clock}`;
   return `${at.getUTCDate()}.${String(at.getUTCMonth() + 1).padStart(2, "0")}.${at.getUTCFullYear()} ${clock}`;
 }
 
@@ -97,14 +97,13 @@ export function peakState(peak, now = Date.now()) {
   const times = `${peak.start.replace(":", ".")}-${peak.end.replace(":", ".")}`;
   const factor = Number(peak.multiplier);
   const multiplier = factor > 1 ? fmt.credit.format(factor) : null;
-  const rate = multiplier ? `${multiplier} kat kredi` : "farklı ücret";
   const workday = peak.days.includes(day) && !(peak.excluded_dates || []).includes(date);
   const weekdays = peak.days.length === 5 && peak.days.every((d) => d >= 1 && d <= 5) ? "hafta içi" : "belirli günlerde";
   const cost = multiplier ? `normalin ${multiplier} katı kredi harcanır` : "farklı ücret uygulanabilir";
-  const schedule = `Yoğun saatler ${weekdays} ${times} arasında. Bu saatlerde ${cost}.`;
+  const schedule = `Yoğun tarife ${weekdays} ${times} arasında geçerli. Bu saatlerde ${cost}.`;
   if (workday && minutes >= toMinutes(peak.start) && minutes < toMinutes(peak.end)) {
     const end = peak.end.replace(":", ".");
-    return { text: `Yoğun saat · ${end}’${dative(peak.end)} kadar ${rate}`, schedule };
+    return { text: `Yoğun tarifede ${end}’${dative(peak.end)} kadar ${cost}.`, schedule };
   }
   return { schedule };
 }
@@ -131,6 +130,7 @@ export function renderQuota(quota) {
   $("quotaRemaining").textContent = fmt.value(remaining);
   $("quotaLimit").textContent = fmt.value(limit);
   $("quotaMeterWrap").hidden = !hasMeter;
+  $("quotaRemainingPercent").hidden = !hasMeter;
   if (hasMeter) {
     const ratio = Math.max(0, Math.min(1, remaining / limit));
     $("quotaMeter").value = 100 * ratio;
@@ -140,7 +140,7 @@ export function renderQuota(quota) {
   $("quotaCredit").textContent = fmt.value(credit, summaryCredit);
   $("quotaCreditDetail").textContent = credit === null ? "—" : `${fmt.value(credit, fmt.credit)} CR`;
   const dailyReset = fmt.setTime($("quotaDailyReset"), quota.daily_reset_at);
-  $("quotaResetLabel").hidden = !Number.isFinite(dailyReset);
+  $("quotaResetSummary").hidden = !Number.isFinite(dailyReset);
   fmt.setTime($("quotaWindowReset"), quota.reset_at);
   if (Number.isFinite(dailyReset)) $("quotaDailyReset").textContent = friendlyDay(dailyReset);
   scheduleQuotaRefresh(dailyReset, "quotaDailyTimer");

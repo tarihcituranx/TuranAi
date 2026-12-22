@@ -3,9 +3,9 @@
 import { $, api, errorText, showFeedback, state, withBusy } from "./core.js";
 
 const PERMISSION_TEXT = {
-  plan: "Asistan dosyaları okur, inceler ve ne yapılması gerektiğini anlatan bir plan çıkarır. Hiçbir dosyayı değiştirmez, komut çalıştırmaz. Bir projeyi ilk kez tanırken ya da yalnız fikir almak istediğinizde seçin.",
-  manual: "Asistan her dosya değişikliğinden ve komuttan önce ne yapacağını gösterip onayınızı bekler. Günlük kullanım için önerilen moddur.",
-  bypassPermissions: "Asistan size sormadan dosyaları değiştirir ve komut çalıştırır. Uygulamayı yeniden açtığınızda Onaylı seçilir. Yalnız güvendiğiniz ve yedeği olan bir klasörde seçin.",
+  plan: "Asistan projeyi inceleyip bir plan çıkarır. Bu modda dosyaları değiştiremez.",
+  manual: "Asistan, izin gerektiren işlemlerde onayınızı bekler.",
+  bypassPermissions: "Asistan bu oturumda onay almadan dosyaları değiştirebilir ve komut çalıştırabilir. Uygulamayı yeniden açtığınızda Onaylı mod seçilir.",
 };
 
 const PERMISSION_LABELS = { plan: "İnceleme", manual: "Onaylı", bypassPermissions: "Tam yetki" };
@@ -120,8 +120,9 @@ function bindAgents() {
     }
     if (!agent.installed && agent.install_link) {
       const link = Object.assign(document.createElement("button"), {
-        type: "button", className: "source-link", textContent: "Nasıl kurulur? ↗",
+        type: "button", className: "source-link", textContent: "Kurulum",
       });
+      link.setAttribute("aria-label", `${agent.label} kurulum bilgileri`);
       link.dataset.openUrl = agent.install_link;
       body.append(link);
     }

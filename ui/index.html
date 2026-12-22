@@ -29,9 +29,9 @@
           <div class="brand-text">
             <span class="brand-title">TuranX Code</span>
             <span class="brand-version" id="brandVersion">—</span>
+            <span class="independence-notice">Bağımsız açık kaynak projesi</span>
           </div>
         </div>
-        <p class="independence-notice">Bağımsız açık kaynak projesi</p>
       </div>
 
       <ol class="step-list" id="stepList">
@@ -328,14 +328,17 @@
           <section class="quota-panel" aria-label="Hesap kotası">
             <div class="quota-header">
               <dl class="quota-metrics" id="quotaMetrics" hidden>
-                <div><dt class="sr-only">Kalan token</dt><dd><strong id="quotaRemaining">—</strong> token</dd></div>
+                <div><dt class="sr-only">Kalan token</dt><dd><strong id="quotaRemaining">—</strong> token <span class="quota-percent" id="quotaRemainingPercent" hidden></span></dd></div>
                 <div><dt class="sr-only">Kalan kredi</dt><dd><strong id="quotaCredit">—</strong> CR</dd></div>
-                <div><dt class="sr-only">Kota yenilenmesi</dt><dd><time id="quotaDailyReset">—</time><span id="quotaResetLabel" hidden> yenilenir</span></dd></div>
+                <div id="quotaResetSummary" hidden><dt class="sr-only">Kota yenilenmesi</dt><dd>Kota <time id="quotaDailyReset"></time> yenilenir.</dd></div>
               </dl>
               <div class="quota-actions">
                 <button type="button" class="btn btn-ghost btn-small" id="btnQuotaDetails" aria-expanded="false" aria-controls="quotaDetails" hidden>Ayrıntılar</button>
                 <button type="button" class="btn btn-secondary btn-small" id="btnRefreshQuota" aria-label="Kotayı yenile">Yenile</button>
               </div>
+            </div>
+            <div class="quota-meter" id="quotaMeterWrap" hidden>
+              <meter id="quotaMeter" min="0" max="100" value="0" aria-label="Günlük kotada kalan token oranı"></meter>
             </div>
             <p class="quota-peak" id="quotaPeak" role="status" hidden></p>
             <div class="quota-rate" id="quotaRate" hidden>
@@ -366,10 +369,6 @@
                   <div><dt>Modelde eşzamanlı istek</dt><dd id="quotaModelConcurrent">—</dd></div>
                   <div><dt>Adil paylaşım</dt><dd id="quotaFairShare">—</dd></div>
                 </dl>
-                <div class="quota-meter" id="quotaMeterWrap" hidden>
-                  <meter id="quotaMeter" min="0" max="100" value="0" aria-label="Günlük kotada kalan token oranı"></meter>
-                  <span id="quotaRemainingPercent"></span>
-                </div>
                 <p class="quota-checked" id="quotaSchedule" hidden></p>
                 <p class="quota-checked" id="quotaChecked" hidden>Son sorgu <time id="quotaCheckedAt"></time></p>
               </section>
@@ -390,32 +389,31 @@
           </div>
           <fieldset class="launch-permissions">
             <legend>Oturum izinleri</legend>
-            <p class="permission-scope">Asistanın ne zaman onay isteyeceğini seçin. Yanıtları EVREN modeli üretir. Kullanım EVREN kotanızdan düşer.</p>
             <div class="permission-options">
               <label class="permission-option">
                 <input type="radio" name="launchPermission" value="plan">
                 <span class="permission-option-body">
                   <span class="permission-name">İnceleme</span>
-                  <span class="permission-tag">Yalnız okur, değiştirmez</span>
+                  <span class="permission-tag">Dosyaları inceler.</span>
                 </span>
               </label>
               <label class="permission-option">
                 <input type="radio" name="launchPermission" value="manual" checked>
                 <span class="permission-option-body">
                   <span class="permission-name">Onaylı</span>
-                  <span class="permission-tag">Her adımda sorar</span>
+                  <span class="permission-tag">Gerektiğinde onay ister.</span>
                 </span>
               </label>
               <label class="permission-option">
                 <input type="radio" name="launchPermission" value="bypassPermissions">
                 <span class="permission-option-body">
                   <span class="permission-name">Tam yetki</span>
-                  <span class="permission-tag">Sormadan çalışır</span>
+                  <span class="permission-tag">Onay almadan çalışır.</span>
                 </span>
               </label>
             </div>
             <label class="permission-remember"><input type="checkbox" id="rememberPermission" checked> Seçimimi hatırla</label>
-            <p id="permissionSummary" class="permission-summary" role="status">Asistan her dosya değişikliğinden ve komuttan önce ne yapacağını gösterip onayınızı bekler. Günlük kullanım için önerilen moddur.</p>
+            <p id="permissionSummary" class="permission-summary" role="status">Asistan, izin gerektiren işlemlerde onayınızı bekler.</p>
             <details class="permission-details">
               <summary>Teknik ayrıntılar</summary>
               <p class="permission-flag">Komuta eklenen ayar: <code id="permissionFlag">--permission-mode manual</code></p>

@@ -143,6 +143,7 @@
 
 .launch-agents {
   margin-top: 0;
+  padding: 4px 8px 7px;
 }
 
 .launch-permissions legend,
@@ -152,19 +153,6 @@
   font-size: var(--fs-body-sm);
   font-weight: 700;
   letter-spacing: 0.01em;
-}
-
-.permission-scope {
-  margin: 0 0 10px;
-  color: var(--ink-secondary);
-  font-size: var(--fs-sm);
-  line-height: 1.5;
-  max-width: 66ch;
-}
-
-.permission-scope strong {
-  color: var(--ink);
-  font-weight: 650;
 }
 
 .permission-options {
@@ -241,14 +229,10 @@
 }
 
 .permission-summary {
-  margin: 9px 0 0;
-  padding: 9px 12px;
-  border-radius: var(--r-sm);
-  background: rgba(4, 9, 26, 0.55);
-  border: 1px solid var(--line);
+  margin: 6px 0 0;
   color: var(--ink-secondary);
-  font-size: var(--fs-sm);
-  line-height: 1.55;
+  font-size: var(--fs-xs);
+  line-height: 1.45;
 }
 
 .permission-option.is-unavailable {
@@ -295,8 +279,8 @@
 
 .agent-options .permission-option {
   align-items: center;
-  padding-block: 8px;
-  min-height: 44px;
+  padding: 4px 7px;
+  min-height: 32px;
 }
 
 .agent-options input {
@@ -304,6 +288,7 @@
 }
 
 .agent-options .permission-option-body {
+  flex: 1;
   flex-flow: row wrap;
   align-items: center;
   gap: 2px 7px;
@@ -318,17 +303,13 @@
     padding-top: 13px;
   }
 
-  .launch-agents {
-    padding: 8px;
-  }
-
   .agent-options {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 5px;
   }
 
   .agent-options .permission-option {
-    padding: 6px 7px;
+    padding: 4px 6px;
   }
 
   .agent-options input {

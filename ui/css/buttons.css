@@ -243,10 +243,6 @@
     border-bottom: 0;
   }
 
-  .independence-notice {
-    margin: 6px 0 0;
-  }
-
   .rail .step-list {
     grid-column: 1 / -1;
     display: flex;
