@@ -41,7 +41,7 @@ class PrefsStore:
             raw = {}
         values = dict(DEFAULTS)
         mode = raw.get("permission_mode")
-        if isinstance(mode, str) and mode in claude_setup.PERMISSION_MODES:
+        if isinstance(mode, str) and mode in claude_setup.PERMISSION_MODES and mode != "bypassPermissions":
             values["permission_mode"] = mode
         if isinstance(raw.get("remember_permission"), bool):
             values["remember_permission"] = raw["remember_permission"]
@@ -65,6 +65,8 @@ class PrefsStore:
         """Değişiklikleri yazar; dosya yazılamazsa `None` döner ve bellekteki değerler korunur."""
         with self._lock:
             updated = {**self._values, **changes}
+            if updated["permission_mode"] == "bypassPermissions":
+                updated["permission_mode"] = DEFAULTS["permission_mode"]
             try:
                 self.path.parent.mkdir(parents=True, exist_ok=True)
                 tmp = self.path.with_name(self.path.name + ".tmp")

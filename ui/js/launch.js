@@ -5,8 +5,10 @@ import { $, api, errorText, showFeedback, state, withBusy } from "./core.js";
 const PERMISSION_TEXT = {
   plan: "Asistan dosyaları okur, inceler ve ne yapılması gerektiğini anlatan bir plan çıkarır. Hiçbir dosyayı değiştirmez, komut çalıştırmaz. Bir projeyi ilk kez tanırken ya da yalnız fikir almak istediğinizde seçin.",
   manual: "Asistan her dosya değişikliğinden ve komuttan önce ne yapacağını gösterip onayınızı bekler. Günlük kullanım için önerilen moddur.",
-  bypassPermissions: "Asistan size sormadan dosyaları değiştirir ve komut çalıştırır. Hatalı değişiklikler de onaysız uygulanabilir. Yalnız güvendiğiniz ve yedeği olan bir klasörde seçin.",
+  bypassPermissions: "Asistan size sormadan dosyaları değiştirir ve komut çalıştırır. Uygulamayı yeniden açtığınızda Onaylı seçilir. Yalnız güvendiğiniz ve yedeği olan bir klasörde seçin.",
 };
+
+const PERMISSION_LABELS = { plan: "İnceleme", manual: "Onaylı", bypassPermissions: "Tam yetki" };
 
 // Her asistanda izin seçeneğinin komuta nasıl yansıdığı.
 const PERMISSION_FLAGS = {
@@ -67,6 +69,8 @@ function bindPermissions() {
   const describe = (mode) => {
     $("permissionSummary").textContent = PERMISSION_TEXT[mode] || PERMISSION_TEXT.manual;
     $("permissionFlag").textContent = PERMISSION_FLAGS[selectedAgent()](PERMISSION_TEXT[mode] ? mode : "manual");
+    $("launchPermissionValue").textContent = PERMISSION_LABELS[mode] || PERMISSION_LABELS.manual;
+    $("launchPermissionStatus").classList.toggle("is-full-access", mode === "bypassPermissions");
     for (const label of labels) label.classList.toggle("is-selected", Boolean(label.querySelector("input")?.checked));
   };
   const select = (mode) => {
@@ -78,7 +82,7 @@ function bindPermissions() {
   // Seçim ayar klasöründeki ui_prefs.json'dan gelir; uygulama her açılışta
   // farklı bir yerel port kullansa da korunur.
   remember.checked = prefs.remember_permission !== false;
-  select(remember.checked ? (prefs.permission_mode || "manual") : "manual");
+  select(remember.checked && prefs.permission_mode !== "bypassPermissions" ? prefs.permission_mode : "manual");
 
   fieldset.addEventListener("change", (event) => {
     if (event.target.name === "launchPermission") {

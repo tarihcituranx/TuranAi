@@ -80,6 +80,28 @@
 
 .launch-overview {
   min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.launch-permission {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  margin: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  color: var(--ink-secondary);
+  font-size: var(--fs-xs);
+}
+
+.launch-permission.is-full-access {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+  color: var(--warn);
 }
 
 .launch-model-label {

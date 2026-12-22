@@ -254,6 +254,57 @@ def test_permission_preference_survives_a_new_server_instance(tmp_path: Path):
     assert restarted.prefs.snapshot()["remember_permission"] is True
 
 
+def test_legacy_full_access_preference_opens_in_manual_mode(tmp_path: Path):
+    info = _test_info(tmp_path)
+    info.config_dir.mkdir(parents=True)
+    (info.config_dir / "ui_prefs.json").write_text(
+        json.dumps({"permission_mode": "bypassPermissions", "remember_permission": True}), encoding="utf-8"
+    )
+    srv = ui_server.EvrenUiServer(info)
+    assert srv.prefs.snapshot()["permission_mode"] == "manual"
+    assert srv.prefs.snapshot()["remember_permission"] is True
+
+
+def test_full_access_cannot_be_saved_as_a_preference(tmp_path: Path):
+    srv = ui_server.EvrenUiServer(_test_info(tmp_path))
+    assert srv.prefs.update(permission_mode="plan")["permission_mode"] == "plan"
+    _, result = srv.handle_post("/api/prefs", {"permission_mode": "bypassPermissions", "remember_permission": True})
+    assert result["status"] == "ok"
+    assert result["prefs"]["permission_mode"] == "manual"
+    assert json.loads(srv.prefs.path.read_text(encoding="utf-8"))["permission_mode"] == "manual"
+
+
+@pytest.mark.parametrize("agent_id", ["claude", "codex", "opencode"])
+def test_explicit_full_access_launch_does_not_save_the_mode(tmp_path: Path, agent_id: str):
+    srv = ui_server.EvrenUiServer(_test_info(tmp_path))
+    assert srv.prefs.update(permission_mode="plan")["permission_mode"] == "plan"
+    model = {"id": "fixture"}
+    binary = tmp_path / agent_id
+    with mock.patch.object(srv, "pick_model", return_value=model), \
+         mock.patch.object(srv, "ecosystem_report"), \
+         mock.patch("core.platform_info.find_claude", return_value=binary), \
+         mock.patch("core.claude_setup.build_settings"), \
+         mock.patch("core.claude_setup.launch") as launch_claude, \
+         mock.patch("core.claude_setup.open_session") as launch_other, \
+         mock.patch("core.claude_setup.competing_credentials", return_value=[]), \
+         mock.patch("core.agents.binaries", return_value={agent_id: binary}), \
+         mock.patch("core.agents.codex_argv") as codex_argv, \
+         mock.patch("core.agents.write_opencode_config") as opencode_config:
+        code, result = srv.handle_post("/api/launch", {
+            "agent": agent_id,
+            "permission_mode": "bypassPermissions",
+            "workdir": str(tmp_path),
+        })
+    assert code == 200 and result["status"] == "ok"
+    if agent_id == "claude":
+        assert launch_claude.call_args.kwargs["permission_mode"] == "bypassPermissions"
+    else:
+        assert launch_other.call_count == 1
+        config = codex_argv if agent_id == "codex" else opencode_config
+        assert config.call_args.args[-1] == "bypassPermissions"
+    assert json.loads(srv.prefs.path.read_text(encoding="utf-8"))["permission_mode"] == "manual"
+
+
 def test_invalid_permission_preference_is_rejected_and_not_saved(tmp_path: Path):
     srv = ui_server.EvrenUiServer(_test_info(tmp_path))
     _, result = srv.handle_post("/api/prefs", {"permission_mode": "unexpected"})
