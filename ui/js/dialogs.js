@@ -22,7 +22,7 @@ const UPDATE_PILL = {
   checking: () => "Denetleniyor",
   installing: () => "İndiriliyor",
   ready: (v) => `v${v} hazır`,
-  unavailable: () => "Güncel",
+  unavailable: () => "Bekliyor",
   current: () => "Güncel",
   error: () => "Hata",
 };
@@ -30,9 +30,12 @@ const BUSY = ["checking", "installing"];
 
 function renderRailUpdate(result) {
   const button = $("btnRailUpdate");
+  const pill = $("railUpdatePill");
+  const label = UPDATE_PILL[result.status]?.(result.version) || "…";
   button.hidden = result.status === "disabled";
-  $("railUpdatePill").textContent = UPDATE_PILL[result.status]?.(result.version) || "…";
-  button.title = UPDATE_TEXT[result.status]?.(result.version) || "Güncellemeleri şimdi denetle";
+  button.dataset.updateStatus = result.status;
+  if (pill.textContent !== label) pill.textContent = label;
+  button.title = UPDATE_TEXT[result.status]?.(result.version) || "Güncellemeleri denetle";
   button.setAttribute("aria-busy", String(BUSY.includes(result.status)));
 }
 

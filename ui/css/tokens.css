@@ -17,13 +17,13 @@
   color-scheme: dark;
 
   /* Gece gökyüzü yüzeyleri: en derinden en öne */
-  --cosmos-canvas: #070B16;
-  --cosmos-rail: #0A1022;
-  --surface: #0F1730;
-  --surface-raised: #152043;
-  --surface-selected: #1A2B5C;
-  --line: #233259;
-  --line-strong: #3A5394;
+  --cosmos-canvas: #0A101D;
+  --cosmos-rail: #0D1526;
+  --surface: #111C2E;
+  --surface-raised: #17243A;
+  --surface-selected: #173044;
+  --line: #273750;
+  --line-strong: #3B5472;
 
   /* Logodan gelen iki imza rengi */
   --cyan: #3EE0F5;
@@ -79,6 +79,8 @@
   --space-7: 48px;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-quick: 140ms;
+  --motion-panel: 230ms;
 }
 
 *, *::before, *::after {
@@ -158,7 +160,7 @@ button, input, select, textarea {
 
 .app-shell {
   display: grid;
-  grid-template-columns: 256px 1fr;
+  grid-template-columns: 232px minmax(0, 1fr);
   height: 100vh;
   width: 100vw;
 }

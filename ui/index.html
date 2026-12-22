@@ -28,7 +28,6 @@
           </div>
           <div class="brand-text">
             <span class="brand-title">TuranX Code</span>
-            <span class="brand-sub">EVREN Platformu için yapay zekâ kod asistanları</span>
             <span class="brand-version" id="brandVersion">—</span>
           </div>
         </div>
@@ -62,6 +61,10 @@
       </ol>
 
       <div class="rail-footer">
+        <button type="button" class="rail-tool-btn rail-update" id="btnRailUpdate" title="Güncellemeleri denetle">
+          <span class="rail-tool-label">Güncellemeler</span>
+          <span class="rail-pill" id="railUpdatePill" aria-live="polite">…</span>
+        </button>
         <button type="button" class="rail-tool-btn" id="btnOpenUsage">
           <span class="rail-tool-label">Kullanım özetiniz</span>
         </button>
@@ -77,10 +80,6 @@
         </button>
         <button type="button" class="rail-tool-btn" id="btnOpenPrivacy">
           <span class="rail-tool-label">Gizlilik ve KVKK</span>
-        </button>
-        <button type="button" class="rail-tool-btn" id="btnRailUpdate" title="Güncellemeleri şimdi denetle">
-          <span class="rail-tool-label">Güncellemeler</span>
-          <span class="rail-pill" id="railUpdatePill">…</span>
         </button>
         <button type="button" class="rail-tool-btn" id="btnOpenAbout">
           <span class="rail-tool-label">Hakkında</span>
@@ -324,14 +323,7 @@
       <!-- Adım 5: Model Seçimi & Başlat -->
       <section class="panel" id="step-5" hidden>
         <div class="panel-body">
-          <div class="launch-head">
-            <div>
-              <h1 class="stage-title">Oturum ayarları</h1>
-              <p class="stage-lead">
-                Kod asistanını, modeli ve çalışma klasörünü seçin.
-              </p>
-            </div>
-          </div>
+          <h1 class="stage-title launch-title">Oturum ayarları</h1>
 
           <section class="quota-panel" aria-labelledby="quotaTitle">
             <header class="quota-header">
@@ -466,16 +458,20 @@
 
           <fieldset class="launch-agents" id="launchAgents">
             <legend>Kod asistanı</legend>
-            <p class="permission-scope">Üç asistan da seçtiğiniz klasörde dosya okuyup yazabilir ve komut çalıştırabilir. Yanıtları seçtiğiniz EVREN modeli üretir. Kullanım EVREN kotanızdan düşer. Kurulu olmayan asistanlar soluk görünür.</p>
             <div class="permission-options" id="agentOptions" role="radiogroup" aria-label="Kod asistanı"></div>
             <p id="agentNote" class="permission-summary" role="status"></p>
           </fieldset>
+          <div class="workdir-block">
+            <label class="field-label" for="workdirInput">Çalışma klasörü</label>
+            <div class="workdir-row">
+              <input type="text" id="workdirInput" class="mono-input" spellcheck="false" aria-describedby="workdirHint">
+              <button type="button" class="btn btn-secondary btn-small" id="btnPickFolder">Klasör seç</button>
+            </div>
+            <p class="field-hint" id="workdirHint">Asistan bu klasörde seçtiğiniz izinlere göre çalışır.</p>
+          </div>
           <fieldset class="launch-permissions">
             <legend>Oturum izinleri</legend>
-            <p class="permission-scope" data-agent-only="claude">
-              <strong>Claude Code</strong>, seçtiğiniz klasördeki dosyaları okuyup kod yazan ve komut çalıştıran bir asistandır. Normalde Anthropic’in kendi modelleriyle çalışır. TuranX Code onu sizin anahtarınızla açar ve bütün istekleri Savunma Sanayii Başkanlığı’nın yapay zekâ platformu <strong>EVREN</strong>’in dil modeli hizmetine (EVREN LLM API) gönderir: Claude Code’un araçlarını kullanırsınız, yanıtları ise seçtiğiniz EVREN modeli yazar ve harcama EVREN kotanızdan düşer.
-            </p>
-            <p class="permission-scope">Asistanın dosyaları değiştirme ve komut çalıştırma izinlerini seçin.</p>
+            <p class="permission-scope">Asistanın ne zaman onay isteyeceğini seçin. Yanıtları EVREN modeli üretir. Kullanım EVREN kotanızdan düşer.</p>
             <div class="permission-options">
               <label class="permission-option">
                 <input type="radio" name="launchPermission" value="plan">
@@ -594,14 +590,6 @@
             </a>
           </div>
 
-          <div class="workdir-block">
-            <label class="field-label" for="workdirInput">Çalışma klasörü <span class="field-hint">(asistan bu klasördeki dosyalarla çalışır)</span></label>
-            <div class="workdir-row">
-              <input type="text" id="workdirInput" class="mono-input" spellcheck="false">
-              <button type="button" class="btn btn-secondary btn-small" id="btnPickFolder">Klasör seç</button>
-            </div>
-          </div>
-
           <div class="inline-feedback" id="launchFeedback" hidden></div>
         </div>
 
@@ -617,7 +605,7 @@
           </div>
           <div class="launch-footer-actions">
             <button type="button" class="btn btn-ghost btn-small" id="btnOpenExpertFromLaunch">Araçlar ve beceriler</button>
-            <button type="button" class="btn btn-primary" id="btnLaunchEvren">TuranX Code’u başlat</button>
+            <button type="button" class="btn btn-primary" id="btnLaunchEvren">Oturumu aç</button>
           </div>
         </footer>
       </section>

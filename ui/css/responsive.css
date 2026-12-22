@@ -34,7 +34,7 @@
   }
 
   .quota-account {
-    border-left: 0;
+    border-inline-start: 0;
     border-top: 1px solid var(--line);
     grid-template-columns: repeat(2, minmax(0, max-content));
     column-gap: 24px;
@@ -108,8 +108,7 @@
 }
 
 /* Bölümler arasında nefes payı */
-.launch-model-heading,
-.workdir-block {
+.launch-model-heading {
   margin-top: 28px;
 }
 
