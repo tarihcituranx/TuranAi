@@ -23,12 +23,6 @@ const PERMISSION_FLAGS = {
   })[mode],
 };
 
-const AGENT_NOTES = {
-  claude: "Claude Code (Anthropic), TuranX Code’un varsayılan asistanıdır. TuranX Code, Claude Code’u kurup ayarlarını yapar.",
-  codex: "Codex CLI (OpenAI) EVREN’in Responses API’siyle çalışır. Kendi ~/.codex ayarlarınız değişmez; anahtarınız yalnız açılan terminalin ortamına konur.",
-  opencode: "Açık kaynaklı OpenCode, EVREN’in OpenAI uyumlu API’sini kullanır. Kendi OpenCode ayarlarınız değişmez; anahtarınız yalnız açılan terminalin ortamına konur.",
-};
-
 function selectedAgent() {
   return document.querySelector('input[name="launchAgent"]:checked')?.value || "claude";
 }
@@ -112,11 +106,14 @@ function bindAgents() {
     const body = document.createElement("span");
     body.className = "permission-option-body";
     const name = Object.assign(document.createElement("span"), { className: "permission-name", textContent: agent.label });
-    const tag = Object.assign(document.createElement("span"), {
-      className: "permission-tag",
-      textContent: agent.installed ? agent.maker : `${agent.maker} · kurulu değil`,
-    });
-    body.append(name, tag);
+    body.append(name);
+    if (!agent.installed || agent.id === "claude") {
+      const tag = Object.assign(document.createElement("span"), {
+        className: "permission-tag",
+        textContent: agent.installed ? "Varsayılan" : "Kurulu değil",
+      });
+      body.append(tag);
+    }
     if (!agent.installed && agent.install_link) {
       const link = Object.assign(document.createElement("button"), {
         type: "button", className: "source-link", textContent: "Nasıl kurulur? ↗",
@@ -130,7 +127,6 @@ function bindAgents() {
 
   const apply = () => {
     const id = selectedAgent();
-    $("agentNote").textContent = AGENT_NOTES[id] || "";
     for (const label of box.querySelectorAll(".permission-option")) {
       label.classList.toggle("is-selected", Boolean(label.querySelector("input")?.checked));
     }

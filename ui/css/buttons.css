@@ -218,7 +218,7 @@
 
   .rail {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
     gap: 8px;
     padding: 8px 12px;
@@ -232,8 +232,7 @@
   }
 
   .independence-notice {
-    margin-top: 6px;
-    padding: 6px 8px;
+    margin: 6px 0 0;
   }
 
   .rail .step-list {
@@ -244,14 +243,20 @@
   }
 
   .rail .rail-footer {
-    grid-column: 2;
-    grid-row: 1;
-    gap: 2px;
+    flex-direction: row;
+    gap: 4px;
+    padding: 0 2px 4px;
+    border-top: 0;
+    overflow-x: auto;
   }
 
   .rail .rail-tool-btn {
-    padding: 3px 5px;
+    width: auto;
+    min-height: 34px;
+    flex-shrink: 0;
+    padding: 4px 8px;
     font-size: var(--fs-xs);
+    white-space: nowrap;
   }
 
   .stage {

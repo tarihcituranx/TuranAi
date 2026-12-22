@@ -29,23 +29,6 @@
 }
 
 @container (max-width: 600px) {
-  .quota-metrics {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .quota-account {
-    border-inline-start: 0;
-    border-top: 1px solid var(--line);
-    grid-template-columns: repeat(2, minmax(0, max-content));
-    column-gap: 24px;
-    align-items: start;
-  }
-
-  .quota-account > div:last-child {
-    display: grid;
-    gap: 2px;
-  }
-
   .quota-details {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -56,9 +39,20 @@
   }
 }
 
-@container (max-width: 380px) {
-  .quota-account {
-    grid-template-columns: minmax(0, 1fr);
+@container (max-width: 570px) {
+  .quota-header {
+    gap: 4px;
+    padding: 6px 10px;
+  }
+
+  .quota-metrics {
+    flex-basis: 100%;
+    line-height: 1.35;
+  }
+
+  .quota-actions .btn {
+    min-height: 30px;
+    padding: 3px 8px;
   }
 }
 

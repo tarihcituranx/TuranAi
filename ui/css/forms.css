@@ -52,11 +52,6 @@
   margin-bottom: 6px;
 }
 
-.field-hint {
-  font-weight: 400;
-  color: var(--ink-secondary);
-}
-
 #step-5 .panel-body {
   max-width: 920px;
   padding-top: 22px;
@@ -236,7 +231,7 @@
 }
 
 .permission-option.is-unavailable .permission-name {
-  color: var(--ink-dim);
+  color: var(--ink-secondary);
 }
 
 .permission-option .source-link {
@@ -256,12 +251,76 @@
 }
 
 .workdir-block {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 7px 12px;
   margin-block-start: 16px;
 }
 
-.workdir-block .field-hint {
-  margin: 5px 0 0;
-  font-size: var(--fs-xs);
+.workdir-block .field-label {
+  margin: 0;
+}
+
+.agent-options .permission-option {
+  align-items: center;
+  padding-block: 8px;
+  min-height: 44px;
+}
+
+.agent-options input {
+  margin: 0;
+}
+
+.agent-options .permission-option-body {
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 2px 7px;
+}
+
+.agent-options .source-link {
+  margin: 0;
+}
+
+@media (max-width: 620px) {
+  #step-5 .panel-body {
+    padding-top: 13px;
+  }
+
+  .launch-agents {
+    padding: 8px;
+  }
+
+  .agent-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .agent-options .permission-option {
+    padding: 6px 7px;
+  }
+
+  .agent-options input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  .agent-options .permission-option-body {
+    align-items: flex-start;
+    flex-direction: column;
+    overflow-wrap: anywhere;
+  }
+
+  .agent-options .permission-name {
+    font-size: var(--fs-xs);
+  }
+
+  .workdir-block {
+    grid-template-columns: minmax(0, 1fr);
+    margin-block-start: 12px;
+  }
 }
 
 .backup-confirm-label {

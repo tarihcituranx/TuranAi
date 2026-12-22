@@ -340,16 +340,10 @@
 
 /* ---------- Yoğun saat bilgisi (kota kartı) ---------- */
 .quota-peak {
-  grid-column: 1 / -1;
   margin: 0;
-  padding: 8px 16px;
-  border-top: 1px solid var(--line);
-  color: var(--ink-secondary);
+  padding: 6px 14px;
+  border-top: 1px solid var(--warn-border);
   font-size: var(--fs-xs);
-}
-
-.quota-peak.is-active {
-  border-color: var(--warn-border);
   background: var(--warn-bg);
   color: var(--warn);
 }

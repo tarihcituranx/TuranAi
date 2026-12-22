@@ -1,9 +1,10 @@
-// Hesap kotası kartı: günlük token, kredi, pencere sınırı ve geri sayımlar.
+// Hesap kotası kartı: günlük token, kredi, pencere sınırı ve yenilenme.
 
 import { $, api, state } from "./core.js";
 import * as fmt from "./format.js";
 
 const HOUR = 3600000;
+const summaryCredit = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export function stopQuotaTimers() {
   clearTimeout(state.quotaTimer);
@@ -14,76 +15,37 @@ function canAutoRefresh() {
   return state.step === 5 && !$("btnRefreshQuota").disabled;
 }
 
+function scheduleQuotaRefresh(timestamp, timer) {
+  clearTimeout(state[timer]);
+  const delay = timestamp - Date.now();
+  if (delay > 0 && delay <= 2147483647) {
+    state[timer] = setTimeout(() => {
+      if (canAutoRefresh()) refreshQuota();
+    }, delay);
+  }
+}
+
 function renderQuotaWindow(quota) {
-  clearTimeout(state.quotaTimer);
   const panel = $("quotaRate");
-  const timer = $("quotaCountdown");
   const detail = $("quotaRateDetail");
   const minutes = fmt.toNumber(quota.window_minutes);
   const cap = fmt.toNumber(quota.cap);
   const used = fmt.toNumber(quota.used_tokens);
   const full = cap !== null && cap > 0 && used !== null && used >= cap;
   panel.hidden = !full;
-  timer.hidden = true;
+  const reset = full ? Date.parse(quota.reset_at) : NaN;
+  scheduleQuotaRefresh(reset, "quotaTimer");
   if (!full) return;
 
   $("quotaRateTitle").textContent = minutes > 0
     ? `${fmt.value(minutes)} dakikalık token sınırı doldu`
     : "Token sınırı doldu";
-  const reset = Date.parse(quota.reset_at);
   if (!Number.isFinite(reset) || reset <= Date.now()) {
     detail.textContent = "Güncel yenilenme zamanı için kotayı yenileyin.";
     return;
   }
 
-  const tick = () => {
-    const left = Math.ceil((reset - Date.now()) / 1000);
-    if (left <= 0) {
-      timer.hidden = true;
-      detail.textContent = "Yenilenme zamanı geldi. Kota kontrol ediliyor…";
-      if (canAutoRefresh()) refreshQuota();
-      return;
-    }
-    timer.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
-    timer.hidden = false;
-    if (state.step === 5) state.quotaTimer = setTimeout(tick, Math.min(1000, reset - Date.now()));
-  };
-  detail.textContent = `İlk yenilenme ${fmt.dateTime.format(reset)}. Kota o anda tekrar kontrol edilir.`;
-  tick();
-}
-
-function renderDailyCountdown(resetTs) {
-  clearTimeout(state.quotaDailyTimer);
-  const element = $("quotaDailyCountdown");
-  if (!Number.isFinite(resetTs) || resetTs <= Date.now()) {
-    element.hidden = true;
-    element.textContent = "";
-    element.classList.remove("is-done");
-    return;
-  }
-
-  const pad = (n) => String(n).padStart(2, "0");
-  let refreshed = false;
-  const tick = () => {
-    const left = Math.ceil((resetTs - Date.now()) / 1000);
-    if (left <= 0) {
-      element.hidden = false;
-      element.classList.add("is-done");
-      element.textContent = "Kotanız yenilendi, bilgiler güncelleniyor";
-      if (!refreshed && canAutoRefresh()) {
-        refreshed = true;
-        refreshQuota();
-      }
-      return;
-    }
-    const hours = Math.floor(left / 3600);
-    const minutes = Math.floor((left % 3600) / 60);
-    element.hidden = false;
-    element.classList.remove("is-done");
-    element.textContent = `${hours} sa ${pad(minutes)} dk ${pad(left % 60)} sn kaldı`;
-    state.quotaDailyTimer = setTimeout(tick, Math.min(1000, resetTs - Date.now()));
-  };
-  tick();
+  detail.textContent = `Sınır ${friendlyDay(reset)} yenilenir.`;
 }
 
 /** "Bugün 18.30’da", "Yarın 03.00’te", yoksa "16.12.2026 03.00’te" (İstanbul saati). */
@@ -132,34 +94,29 @@ export function peakState(peak, now = Date.now()) {
   const minutes = local.getUTCHours() * 60 + local.getUTCMinutes();
   const toMinutes = (text) => Number(text.slice(0, 2)) * 60 + Number(text.slice(3, 5));
   const times = `${peak.start.replace(":", ".")}-${peak.end.replace(":", ".")}`;
-  // EVREN’in kendi açıklaması: "Kullanım kredi (CR) bakiyenizden düşülür … yoğun saatlerde fiyatlar ×2 uygulanır."
-  const kat = fmt.credit.format(Number(peak.multiplier) || 1);
-  const costs = Number(peak.multiplier) > 1 ? `normalin ${kat} katı kredi harcarsınız` : "farklı fiyat uygulanabilir";
+  const factor = Number(peak.multiplier);
+  const multiplier = factor > 1 ? fmt.credit.format(factor) : null;
+  const rate = multiplier ? `${multiplier} kat kredi` : "farklı ücret";
   const workday = peak.days.includes(day) && !(peak.excluded_dates || []).includes(date);
   const weekdays = peak.days.length === 5 && peak.days.every((d) => d >= 1 && d <= 5) ? "hafta içi" : "belirli günlerde";
+  const cost = multiplier ? `normalin ${multiplier} katı kredi harcanır` : "farklı ücret uygulanabilir";
+  const schedule = `Yoğun saatler ${weekdays} ${times} arasında. Bu saatlerde ${cost}.`;
   if (workday && minutes >= toMinutes(peak.start) && minutes < toMinutes(peak.end)) {
     const end = peak.end.replace(":", ".");
-    const secondsNow = local.getUTCHours() * 3600 + local.getUTCMinutes() * 60 + local.getUTCSeconds();
-    const left = toMinutes(peak.end) * 60 - secondsNow;
-    return { active: true, left, text: `Yoğun saat ${end}’${dative(peak.end)} kadar sürüyor. Bu süre boyunca her istekte ${costs}.` };
+    return { text: `Yoğun saat · ${end}’${dative(peak.end)} kadar ${rate}`, schedule };
   }
-  return { active: false, text: `Şu an normal fiyat geçerli. ${weekdays[0].toUpperCase() + weekdays.slice(1)} ${times} arası yoğun saatlerdir. Bu saatlerde ${costs}.` };
+  return { schedule };
 }
 
 function renderPeak() {
   const peak = peakState(lastPeak);
   const el = $("quotaPeak");
-  el.hidden = !peak;
-  if (!peak) return;
-  let text = peak.text;
-  if (peak.active && peak.left > 0) {
-    const pad = (n) => String(n).padStart(2, "0");
-    const h = Math.floor(peak.left / 3600);
-    const m = Math.floor((peak.left % 3600) / 60);
-    text += ` Normal tarifenin başlamasına ${h ? `${h} sa ` : ""}${pad(m)} dk ${pad(peak.left % 60)} sn kaldı.`;
-  }
-  el.textContent = text;
-  el.classList.toggle("is-active", peak.active);
+  const text = peak?.text || "";
+  const schedule = $("quotaSchedule");
+  el.hidden = !text;
+  if (el.textContent !== text) el.textContent = text;
+  schedule.hidden = !peak;
+  if (schedule.textContent !== (peak?.schedule || "")) schedule.textContent = peak?.schedule || "";
 }
 
 export function renderQuota(quota) {
@@ -171,18 +128,21 @@ export function renderQuota(quota) {
   $("btnQuotaDetails").hidden = !available;
   if (!available) setQuotaDetails(false);
   $("quotaRemaining").textContent = fmt.value(remaining);
-  $("quotaLimit").hidden = limit === null;
-  const used = limit > 0 && remaining !== null ? Math.max(0, limit - remaining) : null;
-  $("quotaLimit").textContent = used === null
-    ? `Günlük sınırınız ${fmt.value(limit)} token.`
-    : `Bugün ${fmt.value(used)} token kullandınız. Günlük sınırınız ${fmt.value(limit)} token.`;
+  $("quotaLimit").textContent = fmt.value(limit);
   $("quotaMeterWrap").hidden = !hasMeter;
-  if (hasMeter) $("quotaMeter").value = Math.max(0, Math.min(100, (100 * remaining) / limit));
-  $("quotaCredit").textContent = fmt.value(quota.remaining_cr, fmt.credit);
+  if (hasMeter) {
+    const ratio = Math.max(0, Math.min(1, remaining / limit));
+    $("quotaMeter").value = 100 * ratio;
+    $("quotaRemainingPercent").textContent = `${fmt.percent.format(ratio)} kaldı`;
+  }
+  const credit = fmt.toNumber(quota.remaining_cr);
+  $("quotaCredit").textContent = fmt.value(credit, summaryCredit);
+  $("quotaCreditDetail").textContent = credit === null ? "—" : `${fmt.value(credit, fmt.credit)} CR`;
   const dailyReset = fmt.setTime($("quotaDailyReset"), quota.daily_reset_at);
+  $("quotaResetLabel").hidden = !Number.isFinite(dailyReset);
   fmt.setTime($("quotaWindowReset"), quota.reset_at);
   if (Number.isFinite(dailyReset)) $("quotaDailyReset").textContent = friendlyDay(dailyReset);
-  renderDailyCountdown(dailyReset);
+  scheduleQuotaRefresh(dailyReset, "quotaDailyTimer");
 
   const levels = { ok: "Normal", warn: "Yüksek", critical: "Kritik", unknown: "Bilinmiyor" };
   const details = {
@@ -284,8 +244,11 @@ export function bindQuota() {
     setQuotaDetails(event.currentTarget.getAttribute("aria-expanded") !== "true");
   });
   setInterval(refreshQuotaIfStale, HOUR);
-  setInterval(renderPeak, 1000);
+  setInterval(renderPeak, 15000);
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) refreshQuotaIfStale();
+    if (!document.hidden) {
+      renderPeak();
+      refreshQuotaIfStale();
+    }
   });
 }

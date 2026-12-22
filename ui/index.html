@@ -31,10 +31,7 @@
             <span class="brand-version" id="brandVersion">—</span>
           </div>
         </div>
-        <section class="independence-notice" aria-labelledby="independenceTitle">
-          <h2 id="independenceTitle">Bağımsız açık kaynak projesi</h2>
-          <p>TuranX Code hiçbir resmî kurum adına sunulmaz. Proje için resmî inceleme veya onay belgesi bulunmaz.</p>
-        </section>
+        <p class="independence-notice">Bağımsız açık kaynak projesi</p>
       </div>
 
       <ol class="step-list" id="stepList">
@@ -61,6 +58,7 @@
       </ol>
 
       <div class="rail-footer">
+        <button type="button" class="rail-tool-btn" id="btnOpenSession" aria-controls="step-5" hidden>Oturum ayarları</button>
         <button type="button" class="rail-tool-btn rail-update" id="btnRailUpdate" title="Güncellemeleri denetle">
           <span class="rail-tool-label">Güncellemeler</span>
           <span class="rail-pill" id="railUpdatePill" aria-live="polite">…</span>
@@ -325,47 +323,22 @@
         <div class="panel-body">
           <h1 class="stage-title launch-title">Oturum ayarları</h1>
 
-          <section class="quota-panel" aria-labelledby="quotaTitle">
-            <header class="quota-header">
-              <div>
-                <h2 id="quotaTitle">Hesap kotası</h2>
-                <p class="quota-checked" id="quotaChecked" hidden>Son sorgu <time id="quotaCheckedAt"></time></p>
-              </div>
+          <section class="quota-panel" aria-label="Hesap kotası">
+            <div class="quota-header">
+              <dl class="quota-metrics" id="quotaMetrics" hidden>
+                <div><dt class="sr-only">Kalan token</dt><dd><strong id="quotaRemaining">—</strong> token</dd></div>
+                <div><dt class="sr-only">Kalan kredi</dt><dd><strong id="quotaCredit">—</strong> CR</dd></div>
+                <div><dt class="sr-only">Kota yenilenmesi</dt><dd><time id="quotaDailyReset">—</time><span id="quotaResetLabel" hidden> yenilenir</span></dd></div>
+              </dl>
               <div class="quota-actions">
                 <button type="button" class="btn btn-ghost btn-small" id="btnQuotaDetails" aria-expanded="false" aria-controls="quotaDetails" hidden>Ayrıntılar</button>
                 <button type="button" class="btn btn-secondary btn-small" id="btnRefreshQuota" aria-label="Kotayı yenile">Yenile</button>
               </div>
-            </header>
-            <div class="quota-metrics" id="quotaMetrics" hidden>
-              <dl class="quota-daily">
-                <dt>Bugün kalan token</dt>
-                <dd class="quota-daily-value" id="quotaRemaining">—</dd>
-                <dd class="quota-daily-limit" id="quotaLimit" hidden></dd>
-                <dd class="quota-meter" id="quotaMeterWrap" hidden>
-                  <meter id="quotaMeter" min="0" max="100" low="15" high="80" optimum="100" value="0" aria-label="Günlük kalan token oranı"></meter>
-                </dd>
-              </dl>
-              <dl class="quota-account">
-                <div>
-                  <dt>Kalan kredi</dt>
-                  <dd class="quota-credit"><span id="quotaCredit">—</span> <small>CR</small></dd>
-                </div>
-                <div>
-                  <dt>Kotanın yenilenme saati</dt>
-                  <dd>
-                    <time id="quotaDailyReset">—</time>
-                    <span class="quota-reset-countdown" id="quotaDailyCountdown" role="timer" aria-label="Günlük kotanın yenilenmesine kalan süre" hidden></span>
-                  </dd>
-                </div>
-              </dl>
-              <p class="quota-peak" id="quotaPeak" role="status" hidden></p>
             </div>
+            <p class="quota-peak" id="quotaPeak" role="status" hidden></p>
             <div class="quota-rate" id="quotaRate" hidden>
-              <div>
-                <p class="quota-rate-title" id="quotaRateTitle"></p>
-                <p class="quota-rate-detail" id="quotaRateDetail"></p>
-              </div>
-              <output class="quota-countdown" id="quotaCountdown" role="timer" aria-label="İlk yenilenmeye kalan süre" hidden></output>
+              <p class="quota-rate-title" id="quotaRateTitle"></p>
+              <p class="quota-rate-detail" id="quotaRateDetail"></p>
             </div>
             <div class="quota-details" id="quotaDetails" hidden>
               <section>
@@ -383,12 +356,20 @@
                 <h3>Hesap ve model</h3>
                 <dl>
                   <div><dt>Bugün kullanılan token</dt><dd id="quotaDailyUsed">—</dd></div>
+                  <div><dt>Günlük token sınırı</dt><dd id="quotaLimit">—</dd></div>
+                  <div><dt>Kalan kredi</dt><dd id="quotaCreditDetail">—</dd></div>
                   <div><dt>Ayrılmış kredi</dt><dd id="quotaHeld">—</dd></div>
                   <div><dt>Hesapta eşzamanlı istek</dt><dd id="quotaConcurrent">—</dd></div>
                   <div><dt>Model</dt><dd id="quotaModel">—</dd></div>
                   <div><dt>Modelde eşzamanlı istek</dt><dd id="quotaModelConcurrent">—</dd></div>
                   <div><dt>Adil paylaşım</dt><dd id="quotaFairShare">—</dd></div>
                 </dl>
+                <div class="quota-meter" id="quotaMeterWrap" hidden>
+                  <meter id="quotaMeter" min="0" max="100" value="0" aria-label="Günlük kotada kalan token oranı"></meter>
+                  <span id="quotaRemainingPercent"></span>
+                </div>
+                <p class="quota-checked" id="quotaSchedule" hidden></p>
+                <p class="quota-checked" id="quotaChecked" hidden>Son sorgu <time id="quotaCheckedAt"></time></p>
               </section>
               <section class="quota-faq">
                 <h3>Kısaltmalar ve sık sorulanlar</h3>
@@ -409,7 +390,7 @@
                   </details>
                   <details>
                     <summary>Günlük kalan token nedir?</summary>
-                    <p>Kotanız yenilenene kadar kullanabileceğiniz token miktarıdır. Kalan süreyi kotanın yenilenme saatinin altında görebilirsiniz.</p>
+                    <p>Kotanız yenilenene kadar kullanabileceğiniz token miktarıdır. Yenilenme saatini kota özetinde görebilirsiniz.</p>
                   </details>
                   <details>
                     <summary>Kalan kredi (CR) nedir?</summary>
@@ -458,16 +439,14 @@
 
           <fieldset class="launch-agents" id="launchAgents">
             <legend>Kod asistanı</legend>
-            <div class="permission-options" id="agentOptions" role="radiogroup" aria-label="Kod asistanı"></div>
-            <p id="agentNote" class="permission-summary" role="status"></p>
+            <div class="permission-options agent-options" id="agentOptions" role="radiogroup" aria-label="Kod asistanı"></div>
           </fieldset>
           <div class="workdir-block">
             <label class="field-label" for="workdirInput">Çalışma klasörü</label>
             <div class="workdir-row">
-              <input type="text" id="workdirInput" class="mono-input" spellcheck="false" aria-describedby="workdirHint">
+              <input type="text" id="workdirInput" class="mono-input" spellcheck="false">
               <button type="button" class="btn btn-secondary btn-small" id="btnPickFolder">Klasör seç</button>
             </div>
-            <p class="field-hint" id="workdirHint">Asistan bu klasörde seçtiğiniz izinlere göre çalışır.</p>
           </div>
           <fieldset class="launch-permissions">
             <legend>Oturum izinleri</legend>
@@ -675,7 +654,7 @@
       <button type="button" class="btn btn-secondary btn-small" data-open-url="work-turanx">Kaynak kod</button>
     </div>
     <h3>Bağımsızlık beyanı</h3>
-    <p>TuranX Code bağımsız bir açık kaynak projesidir. Aşağıdaki kurum, platform ve şirketlerle resmî veya kurumsal bağı yoktur. Uygulama onlar adına sunulmaz ve onaylarını taşımaz.</p>
+    <p>TuranX Code bağımsız bir açık kaynak projesidir. Aşağıdaki kurum, platform ve şirketlerle resmî veya kurumsal bağı yoktur. Uygulama onlar adına sunulmaz. Proje için resmî inceleme veya onay belgesi bulunmaz.</p>
     <ul class="guide-steps compact">
       <li><strong>T.C. Cumhurbaşkanlığı Savunma Sanayii Başkanlığı (SSB)</strong></li>
       <li><strong>Savunma Sanayii Yapay Zekâ Platformu (SSYZ)</strong></li>

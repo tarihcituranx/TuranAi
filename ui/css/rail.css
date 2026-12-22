@@ -18,26 +18,9 @@
 }
 
 .independence-notice {
-  margin-top: 14px;
-  padding: 10px 10px 10px 12px;
-  border: 1px solid var(--line);
-  border-inline-start: 2px solid var(--iris);
-  border-radius: var(--r-sm);
-  background: var(--surface);
-}
-
-.independence-notice h2 {
-  margin: 0 0 4px;
-  color: var(--ink);
+  margin: 8px 6px 0;
+  color: var(--ink-dim);
   font-size: var(--fs-xs);
-  line-height: 1.35;
-}
-
-.independence-notice p {
-  margin: 0;
-  color: var(--ink-secondary);
-  font-size: var(--fs-xs);
-  line-height: 1.48;
 }
 
 .brand {
@@ -209,11 +192,12 @@
 
 .rail-update {
   gap: 6px;
-  background: var(--surface);
-  border-color: var(--line);
 }
 
-.rail-update .rail-tool-label {
+.rail-tool-btn[aria-current="page"] {
+  background: var(--cyan-soft);
+  border-inline-start-color: var(--cyan);
+  color: var(--ink);
   font-weight: 650;
 }
 

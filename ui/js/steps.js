@@ -29,6 +29,10 @@ export function setStep(n, showSystem = false) {
   if (n === 1) setWelcomeView(showSystem);
   $("stepList").hidden = ready;
   $("btnOpenExpert").hidden = ready;
+  const session = $("btnOpenSession");
+  session.hidden = !ready;
+  if (ready && n === LAST_STEP) session.setAttribute("aria-current", "page");
+  else session.removeAttribute("aria-current");
   $("btnBackTo3").textContent = ready ? "Modellere dön" : "Geri";
 
   // Yörünge çizgisi bulunulan adıma kadar dolar.
@@ -82,6 +86,7 @@ export function bindSteps() {
   const jump = (li) => {
     if (li.classList.contains("clickable")) setStep(Number(li.dataset.step));
   };
+  $("btnOpenSession").addEventListener("click", () => setStep(LAST_STEP));
   document.querySelectorAll(".step-item").forEach((li) => {
     li.addEventListener("click", () => jump(li));
     li.addEventListener("keydown", (event) => {

@@ -180,65 +180,72 @@
 .quota-header {
   justify-content: space-between;
   flex-wrap: wrap;
-  padding: 10px 16px;
-  border-bottom: 1px solid var(--line);
+  padding: 8px 12px;
 }
 
-.quota-header h2 {
-  margin: 0;
-  font-size: var(--fs-body);
-  font-weight: 700;
+.quota-actions {
+  margin-inline-start: auto;
 }
 
 .quota-checked {
-  margin: 1px 0 0;
+  margin: 8px 0 0;
   color: var(--ink-secondary);
   font-size: var(--fs-xs);
 }
 
 .quota-metrics {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.4fr);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  margin: 0;
+  color: var(--ink-secondary);
+  font-size: var(--fs-sm);
 }
 
-.quota-metrics dl, .quota-details dl, .quota-metrics dd, .quota-details dd {
+.quota-metrics > div {
+  padding-inline: 9px;
+}
+
+.quota-metrics > div:first-child {
+  padding-inline-start: 2px;
+}
+
+.quota-metrics > div + div {
+  border-inline-start: 1px solid var(--line-strong);
+}
+
+.quota-metrics dd, .quota-details dl, .quota-details dd {
   margin: 0;
 }
 
-.quota-daily, .quota-account {
-  padding: 12px 16px 14px;
+.quota-metrics strong {
+  color: var(--ink);
+  font-weight: 650;
 }
 
-.quota-metrics dt, .quota-details dt {
+.quota-details dt {
   font-size: var(--fs-xs);
   color: var(--ink-dim);
 }
 
-.quota-metrics dd, .quota-details dd, .quota-countdown {
-  font-variant-numeric: tabular-nums;
-}
-
-.quota-daily-value {
-  font-size: clamp(24px, 3vw, 31px);
-  line-height: 1.18;
-  font-weight: 700;
-  letter-spacing: -0.035em;
-  overflow-wrap: anywhere;
-}
-
-.quota-daily-limit {
-  padding-top: 2px;
-  font-size: var(--fs-xs);
-  color: var(--ink-secondary);
-}
-
 .quota-meter {
-  padding-top: 9px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-block-start: 10px;
+  color: var(--ink-secondary);
+  font-size: var(--fs-xs);
+}
+
+.quota-meter span {
+  flex-shrink: 0;
 }
 
 .quota-meter meter {
   display: block;
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   height: 5px;
   appearance: none;
   border-radius: var(--r-xs);
@@ -264,61 +271,10 @@
   background: #5ddacb;
 }
 
-.quota-account {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  border-inline-start: 1px solid var(--line);
-}
-
-.quota-account dd {
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.quota-account .quota-credit {
-  font-size: var(--fs-xl);
-  line-height: 1.15;
-}
-
-.quota-credit small {
-  color: #5ddacb;
-  font-size: var(--fs-xs);
-}
-
-.quota-reset-countdown {
-  display: block;
-  margin-top: 4px;
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--cyan);
-}
-
-.quota-reset-countdown::before {
-  content: "";
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin-right: 6px;
-  border-radius: 50%;
-  background: currentColor;
-  vertical-align: 1px;
-}
-
-.quota-reset-countdown.is-done {
-  color: var(--ok);
-}
-
 .quota-rate {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 16px;
-  border-top: 1px solid #584633;
-  background: #231e24;
+  padding: 7px 14px;
+  border-top: 1px solid var(--warn-border);
+  background: var(--warn-bg);
 }
 
 .quota-rate-title, .quota-rate-detail, .quota-status {
@@ -334,13 +290,6 @@
 .quota-rate-detail, .quota-status {
   color: var(--ink-secondary);
   font-size: var(--fs-xs);
-}
-
-.quota-countdown {
-  color: #ffce8a;
-  font-size: var(--fs-2xl);
-  font-weight: 700;
-  line-height: 1;
 }
 
 .quota-status {
