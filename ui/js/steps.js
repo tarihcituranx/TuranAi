@@ -29,6 +29,7 @@ export function setStep(n, showSystem = false) {
   if (n === 1) setWelcomeView(showSystem);
   $("stepList").hidden = ready;
   $("btnOpenExpert").hidden = ready;
+  $("btnOpenAccount").hidden = !ready;
   const session = $("btnOpenSession");
   session.hidden = !ready;
   if (ready && n === LAST_STEP) session.setAttribute("aria-current", "page");

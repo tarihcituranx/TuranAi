@@ -71,11 +71,23 @@
   background: rgba(255, 255, 255, 0.04);
 }
 
+.btn-danger {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+
+.btn-danger:not(:disabled):hover {
+  background: var(--danger-border);
+  color: var(--ink);
+}
+
 .inline-feedback {
   margin-top: 12px;
   padding: 9px 12px;
   border-radius: var(--r-sm);
   font-size: var(--fs-body-sm);
+  user-select: text;
 }
 
 .inline-feedback.ok {

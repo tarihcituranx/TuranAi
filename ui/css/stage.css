@@ -294,6 +294,7 @@
 
 .quota-status {
   padding: 10px 16px;
+  user-select: text;
 }
 
 .quota-details {
@@ -329,12 +330,6 @@
   font-size: var(--fs-xs);
   text-align: right;
   overflow-wrap: anywhere;
-}
-
-.quota-details .quota-faq {
-  grid-column: 1 / -1;
-  border-left: 0;
-  border-top: 1px solid var(--line);
 }
 
 .quota-faq-list {

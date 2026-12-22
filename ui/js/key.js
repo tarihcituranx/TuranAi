@@ -200,11 +200,13 @@ function bindKeyDelete() {
         state.app.ready = false;
       }
       dialog.close();
+      closeAllDrawers({ restoreFocus: false });
       renderQuota({});
       $("quotaChecked").hidden = true;
       $("apiKeyInput").value = "";
       setStep(4);
       showFeedback("keyFeedback", "Anahtar bu bilgisayardan kaldırıldı. Devam etmek için yeni bir anahtar ekleyin.");
+      $("apiKeyInput").focus();
     } catch (err) {
       showFeedback("keyDeleteFeedback", errorText(err), true);
     }
@@ -256,7 +258,10 @@ export function bindKey() {
   });
   $("btnVerifyKey").addEventListener("click", verifyKey);
   $("btnBackTo3").addEventListener("click", () => setStep(state.app?.ready ? 5 : 3));
+  $("btnOpenAccount").addEventListener("click", () => openDrawer("accountDrawer"));
+  $("btnCloseAccount").addEventListener("click", () => closeAllDrawers());
   $("btnChangeKey").addEventListener("click", () => {
+    closeAllDrawers({ restoreFocus: false });
     setStep(4);
     $("apiKeyInput").focus();
   });

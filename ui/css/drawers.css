@@ -92,6 +92,10 @@
   font-weight: 650;
 }
 
+.drawer-section .key-actions {
+  margin-top: 10px;
+}
+
 .section-head {
   display: flex;
   justify-content: space-between;

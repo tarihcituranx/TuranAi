@@ -76,6 +76,8 @@
         <button type="button" class="rail-tool-btn" id="btnOpenDoctor">
           <span class="rail-tool-label">Sorun giderme</span>
         </button>
+        <button type="button" class="rail-tool-btn" id="btnOpenAccount" aria-haspopup="dialog" aria-controls="accountDrawer" hidden>Hesap</button>
+        <button type="button" class="rail-tool-btn" id="btnOpenHelp" aria-haspopup="dialog" aria-controls="helpDrawer">Yardım</button>
         <button type="button" class="rail-tool-btn" id="btnOpenPrivacy">
           <span class="rail-tool-label">Gizlilik ve KVKK</span>
         </button>
@@ -371,68 +373,6 @@
                 <p class="quota-checked" id="quotaSchedule" hidden></p>
                 <p class="quota-checked" id="quotaChecked" hidden>Son sorgu <time id="quotaCheckedAt"></time></p>
               </section>
-              <section class="quota-faq">
-                <h3>Kısaltmalar ve sık sorulanlar</h3>
-                <div class="quota-faq-list">
-                  <details>
-                    <summary>CR (kredi) nedir?</summary>
-                    <p>CR, EVREN’in kredi birimidir. EVREN faturalandırma yerine bu krediyi kullanır. Veri seti yükleyerek, veri etiketleyerek, model paylaşarak ve platformu düzenli kullanarak kredi kazanırsınız. GPU ile model eğitirken, API üzerinden çıkarım yaparken ve veri işlerken kredi harcarsınız. e-Devlet ile kaydolduğunuzda hesabınıza başlangıç kredisi tanımlanır.</p>
-                  </details>
-                  <details id="crEarnDetails">
-                    <summary>CR nasıl kazanılır?</summary>
-                    <p class="privacy-note" id="crEarnNote">EVREN’in güncel kazanç kuralları yükleniyor…</p>
-                    <ul class="cr-earn-list" id="crEarnList" hidden></ul>
-                    <p class="privacy-note">EVREN sitesindeki etkinliklerden kredi kazanırsınız. TuranX Code güncel kuralları EVREN’in herkese açık sayfasından okur. TuranX Code’un EVREN ile resmî bir bağı yoktur. <button type="button" class="source-link" data-open-url="site" title="evren.ssyz.org.tr">Kaynak: EVREN’in resmî sitesi ↗</button></p>
-                  </details>
-                  <details>
-                    <summary>Token nedir?</summary>
-                    <p>Token, modelin işlediği en küçük metin parçasıdır. Gönderdiğiniz istek (girdi) ve aldığınız yanıt (çıktı) tokenları hem modelin bağlam penceresini hem de günlük token kotasını tüketir. Model kartındaki “varsayılan çıktı” değeri, tek yanıtta üretilebilecek en yüksek token sayısıdır.</p>
-                  </details>
-                  <details>
-                    <summary>Günlük kalan token nedir?</summary>
-                    <p>Kotanız yenilenene kadar kullanabileceğiniz token miktarıdır. Yenilenme saatini kota özetinde görebilirsiniz.</p>
-                  </details>
-                  <details>
-                    <summary>Kalan kredi (CR) nedir?</summary>
-                    <p>Hesabınızda kullanabileceğiniz kredidir. EVREN her isteğin ücretini bakiyenizden düşer. Ücret, modelin token fiyatına ve varsa yoğun saat çarpanına göre hesaplanır. Modelleri ve fiyatları EVREN’in sitesinde görebilirsiniz.</p>
-                  </details>
-                  <details>
-                    <summary>Ayrılmış kredi nedir?</summary>
-                    <p>EVREN’in devam eden bir istek için geçici olarak ayırdığı kredidir. İstek bitene kadar bakiyeniz daha düşük görünebilir. İstek tamamlanınca EVREN gerçek ücreti hesaplar.</p>
-                  </details>
-                  <details>
-                    <summary>Kullanım penceresi nedir?</summary>
-                    <p>Belirli bir sürede, örneğin bir dakika içinde, kullanabileceğiniz token miktarını sınırlar. “Token sınırı doldu” uyarısını görürseniz yeni istek göndermeden önce sayaçta gösterilen sürenin dolmasını bekleyin.</p>
-                  </details>
-                  <details>
-                    <summary>Eşzamanlı istek ve adil paylaşım nedir?</summary>
-                    <p>Eşzamanlı istek, aynı anda gönderebileceğiniz istek sayısıdır. Adil paylaşım ise yoğun saatlerde kaynakların kullanıcılar arasında dengeli dağıtılmasını sağlar.</p>
-                  </details>
-                  <details>
-                    <summary>Yoğun saat çarpanı nedir?</summary>
-                    <p>EVREN yoğun saatlerde modelin normal ücretini bir çarpanla artırır. Örneğin 2× tarifede normalde 1 CR tutan istek 2 CR tutar. Güncel oranları ve kuralları EVREN belirler.</p>
-                  </details>
-                  <details>
-                    <summary>“Çok fazla istek” (429) uyarısı neden çıkar?</summary>
-                    <p>EVREN, aynı anda gönderilebilecek istek sayısını hesap ve model başına sınırlar. Claude Code bir işi birkaç parçaya bölüp aynı anda yürütürse bu sınıra takılabilir. Birkaç saniye bekleyip tekrar deneyin. Sınırınızı kota kartındaki <strong>Ayrıntılar</strong> bölümünde, “eşzamanlı istek” satırında görebilirsiniz.</p>
-                  </details>
-                  <details>
-                    <summary>Model neden yanıt vermiyor (503)?</summary>
-                    <p>Model, yoğunluk ya da bakım yüzünden bir süre kapalı olabilir. Hesabınızda bir sorun yoktur. Listeden başka bir model seçin ya da biraz sonra yeniden deneyin.</p>
-                  </details>
-                  <details>
-                    <summary>Modelleri kim geliştirdi, yanıtlarına güvenebilir miyim?</summary>
-                    <p>Listedeki modeller farklı şirketlerin herkese açık yayımladığı modellerdir; EVREN bunları kendi hizmeti olarak sunar. Geliştiriciyi ve lisansı her model kartında görebilirsiniz.</p>
-                    <p>Her model, geliştiricisinin eğitim verisini ve tercihlerini taşır. Bu yüzden bazı konularda yanıt vermeyebilir, eksik ya da tek yönlü yanıt verebilir. Tarih, hukuk, sağlık gibi konularda ve akademik çalışmalarda önemli bilgileri her zaman güvenilir kaynaklardan doğrulayın.</p>
-                  </details>
-                  <details>
-                    <summary>Modeller neden farklı hızda yanıt verir?</summary>
-                    <p>Her model farklı büyüklükte ve farklı sunucularda çalışır. Derin düşünen modeller yanıt vermeden önce bir süre düşünür; bu yüzden ilk kelime geç gelebilir ama zor işlerde daha tutarlıdır. Hız, EVREN’in o anki yüküne göre de değişir.</p>
-                    <p>15 Aralık 2026’da üç kısa görevle modellerin hızını ölçtük. qwen3-vl-30b saniyede yaklaşık 95-140, gemma-4-31b 20-80, deepseek-v4.1-flash 5-30, qwen3.8-flash-next 12-14 ve glm-5.3 5-7 token üretti. glm-5.3 ilk denemede 503 hatası verdi. Biraz sonra yanıt verdi. Sizin denemenizde hızlar farklı çıkabilir.</p>
-                  </details>
-                </div>
-                <p class="quota-faq-note">Güncel kredi oranları, başlangıç miktarları ve kota limitleri EVREN platformu kurallarına göre değişebilir. Ayrıntılar için <a href="https://evren.ssyz.org.tr/llm/models" target="_blank" rel="noopener noreferrer">EVREN model ve fiyat sayfasına</a> bakabilirsiniz.</p>
-              </section>
             </div>
             <p class="quota-status" id="quotaStatus" role="status" hidden></p>
           </section>
@@ -476,45 +416,39 @@
             </div>
             <label class="permission-remember"><input type="checkbox" id="rememberPermission" checked> Seçimimi hatırla</label>
             <p id="permissionSummary" class="permission-summary" role="status">Asistan her dosya değişikliğinden ve komuttan önce ne yapacağını gösterip onayınızı bekler. Günlük kullanım için önerilen moddur.</p>
-            <p class="permission-flag">Komuta eklenen ayar: <code id="permissionFlag">--permission-mode manual</code></p>
-            <details class="permission-details" data-agent-only="codex">
-              <summary>TuranX Code, Codex CLI’ı hangi ayarlarla açıyor?</summary>
-              <p>Codex şu biçimde açılır: <code>codex -c model_provider=evren -c model_providers.evren.base_url=… -m &lt;model&gt; &lt;izin&gt;</code>. EVREN sağlayıcısı yalnız komut satırında tanımlanır; kendi <code>~/.codex/config.toml</code> dosyanıza dokunulmaz.</p>
-              <ul class="guide-steps compact">
-                <li><code>wire_api="responses"</code>: İstekler EVREN’in Responses API’sine (<code>/v1/responses</code>) gider.</li>
-                <li><code>env_key="EVREN_API_KEY"</code>: Anahtar ayar dosyasına yazılmaz. Oturum açılırken güvenli kasadan okunur ve yalnız o terminal penceresinin ortamına konur; pencere kapanınca silinir.</li>
-                <li><code>model_context_window</code>: Bağlam sınırı seçtiğiniz modele göre ayarlanır.</li>
-              </ul>
-            </details>
-            <details class="permission-details" data-agent-only="opencode">
-              <summary>TuranX Code, OpenCode’u hangi ayarlarla açıyor?</summary>
-              <p>OpenCode şu biçimde açılır: <code>opencode --standalone</code>, ayarlar <code>OPENCODE_CONFIG</code> ile TuranX Code’un ayar klasöründeki <code>opencode-evren.json</code> dosyasından okunur. Kendi OpenCode ayarlarınıza dokunulmaz; <code>--standalone</code> sayesinde arka planda çalışan bir servis de bırakılmaz.</p>
-              <ul class="guide-steps compact">
-                <li>EVREN, OpenAI uyumlu sağlayıcı olarak eklenir (<code>/v1/chat/completions</code>); listede araç çağırabilen EVREN modelleri yer alır.</li>
-                <li>Ayar dosyasında anahtar yoktur, yalnız <code>{env:EVREN_API_KEY}</code> başvurusu vardır. Anahtar oturum açılırken güvenli kasadan okunur ve yalnız o terminal penceresinin ortamına konur.</li>
-                <li>İzinler: İnceleme’de dosya düzenleme kapalıdır ve “plan” ajanı açılır; Onaylı’da düzenleme ve komutlar için sorar; Tam yetki’de sormaz.</li>
-              </ul>
-            </details>
-            <details class="permission-details" data-agent-only="claude">
-              <summary>TuranX Code, Claude Code’u hangi ayarlarla açıyor?</summary>
-              <p>Claude Code şu komutla açılır: <code>claude --settings &lt;EVREN ayar dosyası&gt; --permission-mode &lt;mod&gt;</code>. Kendi <code>~/.claude/settings.json</code> dosyanıza dokunulmaz; ayarlar yalnız bu oturum için ayrı bir dosyadan okunur.</p>
-              <ul class="guide-steps compact">
-                <li><code>ANTHROPIC_BASE_URL</code>: İstekleri Anthropic yerine EVREN LLM API’ye (<code>evren-llmapi.ssyz.org.tr</code>) gönderir.</li>
-                <li><code>ANTHROPIC_MODEL</code> ve <code>ANTHROPIC_DEFAULT_OPUS/SONNET/HAIKU_MODEL</code>: Claude Code hangi modeli isterse istesin seçtiğiniz EVREN modeli kullanılır.</li>
-                <li><code>CLAUDE_CODE_MAX_CONTEXT_TOKENS</code> ve <code>CLAUDE_CODE_MAX_OUTPUT_TOKENS</code>: Bağlam ve yanıt sınırı seçtiğiniz modelin sınırlarına göre ayarlanır.</li>
-                <li><code>CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1</code>: EVREN’in desteklemediği deneysel Anthropic özellikleri kapatılır.</li>
-                <li><code>CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1</code>: Claude Code, model listesini EVREN’den alır.</li>
-                <li><code>apiKeyHelper</code>: Anahtarınız ayar dosyasına yazılmaz; her oturumda bilgisayarınızın güvenli kasasından okunur.</li>
-                <li><code>ANTHROPIC_API_KEY</code> ve <code>ANTHROPIC_AUTH_TOKEN</code> gibi ayarlar boş bırakılır. Bilgisayarınızda bir Anthropic anahtarı ya da Bedrock/Vertex ayarı tanımlıysa bu oturumda kullanılmaz, istekler yalnız EVREN anahtarınızla gider. Claude Pro/Max aboneliğinize ve öteki Claude Code oturumlarınıza dokunulmaz.</li>
-              </ul>
+            <details class="permission-details">
+              <summary>Teknik ayrıntılar</summary>
+              <p class="permission-flag">Komuta eklenen ayar: <code id="permissionFlag">--permission-mode manual</code></p>
+              <div data-agent-only="codex" hidden>
+                <p>Codex şu biçimde açılır: <code>codex -c model_provider=evren -c model_providers.evren.base_url=… -m &lt;model&gt; &lt;izin&gt;</code>. EVREN sağlayıcısı yalnız komut satırında tanımlanır; kendi <code>~/.codex/config.toml</code> dosyanıza dokunulmaz.</p>
+                <ul class="guide-steps compact">
+                  <li><code>wire_api="responses"</code>: İstekler EVREN’in Responses API’sine (<code>/v1/responses</code>) gider.</li>
+                  <li><code>env_key="EVREN_API_KEY"</code>: Anahtar ayar dosyasına yazılmaz. Oturum açılırken güvenli kasadan okunur ve yalnız o terminal penceresinin ortamına konur; pencere kapanınca silinir.</li>
+                  <li><code>model_context_window</code>: Bağlam sınırı seçtiğiniz modele göre ayarlanır.</li>
+                </ul>
+              </div>
+              <div data-agent-only="opencode" hidden>
+                <p>OpenCode şu biçimde açılır: <code>opencode --standalone</code>, ayarlar <code>OPENCODE_CONFIG</code> ile TuranX Code’un ayar klasöründeki <code>opencode-evren.json</code> dosyasından okunur. Kendi OpenCode ayarlarınıza dokunulmaz; <code>--standalone</code> sayesinde arka planda çalışan bir servis de bırakılmaz.</p>
+                <ul class="guide-steps compact">
+                  <li>EVREN, OpenAI uyumlu sağlayıcı olarak eklenir (<code>/v1/chat/completions</code>); listede araç çağırabilen EVREN modelleri yer alır.</li>
+                  <li>Ayar dosyasında anahtar yoktur, yalnız <code>{env:EVREN_API_KEY}</code> başvurusu vardır. Anahtar oturum açılırken güvenli kasadan okunur ve yalnız o terminal penceresinin ortamına konur.</li>
+                  <li>İzinler: İnceleme’de dosya düzenleme kapalıdır ve “plan” ajanı açılır; Onaylı’da düzenleme ve komutlar için sorar; Tam yetki’de sormaz.</li>
+                </ul>
+              </div>
+              <div data-agent-only="claude">
+                <p>Claude Code şu komutla açılır: <code>claude --settings &lt;EVREN ayar dosyası&gt; --permission-mode &lt;mod&gt;</code>. Kendi <code>~/.claude/settings.json</code> dosyanıza dokunulmaz; ayarlar yalnız bu oturum için ayrı bir dosyadan okunur.</p>
+                <ul class="guide-steps compact">
+                  <li><code>ANTHROPIC_BASE_URL</code>: İstekleri Anthropic yerine EVREN LLM API’ye (<code>evren-llmapi.ssyz.org.tr</code>) gönderir.</li>
+                  <li><code>ANTHROPIC_MODEL</code> ve <code>ANTHROPIC_DEFAULT_OPUS/SONNET/HAIKU_MODEL</code>: Claude Code hangi modeli isterse istesin seçtiğiniz EVREN modeli kullanılır.</li>
+                  <li><code>CLAUDE_CODE_MAX_CONTEXT_TOKENS</code> ve <code>CLAUDE_CODE_MAX_OUTPUT_TOKENS</code>: Bağlam ve yanıt sınırı seçtiğiniz modelin sınırlarına göre ayarlanır.</li>
+                  <li><code>CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1</code>: EVREN’in desteklemediği deneysel Anthropic özellikleri kapatılır.</li>
+                  <li><code>CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1</code>: Claude Code, model listesini EVREN’den alır.</li>
+                  <li><code>apiKeyHelper</code>: Anahtarınız ayar dosyasına yazılmaz; her oturumda bilgisayarınızın güvenli kasasından okunur.</li>
+                  <li><code>ANTHROPIC_API_KEY</code> ve <code>ANTHROPIC_AUTH_TOKEN</code> gibi ayarlar boş bırakılır. Bilgisayarınızda bir Anthropic anahtarı ya da Bedrock/Vertex ayarı tanımlıysa bu oturumda kullanılmaz, istekler yalnız EVREN anahtarınızla gider. Claude Pro/Max aboneliğinize ve öteki Claude Code oturumlarınıza dokunulmaz.</li>
+                </ul>
+              </div>
             </details>
           </fieldset>
-
-          <div class="key-actions">
-            <button type="button" class="btn btn-secondary btn-small" id="btnRevealKey">Anahtarı göster</button>
-            <button type="button" class="btn btn-ghost btn-small" id="btnChangeKey">Anahtarı değiştir</button>
-            <button type="button" class="btn btn-ghost btn-small" id="btnDeleteKey">Anahtarı bu bilgisayardan kaldır</button>
-          </div>
 
           <div class="inline-feedback" id="launchFeedback" hidden></div>
         </div>
@@ -539,6 +473,97 @@
 
   <!-- Pencere İçi Çekmece Arka Planı -->
   <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+
+  <aside class="drawer" id="accountDrawer" role="dialog" aria-modal="true" aria-labelledby="accountTitle" hidden>
+    <header class="drawer-header">
+      <h2 id="accountTitle">Hesap</h2>
+      <button type="button" class="btn-close" id="btnCloseAccount" aria-label="Hesabı kapat">✕</button>
+    </header>
+    <div class="drawer-body">
+      <section class="drawer-section">
+        <h3>EVREN API anahtarı</h3>
+        <div class="key-actions">
+          <button type="button" class="btn btn-secondary btn-small" id="btnRevealKey">Anahtarı göster</button>
+          <button type="button" class="btn btn-ghost btn-small" id="btnChangeKey">Anahtarı değiştir</button>
+        </div>
+      </section>
+      <section class="drawer-section">
+        <h3>Bu bilgisayardaki anahtarı kaldır</h3>
+        <p class="drawer-sub">Anahtar bu bilgisayardan silinir. EVREN hesabınızda geçerli kalır.</p>
+        <button type="button" class="btn btn-danger btn-small" id="btnDeleteKey">Anahtarı kaldır</button>
+      </section>
+    </div>
+  </aside>
+
+  <aside class="drawer drawer-wide" id="helpDrawer" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
+    <header class="drawer-header">
+      <h2 id="helpTitle">Yardım</h2>
+      <button type="button" class="btn-close" id="btnCloseHelp" aria-label="Yardımı kapat">✕</button>
+    </header>
+    <div class="drawer-body">
+      <section class="drawer-section">
+        <h3>Kota ve modeller</h3>
+        <div class="quota-faq-list">
+          <details>
+            <summary>CR (kredi) nedir?</summary>
+            <p>CR, EVREN’in kredi birimidir. EVREN faturalandırma yerine bu krediyi kullanır. Veri seti yükleyerek, veri etiketleyerek, model paylaşarak ve platformu düzenli kullanarak kredi kazanırsınız. GPU ile model eğitirken, API üzerinden çıkarım yaparken ve veri işlerken kredi harcarsınız. e-Devlet ile kaydolduğunuzda hesabınıza başlangıç kredisi tanımlanır.</p>
+          </details>
+          <details id="crEarnDetails">
+            <summary>CR nasıl kazanılır?</summary>
+            <p class="privacy-note" id="crEarnNote">EVREN’in güncel kazanç kuralları yükleniyor…</p>
+            <ul class="cr-earn-list" id="crEarnList" hidden></ul>
+            <p class="privacy-note">EVREN sitesindeki etkinliklerden kredi kazanırsınız. TuranX Code güncel kuralları EVREN’in herkese açık sayfasından okur. TuranX Code’un EVREN ile resmî bir bağı yoktur. <button type="button" class="source-link" data-open-url="site" title="evren.ssyz.org.tr">Kaynak: EVREN’in resmî sitesi ↗</button></p>
+          </details>
+          <details>
+            <summary>Token nedir?</summary>
+            <p>Token, modelin işlediği en küçük metin parçasıdır. Gönderdiğiniz istek (girdi) ve aldığınız yanıt (çıktı) tokenları hem modelin bağlam penceresini hem de günlük token kotasını tüketir. Model kartındaki “varsayılan çıktı” değeri, tek yanıtta üretilebilecek en yüksek token sayısıdır.</p>
+          </details>
+          <details>
+            <summary>Günlük kalan token nedir?</summary>
+            <p>Kotanız yenilenene kadar kullanabileceğiniz token miktarıdır. Yenilenme saatini kota özetinde görebilirsiniz.</p>
+          </details>
+          <details>
+            <summary>Kalan kredi (CR) nedir?</summary>
+            <p>Hesabınızda kullanabileceğiniz kredidir. EVREN her isteğin ücretini bakiyenizden düşer. Ücret, modelin token fiyatına ve varsa yoğun saat çarpanına göre hesaplanır. Modelleri ve fiyatları EVREN’in sitesinde görebilirsiniz.</p>
+          </details>
+          <details>
+            <summary>Ayrılmış kredi nedir?</summary>
+            <p>EVREN’in devam eden bir istek için geçici olarak ayırdığı kredidir. İstek bitene kadar bakiyeniz daha düşük görünebilir. İstek tamamlanınca EVREN gerçek ücreti hesaplar.</p>
+          </details>
+          <details>
+            <summary>Kullanım penceresi nedir?</summary>
+            <p>Belirli bir sürede, örneğin bir dakika içinde, kullanabileceğiniz token miktarını sınırlar. “Token sınırı doldu” uyarısını görürseniz yeni istek göndermeden önce uyarıda belirtilen yenilenme saatini bekleyin.</p>
+          </details>
+          <details>
+            <summary>Eşzamanlı istek ve adil paylaşım nedir?</summary>
+            <p>Eşzamanlı istek, aynı anda gönderebileceğiniz istek sayısıdır. Adil paylaşım ise yoğun saatlerde kaynakların kullanıcılar arasında dengeli dağıtılmasını sağlar.</p>
+          </details>
+          <details>
+            <summary>Yoğun saat çarpanı nedir?</summary>
+            <p>EVREN yoğun saatlerde modelin normal ücretini bir çarpanla artırır. Örneğin 2× tarifede normalde 1 CR tutan istek 2 CR tutar. Güncel oranları ve kuralları EVREN belirler.</p>
+          </details>
+          <details>
+            <summary>“Çok fazla istek” (429) uyarısı neden çıkar?</summary>
+            <p>EVREN, aynı anda gönderilebilecek istek sayısını hesap ve model başına sınırlar. Claude Code bir işi birkaç parçaya bölüp aynı anda yürütürse bu sınıra takılabilir. Birkaç saniye bekleyip tekrar deneyin. Sınırınızı kota kartındaki <strong>Ayrıntılar</strong> bölümünde, “eşzamanlı istek” satırında görebilirsiniz.</p>
+          </details>
+          <details>
+            <summary>Model neden yanıt vermiyor (503)?</summary>
+            <p>Model, yoğunluk ya da bakım yüzünden bir süre kapalı olabilir. Hesabınızda bir sorun yoktur. Listeden başka bir model seçin ya da biraz sonra yeniden deneyin.</p>
+          </details>
+          <details>
+            <summary>Modelleri kim geliştirdi, yanıtlarına güvenebilir miyim?</summary>
+            <p>Listedeki modeller farklı şirketlerin herkese açık yayımladığı modellerdir; EVREN bunları kendi hizmeti olarak sunar. Geliştiriciyi ve lisansı her model kartında görebilirsiniz.</p>
+            <p>Her model, geliştiricisinin eğitim verisini ve tercihlerini taşır. Bu yüzden bazı konularda yanıt vermeyebilir, eksik ya da tek yönlü yanıt verebilir. Tarih, hukuk, sağlık gibi konularda ve akademik çalışmalarda önemli bilgileri her zaman güvenilir kaynaklardan doğrulayın.</p>
+          </details>
+          <details>
+            <summary>Modeller neden farklı hızda yanıt verir?</summary>
+            <p>Her model farklı büyüklükte ve farklı sunucularda çalışır. Derin düşünen modeller yanıt vermeden önce bir süre düşünür; bu yüzden ilk kelime geç gelebilir ama zor işlerde daha tutarlıdır. Hız, EVREN’in o anki yüküne göre de değişir.</p>
+          </details>
+        </div>
+        <p class="quota-faq-note">Güncel kredi oranları, başlangıç miktarları ve kota limitleri EVREN platformu kurallarına göre değişebilir. Ayrıntılar için <a href="https://evren.ssyz.org.tr/llm/models" target="_blank" rel="noopener noreferrer">EVREN model ve fiyat sayfasına</a> bakabilirsiniz.</p>
+      </section>
+    </div>
+  </aside>
 
   <aside class="drawer drawer-wide" id="modelDrawer" role="dialog" aria-modal="true" aria-labelledby="modelHeading" hidden>
     <header class="drawer-header">
@@ -626,7 +651,7 @@
     <p class="inline-feedback" id="keyDeleteFeedback" role="status" hidden></p>
     <div class="key-dialog-actions">
       <button type="button" class="btn btn-ghost" id="btnCloseKeyDelete">Vazgeç</button>
-      <button type="button" class="btn btn-primary" id="btnConfirmKeyDelete">Anahtarı kaldır</button>
+      <button type="button" class="btn btn-danger" id="btnConfirmKeyDelete">Anahtarı kaldır</button>
     </div>
   </dialog>
 

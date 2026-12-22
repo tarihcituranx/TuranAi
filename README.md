@@ -68,7 +68,7 @@ Linux’taki 1. ve 2. adımları uygulayın; yalnız ilk satır (`sudo apt …`)
 2. **Claude Code kurulumu:** Eksikse tek tıkla kurulur.
 3. **EVREN hesabı:** [evren.ssyz.org.tr](https://evren.ssyz.org.tr/) adresinde e-Devlet ile giriş yaparsınız.
 4. **Anahtar:** EVREN’in [anahtar sayfasından](https://evren.ssyz.org.tr/api-keys) aldığınız API anahtarını yapıştırırsınız. Anahtar yalnız bu bilgisayarın güvenli kasasında saklanır.
-5. **Başlat:** Asistanı (varsayılan Claude Code), modeli ve çalışma klasörünü seçip **TuranX Code’u başlat**’a basarsınız; asistan yeni bir terminal penceresinde açılır.
+5. **Başlat:** Asistanı (varsayılan Claude Code), modeli ve çalışma klasörünü seçip **Oturumu aç** düğmesine basarsınız. Asistan yeni bir terminal penceresinde açılır.
 
 ## ✨ Neler yapabilirsiniz?
 
@@ -83,6 +83,20 @@ Linux’taki 1. ve 2. adımları uygulayın; yalnız ilk satır (`sudo apt …`)
 | 💾 **Sohbet yedeği** | Claude Code sohbetlerinizi parolalı, şifreli (AES-256) bir ZIP dosyasına kaydedin. |
 | 🔄 **Otomatik güncelleme** | Yeni sürümler arka planda birkaç saatte bir denetlenir, doğrulanıp kurulur. İsterseniz menüdeki **Güncellemeler** düğmesiyle hemen denetleyin. |
 | 🩺 **Sorun giderme** | İnternet, ağ engelleri ve EVREN bağlantısı tek tıkla test edilir. |
+
+## 15 Aralık 2026 model hız ölçümü
+
+Üç kısa görevde saniyede üretilen yaklaşık token sayısını ölçtük. Hız, göreve ve ölçüm sırasındaki EVREN yoğunluğuna göre değişebilir.
+
+| Model | Token/sn |
+| :-- | --: |
+| qwen3-vl-30b | 95-140 |
+| gemma-4-31b | 20-80 |
+| deepseek-v4.1-flash | 5-30 |
+| qwen3.8-flash-next | 12-14 |
+| glm-5.3 | 5-7 |
+
+glm-5.3 ilk denemede 503 hatası verdi. Daha sonra yanıt verdi.
 
 ## 🤖 Hangi asistanla?
 

@@ -1,6 +1,7 @@
 // Hesap kotası kartı: günlük token, kredi, pencere sınırı ve yenilenme.
 
 import { $, api, state } from "./core.js";
+import { closeAllDrawers, openDrawer } from "./drawers.js";
 import * as fmt from "./format.js";
 
 const HOUR = 3600000;
@@ -236,6 +237,8 @@ async function loadEarningRules() {
 }
 
 export function bindQuota() {
+  $("btnOpenHelp").addEventListener("click", () => openDrawer("helpDrawer"));
+  $("btnCloseHelp").addEventListener("click", () => closeAllDrawers());
   $("crEarnDetails").addEventListener("toggle", (event) => {
     if (event.target.open) loadEarningRules();
   });
