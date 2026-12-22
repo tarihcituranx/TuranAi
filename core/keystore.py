@@ -12,6 +12,7 @@ from __future__ import annotations
 import os
 import shlex
 import subprocess
+import sys
 import threading
 import time
 from pathlib import Path
@@ -197,17 +198,28 @@ def helper_command(info: PlatformInfo) -> str:
     if info.key == "macos":
         return f"security find-generic-password -s {SERVICE} -a {USERNAME} -w"
 
-    q = shlex.quote(str(_key_file(info)))
-    py_fallback = (
-        "python3 -c \"import keyring,sys; "
-        f"k=keyring.get_password('{SERVICE}','{USERNAME}'); "
-        "sys.stdout.write(k or ''); sys.exit(0 if k else 1)\""
+    venv_py = info.install_dir / ".venv" / "bin" / "python"
+    preferred_py = str(venv_py if venv_py.is_file() else Path(sys.executable))
+    py_code = (
+        "import keyring,sys; "
+        f'k=keyring.get_password("{SERVICE}","{USERNAME}"); '
+        'sys.stdout.write(k or ""); sys.exit(0 if k else 1)'
     )
-    return (
-        f"sh -c 'if [ -f {q} ]; then cat {q}; "
-        f"elif command -v secret-tool >/dev/null 2>&1; then secret-tool lookup service {SERVICE} username {USERNAME}; "
-        f"else {py_fallback}; fi'"
+    inner_sh = (
+        'if [ -f "$1" ]; then cat "$1"; '
+        f'elif command -v secret-tool >/dev/null 2>&1 && k=$(secret-tool lookup service {SERVICE} username {USERNAME} 2>/dev/null) && [ -n "$k" ]; then printf "%s" "$k"; '
+        'elif [ -x "$2" ]; then "$2" -c "$3"; '
+        'else python3 -c "$3"; fi'
     )
+    return " ".join([
+        "sh",
+        "-c",
+        shlex.quote(inner_sh),
+        "_",
+        shlex.quote(str(_key_file(info))),
+        shlex.quote(preferred_py),
+        shlex.quote(py_code),
+    ])
 
 
 def read_key(info: PlatformInfo) -> str | None:

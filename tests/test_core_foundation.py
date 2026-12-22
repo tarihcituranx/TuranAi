@@ -101,21 +101,91 @@ def test_windows_keystore_uses_read_key_script_with_tricky_username(tmp_path: Pa
 
 
 def test_linux_helper_command_has_python_keyring_fallback(tmp_path: Path):
+    import shlex
+    import subprocess
+    import sys
+
+    tricky_home = tmp_path / "Çağrı O'Neil"
+    cfg = tricky_home / ".config" / "evren-code"
+    inst = tricky_home / ".local" / "share" / "evren-code"
     info = pi.PlatformInfo(
         key="linux",
         label="Linux",
         arch="x86_64",
         native_arch="x64",
         is_64bit_os=True,
-        home=tmp_path,
-        config_dir=tmp_path / ".config" / "evren-code",
-        cache_dir=tmp_path / ".cache" / "evren-code",
-        install_dir=tmp_path / ".local" / "share" / "evren-code",
+        home=tricky_home,
+        config_dir=cfg,
+        cache_dir=tricky_home / ".cache" / "evren-code",
+        install_dir=inst,
         claude_dirs=(),
     )
     cmd = keystore.helper_command(info)
     assert "secret-tool" in cmd
     assert "keyring" in cmd
+
+    # Her işletim sisteminde (Windows CI dahil) POSIX kabuk ayrıştırmasını ve Python sözdizimini doğrula
+    tokens = shlex.split(cmd, posix=True)
+    assert tokens[:2] == ["sh", "-c"]
+    assert tokens[3] == "_"
+    assert tokens[4] == str(cfg / "key.txt")
+    compile(tokens[6], "<helper>", "exec")
+    assert '"evren_llm"' in tokens[6] and '"api_key"' in tokens[6]
+
+    if os.name == "nt":
+        return
+
+    # 1) key.txt varsa boşluklu ve tek tırnaklı yolda bile doğrudan okunmalı
+    cfg.mkdir(parents=True, exist_ok=True)
+    (cfg / "key.txt").write_text("evren_llm_file_token_12345", encoding="utf-8")
+    res_file = subprocess.run(cmd, shell=True, capture_output=True, text=True, check=False)
+    assert res_file.returncode == 0, res_file.stderr
+    assert res_file.stdout == "evren_llm_file_token_12345"
+
+    # Codex / OpenCode oturumlarında "$(helper_command)" biçiminde çağrıldığında da kırılmamalı
+    res_subshell = subprocess.run(
+        ["bash", "-c", f'export EVREN_API_KEY="$({cmd})"; printf "%s" "$EVREN_API_KEY"'],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res_subshell.returncode == 0, res_subshell.stderr
+    assert res_subshell.stdout == "evren_llm_file_token_12345"
+
+    # 2) key.txt ve secret-tool yokken Python keyring yedek kolu SyntaxError vermeden çalışmalı
+    (cfg / "key.txt").unlink()
+    fake_bin = tmp_path / "fake-bin"
+    fake_bin.mkdir()
+    fake_py = inst / ".venv" / "bin" / "python"
+    fake_py.parent.mkdir(parents=True, exist_ok=True)
+    fake_py.write_text(
+        f"#!{sys.executable}\n"
+        "import sys\n"
+        "code = sys.argv[2]\n"
+        "compile(code, '<helper>', 'exec')\n"
+        "assert '\"evren_llm\"' in code and '\"api_key\"' in code\n"
+        "sys.stdout.write('evren_llm_keyring_token_67890')\n",
+        encoding="utf-8",
+    )
+    fake_py.chmod(0o755)
+
+    cmd_kr = keystore.helper_command(info)
+    for tool in ("sh", "cat", "printf", "["):
+        for base in ("/usr/bin", "/bin"):
+            cand = Path(base) / tool
+            if cand.exists():
+                (fake_bin / tool).symlink_to(cand)
+                break
+    res_kr = subprocess.run(
+        cmd_kr,
+        shell=True,
+        env={"PATH": str(fake_bin)},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res_kr.returncode == 0, res_kr.stderr
+    assert res_kr.stdout == "evren_llm_keyring_token_67890"
 
 
 def test_embedded_api_cli_catalog_and_accept_terms_guard(tmp_path: Path):
