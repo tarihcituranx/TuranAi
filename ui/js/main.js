@@ -70,7 +70,6 @@ async function init() {
     if (state.app.models.length) {
       updateModelCatalog(state.app.models);
     } else {
-      $("launchModel").hidden = true;
       $("btnLaunchEvren").disabled = true;
       $("modelResultCount").textContent = "Modeller yükleniyor…";
       loadStartupModels();

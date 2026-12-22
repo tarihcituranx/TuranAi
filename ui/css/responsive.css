@@ -101,11 +101,6 @@
   }
 }
 
-/* Bölümler arasında nefes payı */
-.launch-model-heading {
-  margin-top: 28px;
-}
-
 /* Uzun pencereler (Hakkında gibi) ekrana sığar, Kapat düğmesi hep görünür. */
 .key-dialog {
   max-height: calc(100vh - 32px);

@@ -11,14 +11,14 @@ export function onDrawersClosed(listener) {
   closeListeners.add(listener);
 }
 
-export function openDrawer(id) {
+export function openDrawer(id, focusTarget) {
   closeAllDrawers({ restoreFocus: false });
   lastFocus = document.activeElement;
   $("drawerBackdrop").hidden = false;
   const drawer = $(id);
   drawer.hidden = false;
   // Klavye kullanıcısı çekmecenin içinden devam eder.
-  const target = drawer.querySelector("h2, [autofocus], button, input");
+  const target = focusTarget || drawer.querySelector("h2, [autofocus], button, input");
   if (target) {
     if (target.matches("h2")) target.tabIndex = -1;
     target.focus({ preventScroll: true });

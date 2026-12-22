@@ -1,7 +1,8 @@
 // Model kataloğu: arama, süzgeçler, sıralama, seçim ve teknik ayrıntılar.
 
 import { $, api, state } from "./core.js";
-import { bindChoiceMenu, selectChoice } from "./choice-menu.js";
+import { bindChoiceMenu } from "./choice-menu.js";
+import { closeAllDrawers, onDrawersClosed, openDrawer } from "./drawers.js";
 import * as fmt from "./format.js";
 import { describeFit, rankForTask, TASKS } from "./model-fit.js";
 import { refreshQuota } from "./quota.js";
@@ -130,9 +131,7 @@ function updateModelSelection() {
     radio.tabIndex = radio === (selected || radios[0]) ? 0 : -1;
     radio.parentElement.classList.toggle("selected", isSelected);
   }
-  const menu = $("launchModel");
-  const option = [...menu.querySelectorAll("button")].find((button) => button.dataset.choice === state.selectedModelId);
-  if (option) selectChoice(menu, option);
+  $("launchModelValue").textContent = state.selectedModelId || "Model seçin";
 }
 
 export function chooseModel(id) {
@@ -324,21 +323,19 @@ export function renderModels(models = state.app?.models || []) {
   $("modelTaskHint").hidden = !task;
   $("modelTaskWarning").textContent = task?.warning || "";
   $("modelTaskWarning").hidden = !task?.warning;
-  $("modelList").replaceChildren(...filtered.map((model) => modelCard(model, models, model.id === pick)));
+  const list = $("modelList");
+  const focused = list.contains(document.activeElement) ? document.activeElement.dataset.model : null;
+  list.replaceChildren(...filtered.map((model) => modelCard(model, models, model.id === pick)));
   updateModelSelection();
+  if (focused) {
+    const card = [...list.querySelectorAll(".model-card")].find((radio) => radio.dataset.model === focused);
+    (card || $("modelSearch")).focus({ preventScroll: true });
+  }
   renderLiveStatus(models);
 }
 
 export function updateModelCatalog(models) {
   if (state.app) state.app.models = models;
-  const choices = models.map((model) => {
-    const option = make("button", null, model.id);
-    option.type = "button";
-    option.dataset.choice = model.id;
-    return option;
-  });
-  $("launchModelOptions").replaceChildren(...choices);
-  $("launchModel").hidden = !choices.length;
   renderModelFilters(models);
   renderModels(models);
   if (models.length && !state.live) refreshLiveStatus();
@@ -366,8 +363,39 @@ function renderTaskButtons() {
   }));
 }
 
+function bindModelDrawer() {
+  const trigger = $("launchModelToggle");
+  const drawer = $("modelDrawer");
+  const shell = trigger.closest(".app-shell");
+  trigger.addEventListener("click", () => {
+    trigger.focus({ preventScroll: true });
+    openDrawer("modelDrawer", $("modelSearch"));
+    trigger.setAttribute("aria-expanded", "true");
+    shell.inert = true;
+  });
+  $("btnCloseModelDrawer").addEventListener("click", () => closeAllDrawers());
+  onDrawersClosed(() => {
+    if (trigger.getAttribute("aria-expanded") !== "true") return;
+    trigger.setAttribute("aria-expanded", "false");
+    shell.inert = false;
+  });
+  drawer.addEventListener("keydown", (event) => {
+    if (event.key !== "Tab") return;
+    const focusable = [...drawer.querySelectorAll("button, a[href], input, summary")]
+      .filter((element) => element.tabIndex >= 0 && !element.disabled && element.getClientRects().length
+        && (element.matches("summary") || !element.closest("details:not([open])")));
+    const first = focusable[0];
+    const last = focusable.at(-1);
+    if ((event.shiftKey && event.target === first) || (!event.shiftKey && event.target === last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
+  });
+}
+
 export function bindModels() {
   renderTaskButtons();
+  bindModelDrawer();
   $("modelTasks").addEventListener("click", (event) => {
     const task = event.target.closest("button")?.dataset.task;
     if (!task) return;
@@ -386,7 +414,6 @@ export function bindModels() {
     searchTimer = setTimeout(() => renderModels(), 120);
   });
   bindChoiceMenu($("modelSort"), () => renderModels());
-  bindChoiceMenu($("launchModel"), chooseModel);
   $("modelFilters").addEventListener("click", (event) => {
     const feature = event.target.closest("button")?.dataset.feature;
     if (!feature) return;

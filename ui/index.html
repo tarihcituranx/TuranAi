@@ -510,63 +510,10 @@
             </details>
           </fieldset>
 
-          <div class="field-label-row launch-model-heading">
-            <div>
-              <h2 class="model-heading" id="modelHeading">Modeller</h2>
-              <p class="model-scope">Listede yalnız araç çağırabilen, yani kod asistanlarıyla çalışan modeller var. Sohbet, görsel ya da OCR modellerini EVREN’in kendi sitesinde kullanabilirsiniz.</p>
-              <div class="model-live" id="modelLiveBox" hidden>
-                <span id="modelLiveStatus" role="status"></span>
-                <button type="button" class="source-link" data-open-url="site" title="evren.ssyz.org.tr">Kaynak: EVREN’in resmî sitesi ↗</button>
-              </div>
-            </div>
-            <div class="key-actions">
-              <button type="button" class="btn btn-secondary btn-small" id="btnRevealKey">Anahtarı göster</button>
-              <button type="button" class="btn btn-ghost btn-small" id="btnChangeKey">Anahtarı değiştir</button>
-              <button type="button" class="btn btn-ghost btn-small" id="btnDeleteKey">Anahtarı bu bilgisayardan kaldır</button>
-            </div>
-          </div>
-
-          <div class="model-tasks">
-            <span class="field-label" id="modelTaskLabel">Ne yapacaksınız?</span>
-            <div class="model-task-list" id="modelTasks" role="group" aria-labelledby="modelTaskLabel"></div>
-            <p class="model-task-hint" id="modelTaskHint" role="status" hidden></p>
-            <p class="callout callout-warn model-task-warning" id="modelTaskWarning" hidden></p>
-          </div>
-
-          <div class="model-toolbar">
-            <div>
-              <label class="field-label" for="modelSearch">Model ara</label>
-              <input type="search" class="select-input" id="modelSearch" placeholder="Model veya kaynak adı" autocomplete="off">
-            </div>
-            <div>
-              <span class="field-label" id="modelSortLabel">Sırala</span>
-              <details class="choice-menu" id="modelSort" data-value="context">
-                <summary class="select-input choice-toggle" id="modelSortToggle" aria-labelledby="modelSortLabel modelSortValue">
-                  <span id="modelSortValue" data-choice-label>En geniş bağlam</span>
-                </summary>
-                <div class="choice-options" id="modelSortOptions" role="group" aria-label="Sıralama seçenekleri">
-                  <button type="button" data-choice="context" aria-pressed="true">En geniş bağlam</button>
-                  <button type="button" data-choice="name" aria-pressed="false">Alfabetik</button>
-                  <button type="button" data-choice="output" aria-pressed="false">En yüksek varsayılan çıktı</button>
-                  <button type="button" data-choice="parameters" aria-pressed="false">En çok parametre</button>
-                  <button type="button" data-choice="features" aria-pressed="false">En çok desteklenen özellik</button>
-                </div>
-              </details>
-            </div>
-          </div>
-          <div class="model-filters" id="modelFilters" role="group" aria-label="Model özellikleri"></div>
-          <div class="model-results">
-            <p id="modelResultCount" role="status"></p>
-            <button type="button" class="btn btn-ghost btn-small" id="btnClearModelFilters" hidden>Süzgeçleri temizle</button>
-          </div>
-          <div class="model-list" id="modelList" role="radiogroup" aria-labelledby="modelHeading"></div>
-          <p class="privacy-note">
-            “Yoğun saat” etiketi, o saatte ücretin kaç katına çıktığını gösterir. 2× tarifede normalde 1 CR tutan istek 2 CR tutar.
-          </p>
-          <div class="resource-actions">
-            <a class="btn btn-secondary btn-small resource-link" href="https://evren.ssyz.org.tr/llm/models" target="_blank" rel="noopener noreferrer">
-              EVREN model ve fiyat bilgileri <span class="resource-arrow" aria-hidden="true">↗</span>
-            </a>
+          <div class="key-actions">
+            <button type="button" class="btn btn-secondary btn-small" id="btnRevealKey">Anahtarı göster</button>
+            <button type="button" class="btn btn-ghost btn-small" id="btnChangeKey">Anahtarı değiştir</button>
+            <button type="button" class="btn btn-ghost btn-small" id="btnDeleteKey">Anahtarı bu bilgisayardan kaldır</button>
           </div>
 
           <div class="inline-feedback" id="launchFeedback" hidden></div>
@@ -574,13 +521,11 @@
 
         <footer class="panel-footer launch-footer">
           <div class="launch-overview">
-            <details class="choice-menu" id="launchModel">
-              <summary class="select-input choice-toggle" id="launchModelToggle" aria-labelledby="launchModelLabel launchModelValue">
-                <span class="launch-model-label" id="launchModelLabel">Model</span>
-                <span id="launchModelValue" data-choice-label>Modeller yükleniyor…</span>
-              </summary>
-              <div class="choice-options" id="launchModelOptions" role="group" aria-label="Kod asistanlarıyla uyumlu modeller"></div>
-            </details>
+            <button type="button" class="select-input launch-model-button" id="launchModelToggle"
+                    aria-haspopup="dialog" aria-controls="modelDrawer" aria-expanded="false">
+              <span class="launch-model-label">Model</span>
+              <span id="launchModelValue">Modeller yükleniyor…</span>
+            </button>
             <p class="launch-permission" id="launchPermissionStatus" role="status">İzin <strong id="launchPermissionValue">Onaylı</strong></p>
           </div>
           <div class="launch-footer-actions">
@@ -594,6 +539,63 @@
 
   <!-- Pencere İçi Çekmece Arka Planı -->
   <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+
+  <aside class="drawer drawer-wide" id="modelDrawer" role="dialog" aria-modal="true" aria-labelledby="modelHeading" hidden>
+    <header class="drawer-header">
+      <h2 id="modelHeading">Modeller</h2>
+      <button type="button" class="btn-close" id="btnCloseModelDrawer" aria-label="Model çekmecesini kapat">✕</button>
+    </header>
+    <div class="drawer-body">
+      <p class="model-scope">Listede yalnız araç çağırabilen, yani kod asistanlarıyla çalışan modeller var. Sohbet, görsel ya da OCR modellerini EVREN’in kendi sitesinde kullanabilirsiniz.</p>
+      <div class="model-live" id="modelLiveBox" hidden>
+        <span id="modelLiveStatus" role="status"></span>
+        <button type="button" class="source-link" data-open-url="site" title="evren.ssyz.org.tr">Kaynak: EVREN’in resmî sitesi ↗</button>
+      </div>
+
+      <div class="model-tasks">
+        <span class="field-label" id="modelTaskLabel">Ne yapacaksınız?</span>
+        <div class="model-task-list" id="modelTasks" role="group" aria-labelledby="modelTaskLabel"></div>
+        <p class="model-task-hint" id="modelTaskHint" role="status" hidden></p>
+        <p class="callout callout-warn model-task-warning" id="modelTaskWarning" hidden></p>
+      </div>
+
+      <div class="model-toolbar">
+        <div>
+          <label class="field-label" for="modelSearch">Model ara</label>
+          <input type="search" class="select-input" id="modelSearch" placeholder="Model veya kaynak adı" autocomplete="off">
+        </div>
+        <div>
+          <span class="field-label" id="modelSortLabel">Sırala</span>
+          <details class="choice-menu" id="modelSort" data-value="context">
+            <summary class="select-input choice-toggle" id="modelSortToggle" aria-labelledby="modelSortLabel modelSortValue">
+              <span id="modelSortValue" data-choice-label>En geniş bağlam</span>
+            </summary>
+            <div class="choice-options" id="modelSortOptions" role="group" aria-label="Sıralama seçenekleri">
+              <button type="button" data-choice="context" aria-pressed="true">En geniş bağlam</button>
+              <button type="button" data-choice="name" aria-pressed="false">Alfabetik</button>
+              <button type="button" data-choice="output" aria-pressed="false">En yüksek varsayılan çıktı</button>
+              <button type="button" data-choice="parameters" aria-pressed="false">En çok parametre</button>
+              <button type="button" data-choice="features" aria-pressed="false">En çok desteklenen özellik</button>
+            </div>
+          </details>
+        </div>
+      </div>
+      <div class="model-filters" id="modelFilters" role="group" aria-label="Model özellikleri"></div>
+      <div class="model-results">
+        <p id="modelResultCount" role="status"></p>
+        <button type="button" class="btn btn-ghost btn-small" id="btnClearModelFilters" hidden>Süzgeçleri temizle</button>
+      </div>
+      <div class="model-list" id="modelList" role="radiogroup" aria-labelledby="modelHeading"></div>
+      <p class="privacy-note">
+        “Yoğun saat” etiketi, o saatte ücretin kaç katına çıktığını gösterir. 2× tarifede normalde 1 CR tutan istek 2 CR tutar.
+      </p>
+      <div class="resource-actions">
+        <a class="btn btn-secondary btn-small resource-link" href="https://evren.ssyz.org.tr/llm/models" target="_blank" rel="noopener noreferrer">
+          EVREN model ve fiyat bilgileri <span class="resource-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>
+  </aside>
 
   <!-- Çekmece 1: Kullanım Şartları -->
   <dialog class="key-dialog" id="keyRevealDialog" aria-labelledby="keyRevealTitle">
