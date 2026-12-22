@@ -5,7 +5,7 @@ import { $, api, errorText, showFeedback, state, withBusy } from "./core.js";
 const PERMISSION_TEXT = {
   plan: "Asistan dosyaları okur, inceler ve ne yapılması gerektiğini anlatan bir plan çıkarır. Hiçbir dosyayı değiştirmez, komut çalıştırmaz. Bir projeyi ilk kez tanırken ya da yalnız fikir almak istediğinizde seçin.",
   manual: "Asistan her dosya değişikliğinden ve komuttan önce ne yapacağını gösterip onayınızı bekler. Günlük kullanım için önerilen moddur.",
-  bypassPermissions: "Asistan size sormadan dosyaları değiştirir ve komut çalıştırır. Hızlıdır, ama hatalı bir değişiklik de onaysız uygulanır. Yalnız güvendiğiniz ve yedeği olan bir klasörde seçin.",
+  bypassPermissions: "Asistan size sormadan dosyaları değiştirir ve komut çalıştırır. Hatalı değişiklikler de onaysız uygulanabilir. Yalnız güvendiğiniz ve yedeği olan bir klasörde seçin.",
 };
 
 // Her asistanda izin seçeneğinin komuta nasıl yansıdığı.
@@ -24,9 +24,9 @@ const PERMISSION_FLAGS = {
 };
 
 const AGENT_NOTES = {
-  claude: "Claude Code (Anthropic) TuranX Code’un varsayılan asistanıdır; kurulumu ve ayarları TuranX Code yapar.",
+  claude: "Claude Code (Anthropic), TuranX Code’un varsayılan asistanıdır. TuranX Code, Claude Code’u kurup ayarlarını yapar.",
   codex: "Codex CLI (OpenAI) EVREN’in Responses API’siyle çalışır. Kendi ~/.codex ayarlarınız değişmez; anahtarınız yalnız açılan terminalin ortamına konur.",
-  opencode: "OpenCode (açık kaynak) EVREN’e OpenAI uyumlu bağlantıyla bağlanır. Kendi OpenCode ayarlarınız değişmez; anahtarınız yalnız açılan terminalin ortamına konur.",
+  opencode: "Açık kaynaklı OpenCode, EVREN’in OpenAI uyumlu API’sini kullanır. Kendi OpenCode ayarlarınız değişmez; anahtarınız yalnız açılan terminalin ortamına konur.",
 };
 
 function selectedAgent() {
@@ -52,7 +52,7 @@ async function launch() {
         return;
       }
       if (res.warnings?.length) {
-        showFeedback("launchFeedback", `Oturum açıldı, ancak dikkat: ${res.warnings.join(" ")}`, true);
+        showFeedback("launchFeedback", `Oturum açıldı. ${res.warnings.join(" ")}`, true);
         return;
       }
       showFeedback("launchFeedback", "Oturum yeni bir terminal penceresinde açıldı. Bu pencereyi kapatabilirsiniz.");

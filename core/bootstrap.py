@@ -134,7 +134,7 @@ def write_bootstrap_md(
 
     tool_lines = [
         f"- **{'[KURULU]' if t.installed else '[EKSİK]'}** {t.label}"
-        + (f" — `{t.version}` (`{t.path}`)" if t.installed else (f" — winget kimliği: `{t.winget_id}`" if info.key == "windows" else ""))
+        + (f" `{t.version}` (`{t.path}`)" if t.installed else (f" (winget kimliği `{t.winget_id}`)" if info.key == "windows" else ""))
         for t in tools
     ]
 
@@ -173,7 +173,7 @@ def write_bootstrap_md(
         skills_preview += f" (+{len(ecosystem.all_claude_skills) - 25} diğer)"
 
     content = (
-        "# TuranX Code — Otomatik Geliştirici Ortamı Kurulum Görevi\n\n"
+        "# TuranX Code ile kodlama araçlarını kurma\n\n"
         "Bu belge TuranX Code tarafından bilgisayardaki eksik kodlama araçlarını adım adım kurmak ve "
         "doğrulamak için üretilmiştir. Gizli bilgi (anahtar, parola) içermez.\n\n"
         "## 1. Sistem Özeti\n"

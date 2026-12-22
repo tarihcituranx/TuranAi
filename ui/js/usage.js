@@ -80,12 +80,12 @@ function renderYear() {
   $("usageYear").hidden = !h?.active_days;
   if (!h?.active_days) return;
   const facts = [`Yıl içinde ${NUMBER.format(h.active_days)} gün EVREN’le çalıştınız.`];
-  if (h.longest_streak > 1) facts.push(`En uzun seriniz ${h.longest_streak} gün üst üste.`);
+  if (h.longest_streak > 1) facts.push(`En uzun çalışma seriniz ${h.longest_streak} gün sürdü.`);
   facts.push(`En yoğun gününüz ${DAY.format(new Date(`${h.busiest_day}T12:00:00`))}: ${NUMBER.format(h.busiest_day_replies)} yanıt.`);
   const [part, tag] = partOfDay(h.favorite_hour);
   facts.push(`En çok ${part} saatlerinde, ${String(h.favorite_hour).padStart(2, "0")}.00 civarında çalışıyorsunuz. ${tag}`.trim());
   facts.push(`${NUMBER.format(h.projects)} projede ${NUMBER.format(h.sessions)} oturum açtınız.`);
-  if (usage.year?.output) facts.push(`Modeller bu yıl sizin için ${NUMBER.format(usage.year.output)} token yazdı.`);
+  if (usage.year?.output) facts.push(`Modeller bu yıl ${NUMBER.format(usage.year.output)} token üretti.`);
   facts.push(`EVREN’le ilk oturumunuz: ${DAY.format(new Date(`${h.first_day}T12:00:00`))}.`);
   $("usageFacts").replaceChildren(...facts.map((text) => make("li", "", text)));
 }

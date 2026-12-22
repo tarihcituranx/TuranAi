@@ -26,11 +26,11 @@ def quota_error(result: evren_api.ApiResult) -> str:
     if result.network_kind == "dns":
         return "EVREN API adresi DNS’te çözülemedi. Kota sorgusu EVREN’e ulaşmadı."
     if result.network_kind == "timeout":
-        return "EVREN API zamanında yanıt vermedi. Kotayı biraz sonra yeniden yenileyin."
+        return "EVREN API zamanında yanıt vermedi. Biraz sonra kotayı tekrar sorgulayın."
     if result.network_kind == "connection":
         return "EVREN API bağlantısı kurulamadı."
     if result.status == 401:
-        return "EVREN API anahtarını doğrulayamadı. Bağlantı anahtarınızı kontrol edin."
+        return "EVREN, API anahtarınızı doğrulayamadı. Anahtarınızı kontrol edin."
     if result.status == 403 and result.code == "terms":
         return "EVREN, kota sorgusu için güncel kullanım şartlarının kabul edilmesini istiyor."
     if result.status == 403:
@@ -38,7 +38,7 @@ def quota_error(result: evren_api.ApiResult) -> str:
     if result.status == 429:
         return "EVREN kota sorgusunu geçici olarak sınırladı (HTTP 429). Biraz sonra yeniden deneyin."
     if result.status in (502, 503, 504):
-        return "EVREN şu an yoğun ya da bakımda. Kotayı biraz sonra yeniden yenileyin."
+        return "EVREN şu an yoğun ya da bakımda. Biraz sonra kotayı tekrar sorgulayın."
     return "EVREN kotası alınamadı. Biraz sonra yeniden deneyin."
 
 

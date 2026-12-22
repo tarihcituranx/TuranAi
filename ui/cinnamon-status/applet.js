@@ -170,8 +170,8 @@ function peakState(peak, now = Date.now()) {
     const toMinutes = (text) => Number(text.slice(0, 2)) * 60 + Number(text.slice(3, 5));
     const start = toMinutes(peak.start);
     const end = toMinutes(peak.end);
-    const times = `${peak.start.replace(":", ".")}–${peak.end.replace(":", ".")}`;
-    const factor = Number(peak.multiplier) > 1 ? `kredi ${CREDIT.format(peak.multiplier)} kat düşüyor` : "fiyat farklı";
+    const times = `${peak.start.replace(":", ".")}-${peak.end.replace(":", ".")}`;
+    const factor = Number(peak.multiplier) > 1 ? `normalin ${CREDIT.format(peak.multiplier)} katı kredi harcanır` : "fiyat farklı";
     const workday = peak.days.includes(day) && !(peak.excluded_dates || []).includes(date);
     if (workday && minutes >= start && minutes < end) {
         const until = peak.end.replace(":", ".");

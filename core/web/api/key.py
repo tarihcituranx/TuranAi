@@ -52,7 +52,7 @@ def verify_key(server: "EvrenUiServer", payload: dict) -> Response:
     if not key:
         return error("Önce anahtarı kutuya yapıştırın.")
     if not keystore.looks_like_key(key):
-        return error(f"Bu metin bir EVREN anahtarına benzemiyor. Anahtar '{keystore.KEY_PREFIX}' ile başlamalıdır.")
+        return error(f"Geçerli bir EVREN anahtarı girin. Anahtar {keystore.KEY_PREFIX} ile başlar.")
 
     listed = evren_api.list_models(key)
     terms = evren_api.terms_status(key)
@@ -84,7 +84,7 @@ def terms_requirement(server: "EvrenUiServer", payload: dict) -> Response:
     if not terms.ok:
         if terms.network_error:
             return error(evren_api.friendly_error(terms))
-        return error("Kullanım şartları durumu EVREN’den okunamadı. Biraz sonra tekrar deneyin.")
+        return error("EVREN’den kullanım şartlarının onay durumu alınamadı. Biraz sonra tekrar deneyin.")
     if not _terms_not_accepted(terms):
         return 200, {"status": "ok", "accepted": True}
     version = validate.positive_int(terms.data.get("current_version") or 0, 0) or None

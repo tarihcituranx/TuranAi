@@ -275,7 +275,7 @@ export function bindKey() {
     showFeedback(
       "keyFeedback",
       savedKeyTerms
-        ? "Kullanım şartları onaylanmadı. EVREN, anahtarınızı kullanmak için güncel şartların onaylanmasını istiyor."
+        ? "Bu anahtarı kullanmak için EVREN’in güncel kullanım şartlarını onaylayın."
         : "Kullanım şartları onaylanmadığı için anahtar kaydedilmedi.",
       true,
     );

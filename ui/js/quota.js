@@ -131,19 +131,19 @@ export function peakState(peak, now = Date.now()) {
   const date = local.toISOString().slice(0, 10);
   const minutes = local.getUTCHours() * 60 + local.getUTCMinutes();
   const toMinutes = (text) => Number(text.slice(0, 2)) * 60 + Number(text.slice(3, 5));
-  const times = `${peak.start.replace(":", ".")}–${peak.end.replace(":", ".")}`;
+  const times = `${peak.start.replace(":", ".")}-${peak.end.replace(":", ".")}`;
   // EVREN’in kendi açıklaması: "Kullanım kredi (CR) bakiyenizden düşülür … yoğun saatlerde fiyatlar ×2 uygulanır."
   const kat = fmt.credit.format(Number(peak.multiplier) || 1);
-  const costs = Number(peak.multiplier) > 1 ? `kredi bakiyenizden (CR) normalin ${kat} katı düşülür` : "farklı fiyat uygulanabilir";
+  const costs = Number(peak.multiplier) > 1 ? `normalin ${kat} katı kredi harcarsınız` : "farklı fiyat uygulanabilir";
   const workday = peak.days.includes(day) && !(peak.excluded_dates || []).includes(date);
   const weekdays = peak.days.length === 5 && peak.days.every((d) => d >= 1 && d <= 5) ? "hafta içi" : "belirli günlerde";
   if (workday && minutes >= toMinutes(peak.start) && minutes < toMinutes(peak.end)) {
     const end = peak.end.replace(":", ".");
     const secondsNow = local.getUTCHours() * 3600 + local.getUTCMinutes() * 60 + local.getUTCSeconds();
     const left = toMinutes(peak.end) * 60 - secondsNow;
-    return { active: true, left, text: `Şu an yoğun saat: ${end}’${dative(peak.end)} kadar her istekte ${costs}.` };
+    return { active: true, left, text: `Yoğun saat ${end}’${dative(peak.end)} kadar sürüyor. Bu süre boyunca her istekte ${costs}.` };
   }
-  return { active: false, text: `Şu an normal fiyat geçerli. ${weekdays[0].toUpperCase() + weekdays.slice(1)} ${times} arası yoğun saattir; o saatlerde ${costs}.` };
+  return { active: false, text: `Şu an normal fiyat geçerli. ${weekdays[0].toUpperCase() + weekdays.slice(1)} ${times} arası yoğun saatlerdir. Bu saatlerde ${costs}.` };
 }
 
 function renderPeak() {
@@ -156,7 +156,7 @@ function renderPeak() {
     const pad = (n) => String(n).padStart(2, "0");
     const h = Math.floor(peak.left / 3600);
     const m = Math.floor((peak.left % 3600) / 60);
-    text += ` Normal fiyata dönmesine ${h ? `${h} sa ` : ""}${pad(m)} dk ${pad(peak.left % 60)} sn kaldı.`;
+    text += ` Normal tarifenin başlamasına ${h ? `${h} sa ` : ""}${pad(m)} dk ${pad(peak.left % 60)} sn kaldı.`;
   }
   el.textContent = text;
   el.classList.toggle("is-active", peak.active);
@@ -174,8 +174,8 @@ export function renderQuota(quota) {
   $("quotaLimit").hidden = limit === null;
   const used = limit > 0 && remaining !== null ? Math.max(0, limit - remaining) : null;
   $("quotaLimit").textContent = used === null
-    ? `EVREN’in verdiği günlük hak: ${fmt.value(limit)} token`
-    : `Bugün ${fmt.value(used)} token kullandınız; EVREN’in verdiği günlük hak ${fmt.value(limit)} token.`;
+    ? `Günlük sınırınız ${fmt.value(limit)} token.`
+    : `Bugün ${fmt.value(used)} token kullandınız. Günlük sınırınız ${fmt.value(limit)} token.`;
   $("quotaMeterWrap").hidden = !hasMeter;
   if (hasMeter) $("quotaMeter").value = Math.max(0, Math.min(100, (100 * remaining) / limit));
   $("quotaCredit").textContent = fmt.value(quota.remaining_cr, fmt.credit);

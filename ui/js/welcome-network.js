@@ -8,7 +8,7 @@ async function showLiveStatus() {
   try {
     const live = await api("/api/live-status");
     if (live.status !== "ok") {
-      $("welcomeLive").textContent = "Şu an alınamadı";
+      $("welcomeLive").textContent = "EVREN’in durumu alınamadı";
       return;
     }
     const parts = [];
@@ -17,9 +17,9 @@ async function showLiveStatus() {
     if (Number.isInteger(live.online_models) && Number.isInteger(live.total_models)) {
       parts.push(`${live.online_models}/${live.total_models} model açık`);
     }
-    $("welcomeLive").textContent = parts.join(", ") || "Şu an alınamadı";
+    $("welcomeLive").textContent = parts.join(", ") || "EVREN’in durumu alınamadı";
   } catch (_) {
-    $("welcomeLive").textContent = "Şu an alınamadı";
+    $("welcomeLive").textContent = "EVREN’in durumu alınamadı";
   }
 }
 

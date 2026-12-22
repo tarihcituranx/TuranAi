@@ -96,7 +96,7 @@
         <div class="panel-body" id="welcomeIntro">
           <h1 class="stage-title" id="welcomeIntroTitle" tabindex="-1">TuranX Code’a hoş geldiniz</h1>
           <p class="stage-lead">
-            Claude Code gibi yapay zekâ kod asistanlarını kendi EVREN hesabınızla kullanın.
+            EVREN hesabınızla Claude Code, Codex CLI veya OpenCode kullanın.
           </p>
 
           <div class="intro-overview">
@@ -207,7 +207,7 @@
         <div class="panel-body">
           <h1 class="stage-title">Claude Code kuruluyor</h1>
           <p class="stage-lead">
-            Kurulum kendi kendine ilerler. Yönetici şifresi istemez, sizin bir şey ayarlamanız gerekmez. Bitince Devam et düğmesi açılır.
+            Kurulum için yönetici parolası veya ek ayar gerekmez. Kurulum bitince Devam et düğmesine basın.
           </p>
 
           <div class="progress-card">
@@ -254,12 +254,12 @@
         <div class="panel-body">
           <h1 class="stage-title">EVREN’e e-Devlet ile giriş yapın</h1>
           <p class="stage-lead">
-            Anahtar almak için önce tarayıcınızda EVREN hesabınıza girmeniz gerekiyor.
+            API anahtarı oluşturmak için tarayıcınızdan EVREN hesabınıza giriş yapın.
           </p>
 
           <ol class="guide-steps">
             <li>Aşağıdaki <strong>EVREN sayfasını tarayıcıda aç</strong> düğmesine tıklayın.</li>
-            <li>Açılan sayfada <strong>e-Devlet ile giriş</strong>’i seçip kimliğinizi doğrulayın.</li>
+            <li>Açılan sayfada <strong>e-Devlet ile giriş</strong> seçeneğine tıklayıp kimliğinizi doğrulayın.</li>
             <li>EVREN ana sayfası açılınca bu pencereye dönüp devam edin.</li>
           </ol>
 
@@ -283,7 +283,7 @@
         <div class="panel-body">
           <h1 class="stage-title">EVREN anahtarınızı ekleyin</h1>
           <p class="stage-lead">
-            TuranX Code, EVREN hesabınızı bu anahtarla kullanır. Anahtarı EVREN’deki anahtar sayfasından alırsınız.
+            TuranX Code’u EVREN hesabınıza bağlamak için bir API anahtarı oluşturun.
           </p>
 
           <ol class="guide-steps compact">
@@ -292,7 +292,7 @@
           </ol>
 
           <div class="callout callout-warn">
-            <strong>Dikkat:</strong> EVREN anahtarı yalnız <strong>bir kez</strong> gösterir. Kopyalamadan kapattıysanız yenisini oluşturmanız yeterli.
+            EVREN anahtarı yalnız <strong>bir kez</strong> gösterir. Sayfayı anahtarı kopyalamadan kapattıysanız yeni bir anahtar oluşturun.
           </div>
 
           <div class="key-toolbar">
@@ -309,7 +309,7 @@
           <p class="callout callout-privacy" id="keyPrivacy">
             <strong>Anahtarınız yalnız bu bilgisayarda saklanır.</strong>
             Geliştirici Turan Kaya anahtarınızı görmez ve almaz.
-            TuranX Code anahtarı yalnız EVREN’e, doğrulama için gönderir.
+            TuranX Code, doğrulama için anahtarı yalnız EVREN’e gönderir.
           </p>
 
           <div class="inline-feedback" id="keyFeedback" hidden></div>
@@ -326,9 +326,9 @@
         <div class="panel-body">
           <div class="launch-head">
             <div>
-              <h1 class="stage-title">TuranX Code kullanıma hazır</h1>
+              <h1 class="stage-title">Oturum ayarları</h1>
               <p class="stage-lead">
-                Model ve çalışma klasörünü seçip başlatın.
+                Kod asistanını, modeli ve çalışma klasörünü seçin.
               </p>
             </div>
           </div>
@@ -337,7 +337,7 @@
             <header class="quota-header">
               <div>
                 <h2 id="quotaTitle">Hesap kotası</h2>
-                <p class="quota-checked" id="quotaChecked" hidden>Son sorgulama <time id="quotaCheckedAt"></time></p>
+                <p class="quota-checked" id="quotaChecked" hidden>Son sorgu <time id="quotaCheckedAt"></time></p>
               </div>
               <div class="quota-actions">
                 <button type="button" class="btn btn-ghost btn-small" id="btnQuotaDetails" aria-expanded="false" aria-controls="quotaDetails" hidden>Ayrıntılar</button>
@@ -359,7 +359,7 @@
                   <dd class="quota-credit"><span id="quotaCredit">—</span> <small>CR</small></dd>
                 </div>
                 <div>
-                  <dt>Günlük kotanız yenileniyor</dt>
+                  <dt>Kotanın yenilenme saati</dt>
                   <dd>
                     <time id="quotaDailyReset">—</time>
                     <span class="quota-reset-countdown" id="quotaDailyCountdown" role="timer" aria-label="Günlük kotanın yenilenmesine kalan süre" hidden></span>
@@ -384,7 +384,7 @@
                   <div><dt>Token sınırı</dt><dd id="quotaWindowCap">—</dd></div>
                   <div><dt>Doluluk</dt><dd id="quotaWindowUsage">—</dd></div>
                   <div><dt>Durum</dt><dd id="quotaWindowLevel">—</dd></div>
-                  <div><dt>Pencere yenilenmesi</dt><dd><time id="quotaWindowReset">—</time></dd></div>
+                  <div><dt>Sınırın yenilenme saati</dt><dd><time id="quotaWindowReset">—</time></dd></div>
                 </dl>
               </section>
               <section>
@@ -403,13 +403,13 @@
                 <div class="quota-faq-list">
                   <details>
                     <summary>CR (kredi) nedir?</summary>
-                    <p>CR, EVREN platformunun kaynak kullanım ve ödüllendirme birimidir. Faturalandırma yerine katkı odaklı çalışır: veri seti yükleme, veri etiketleme, model paylaşma ve düzenli aktiviteyle CR kazanılır; model eğitimi (GPU), çıkarım/API istekleri ve veri işlemlerinde CR harcanır. Başlangıç kredisi e-Devlet kaydıyla tanımlanır.</p>
+                    <p>CR, EVREN’in kredi birimidir. EVREN faturalandırma yerine bu krediyi kullanır. Veri seti yükleyerek, veri etiketleyerek, model paylaşarak ve platformu düzenli kullanarak kredi kazanırsınız. GPU ile model eğitirken, API üzerinden çıkarım yaparken ve veri işlerken kredi harcarsınız. e-Devlet ile kaydolduğunuzda hesabınıza başlangıç kredisi tanımlanır.</p>
                   </details>
                   <details id="crEarnDetails">
                     <summary>CR nasıl kazanılır?</summary>
                     <p class="privacy-note" id="crEarnNote">EVREN’in güncel kazanç kuralları yükleniyor…</p>
                     <ul class="cr-earn-list" id="crEarnList" hidden></ul>
-                    <p class="privacy-note">Kurallar EVREN’den canlı alınır; CR, EVREN sitesindeki etkinliklerle kazanılır. TuranX Code’un EVREN ile resmî bir bağı yoktur; bilgiler EVREN’in herkese açık sayfasından okunur. <button type="button" class="source-link" data-open-url="site" title="evren.ssyz.org.tr">Kaynak: EVREN’in resmî sitesi ↗</button></p>
+                    <p class="privacy-note">EVREN sitesindeki etkinliklerden kredi kazanırsınız. TuranX Code güncel kuralları EVREN’in herkese açık sayfasından okur. TuranX Code’un EVREN ile resmî bir bağı yoktur. <button type="button" class="source-link" data-open-url="site" title="evren.ssyz.org.tr">Kaynak: EVREN’in resmî sitesi ↗</button></p>
                   </details>
                   <details>
                     <summary>Token nedir?</summary>
@@ -417,19 +417,19 @@
                   </details>
                   <details>
                     <summary>Günlük kalan token nedir?</summary>
-                    <p>Günlük yenileme saatine kadar kullanabileceğiniz token miktarıdır. Sayaç sıfırlandığında kota yeniden dolar; “Günlük yenileme” altındaki canlı sayaç yenilenmeye kalan süreyi gösterir.</p>
+                    <p>Kotanız yenilenene kadar kullanabileceğiniz token miktarıdır. Kalan süreyi kotanın yenilenme saatinin altında görebilirsiniz.</p>
                   </details>
                   <details>
                     <summary>Kalan kredi (CR) nedir?</summary>
-                    <p>Hesabınızda harcanabilecek kredidir. Her istek, modelin token ücretine ve varsa yoğun saat çarpanına göre CR düşürür. Model ve fiyat bilgileri EVREN platformunda listelenir.</p>
+                    <p>Hesabınızda kullanabileceğiniz kredidir. EVREN her isteğin ücretini bakiyenizden düşer. Ücret, modelin token fiyatına ve varsa yoğun saat çarpanına göre hesaplanır. Modelleri ve fiyatları EVREN’in sitesinde görebilirsiniz.</p>
                   </details>
                   <details>
                     <summary>Ayrılmış kredi nedir?</summary>
-                    <p>Devam eden bir istek için geçici olarak kilitlenen kredidir. İstek tamamlanınca gerçek maliyete göre mahsup edilir; bu yüzden anlık olarak bakiyeden düşmüş gibi görünebilir.</p>
+                    <p>EVREN’in devam eden bir istek için geçici olarak ayırdığı kredidir. İstek bitene kadar bakiyeniz daha düşük görünebilir. İstek tamamlanınca EVREN gerçek ücreti hesaplar.</p>
                   </details>
                   <details>
                     <summary>Kullanım penceresi nedir?</summary>
-                    <p>Kısa vadeli (örneğin dakikalık) token sınırıdır. “Token sınırı doldu” uyarısı çıkarsa pencere yenilenene kadar yeni istekler sınırlanır; sayaç yenilenmeye kalan süreyi gösterir.</p>
+                    <p>Belirli bir sürede, örneğin bir dakika içinde, kullanabileceğiniz token miktarını sınırlar. “Token sınırı doldu” uyarısını görürseniz yeni istek göndermeden önce sayaçta gösterilen sürenin dolmasını bekleyin.</p>
                   </details>
                   <details>
                     <summary>Eşzamanlı istek ve adil paylaşım nedir?</summary>
@@ -437,7 +437,7 @@
                   </details>
                   <details>
                     <summary>Yoğun saat çarpanı nedir?</summary>
-                    <p>Yoğun saatlerde normal model ücretinin katı uygulanır. Örneğin 2× tarifede normalde 1 CR tutan istek 2 CR tutar. Güncel oranlar ve kurallar EVREN platformu tarafından belirlenir.</p>
+                    <p>EVREN yoğun saatlerde modelin normal ücretini bir çarpanla artırır. Örneğin 2× tarifede normalde 1 CR tutan istek 2 CR tutar. Güncel oranları ve kuralları EVREN belirler.</p>
                   </details>
                   <details>
                     <summary>“Çok fazla istek” (429) uyarısı neden çıkar?</summary>
@@ -455,7 +455,7 @@
                   <details>
                     <summary>Modeller neden farklı hızda yanıt verir?</summary>
                     <p>Her model farklı büyüklükte ve farklı sunucularda çalışır. Derin düşünen modeller yanıt vermeden önce bir süre düşünür; bu yüzden ilk kelime geç gelebilir ama zor işlerde daha tutarlıdır. Hız, EVREN’in o anki yüküne göre de değişir.</p>
-                    <p>15 Aralık 2026’da üç kısa görevle yaptığımız ölçümde saniyede üretilen yaklaşık metin miktarı: qwen3-vl-30b 95–140, gemma-4-31b 20–80, deepseek-v4.1-flash 5–30, qwen3.8-flash-next 12–14, glm-5.3 5–7 token. glm-5.3 ilk denemede bir süre kapalıydı (503), biraz sonra yanıt verdi. Bu sayılar yön göstermek içindir; sizin denemenizde farklı çıkabilir.</p>
+                    <p>15 Aralık 2026’da üç kısa görevle modellerin hızını ölçtük. qwen3-vl-30b saniyede yaklaşık 95-140, gemma-4-31b 20-80, deepseek-v4.1-flash 5-30, qwen3.8-flash-next 12-14 ve glm-5.3 5-7 token üretti. glm-5.3 ilk denemede 503 hatası verdi. Biraz sonra yanıt verdi. Sizin denemenizde hızlar farklı çıkabilir.</p>
                   </details>
                 </div>
                 <p class="quota-faq-note">Güncel kredi oranları, başlangıç miktarları ve kota limitleri EVREN platformu kurallarına göre değişebilir. Ayrıntılar için <a href="https://evren.ssyz.org.tr/llm/models" target="_blank" rel="noopener noreferrer">EVREN model ve fiyat sayfasına</a> bakabilirsiniz.</p>
@@ -466,7 +466,7 @@
 
           <fieldset class="launch-agents" id="launchAgents">
             <legend>Kod asistanı</legend>
-            <p class="permission-scope">Hangi araçla açılsın? Üçü de seçtiğiniz klasörde dosya okuyup yazan ve komut çalıştıran asistanlardır; yanıtları seçtiğiniz EVREN modeli yazar, harcama EVREN kotanızdan düşer. Bilgisayarınızda kurulu olmayanlar soluk görünür.</p>
+            <p class="permission-scope">Üç asistan da seçtiğiniz klasörde dosya okuyup yazabilir ve komut çalıştırabilir. Yanıtları seçtiğiniz EVREN modeli üretir. Kullanım EVREN kotanızdan düşer. Kurulu olmayan asistanlar soluk görünür.</p>
             <div class="permission-options" id="agentOptions" role="radiogroup" aria-label="Kod asistanı"></div>
             <p id="agentNote" class="permission-summary" role="status"></p>
           </fieldset>
@@ -475,7 +475,7 @@
             <p class="permission-scope" data-agent-only="claude">
               <strong>Claude Code</strong>, seçtiğiniz klasördeki dosyaları okuyup kod yazan ve komut çalıştıran bir asistandır. Normalde Anthropic’in kendi modelleriyle çalışır. TuranX Code onu sizin anahtarınızla açar ve bütün istekleri Savunma Sanayii Başkanlığı’nın yapay zekâ platformu <strong>EVREN</strong>’in dil modeli hizmetine (EVREN LLM API) gönderir: Claude Code’un araçlarını kullanırsınız, yanıtları ise seçtiğiniz EVREN modeli yazar ve harcama EVREN kotanızdan düşer.
             </p>
-            <p class="permission-scope">Asistan dosyalarınıza dokunmadan ve komut çalıştırmadan önce size ne kadar sorsun?</p>
+            <p class="permission-scope">Asistanın dosyaları değiştirme ve komut çalıştırma izinlerini seçin.</p>
             <div class="permission-options">
               <label class="permission-option">
                 <input type="radio" name="launchPermission" value="plan">
@@ -530,7 +530,7 @@
                 <li><code>CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1</code>: EVREN’in desteklemediği deneysel Anthropic özellikleri kapatılır.</li>
                 <li><code>CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1</code>: Claude Code, model listesini EVREN’den alır.</li>
                 <li><code>apiKeyHelper</code>: Anahtarınız ayar dosyasına yazılmaz; her oturumda bilgisayarınızın güvenli kasasından okunur.</li>
-                <li><code>ANTHROPIC_API_KEY</code>, <code>ANTHROPIC_AUTH_TOKEN</code> ve benzerleri boş bırakılır: Bilgisayarınızda bir Anthropic anahtarı ya da Bedrock/Vertex ayarı tanımlıysa bu oturumda kullanılmaz, istekler yalnız EVREN anahtarınızla gider. Claude Pro/Max aboneliğinize ve öteki Claude Code oturumlarınıza dokunulmaz.</li>
+                <li><code>ANTHROPIC_API_KEY</code> ve <code>ANTHROPIC_AUTH_TOKEN</code> gibi ayarlar boş bırakılır. Bilgisayarınızda bir Anthropic anahtarı ya da Bedrock/Vertex ayarı tanımlıysa bu oturumda kullanılmaz, istekler yalnız EVREN anahtarınızla gider. Claude Pro/Max aboneliğinize ve öteki Claude Code oturumlarınıza dokunulmaz.</li>
               </ul>
             </details>
           </fieldset>
@@ -692,9 +692,9 @@
       <li><strong>T.C. Cumhurbaşkanlığı Savunma Sanayii Başkanlığı (SSB)</strong></li>
       <li><strong>Savunma Sanayii Yapay Zekâ Platformu (SSYZ)</strong></li>
       <li><strong>Savunma Sanayii Yapay Zekâ Yetenek Kümelenmesi (SAYZEK)</strong></li>
-      <li><strong>EVREN platformu ve yönetimi</strong> — “Savunma Sanayiinin Yapay Zeka EVREN’i”: SSB ve SSYZ’nin veri etiketleme, model eğitimi, görüntü ve dil modeli (LLM) çıkarımı sunan yapay zekâ platformu. TuranX Code bunun <em>EVREN LLM API</em> hizmetini kullanır.</li>
-      <li><strong>e-Devlet Kapısı</strong> — Kamu hizmetlerine çevrim içi erişim sağlar.</li>
-      <li><strong>Anthropic, PBC</strong> — Claude Code’u geliştiren şirkettir.</li>
+      <li><strong>EVREN platformu ve yönetimi</strong> (“Savunma Sanayiinin Yapay Zeka EVREN’i”). SSB ve SSYZ’nin veri etiketleme, model eğitimi, görüntü ve dil modeli (LLM) çıkarımı sunan yapay zekâ platformu. TuranX Code bunun <em>EVREN LLM API</em> hizmetini kullanır.</li>
+      <li><strong>e-Devlet Kapısı</strong> kamu hizmetlerine çevrim içi erişim sağlar.</li>
+      <li><strong>Anthropic, PBC</strong> şirketi Claude Code’u geliştirir.</li>
     </ul>
     <h3>Belgeler</h3>
     <p>Uygulama içindeki özetlerin tam metinleri GitHub’da.</p>
@@ -746,7 +746,7 @@
       <button type="button" class="btn-close" id="btnCloseTerms" aria-label="Kapat">✕</button>
     </header>
     <div class="drawer-body">
-      <p class="drawer-sub">Devam etmeden önce lütfen güncel kullanım şartlarını inceleyip onaylayın.</p>
+      <p class="drawer-sub">Devam etmek için EVREN’in güncel kullanım şartlarını okuyup onaylayın.</p>
       <div class="terms-scroll" id="termsContentBox"></div>
       <label class="checkbox-row">
         <input type="checkbox" id="termsAgreeCheck">
@@ -772,7 +772,7 @@
         <div class="section-head">
           <div>
             <h3>Beceriler</h3>
-            <p class="drawer-sub">Bilgisayarınızdaki öteki yapay zekâ araçlarının becerileri bulunur ve TuranX Code’a bağlanır.</p>
+            <p class="drawer-sub">TuranX Code, bilgisayarınızdaki diğer yapay zekâ araçlarının becerilerini bulup kullanıma açar.</p>
           </div>
           <button type="button" class="btn btn-secondary btn-small" id="btnSyncSkills">Yeniden eşitle</button>
         </div>
@@ -793,7 +793,7 @@
       <div class="drawer-section">
         <h3>Kodlama araçları</h3>
         <p class="drawer-sub">
-          Python, Node.js ya da Git eksikse buradan kurabilirsiniz. İsterseniz TuranX Code kendisi kurar, isterseniz Claude Code’a kurdurursunuz.
+          Python, Node.js veya Git eksikse kurulumu TuranX Code’a ya da seçtiğiniz bir kod asistanına yaptırabilirsiniz.
         </p>
 
         <div class="tool-checklist" id="devToolsList"></div>
@@ -906,7 +906,7 @@
     <div class="drawer-body">
       <div class="drawer-section">
         <h3>Tam metinler</h3>
-        <p>Burada belgelerin sade özetleri var. Hukuki metinlerin tamamı GitHub’da:</p>
+        <p>Aşağıda belgelerin özetini okuyabilirsiniz. Belgelerin tamamı GitHub’da.</p>
         <div class="about-updates">
           <button type="button" class="btn btn-secondary btn-small" data-open-url="doc-kvkk">KVKK aydınlatma metni</button>
           <button type="button" class="btn btn-secondary btn-small" data-open-url="doc-privacy">Gizlilik politikası</button>
@@ -940,13 +940,13 @@
       <div class="drawer-section">
         <h3>Bağlanılan üçüncü taraf hizmetleri</h3>
         <ul class="guide-steps compact is-muted">
-          <li><strong>T.C. Cumhurbaşkanlığı Savunma Sanayii Başkanlığı (SSB) — SSYZ / EVREN (<code>evren.ssyz.org.tr</code>, <code>evren-llmapi.ssyz.org.tr</code> &amp; <code>api.ssyz.org.tr</code>):</strong> Anahtar doğrulama, kota, şart onayı (<code>POST /v1/terms/accept</code>) ve tüm yapay zekâ mesajlarınız doğrudan Türkiye'deki EVREN/SSB sunucularına iletilir. Platform durumu, model yoğunluğu ve CR kazanma kuralları ise EVREN’in herkese açık sayfasından anahtarsız okunur; yalnız IP adresiniz görünür ve ilgili kurumun KVKK Aydınlatma Metni ile Kullanım Şartlarına tabidir (<code>ssyz@ssb.gov.tr</code>).</li>
+          <li><strong>T.C. Cumhurbaşkanlığı Savunma Sanayii Başkanlığı (SSB), SSYZ ve EVREN (<code>evren.ssyz.org.tr</code>, <code>evren-llmapi.ssyz.org.tr</code> &amp; <code>api.ssyz.org.tr</code>):</strong> Anahtar doğrulama, kota, şart onayı (<code>POST /v1/terms/accept</code>) ve tüm yapay zekâ mesajlarınız doğrudan Türkiye'deki EVREN/SSB sunucularına iletilir. Platform durumu, model yoğunluğu ve CR kazanma kuralları ise EVREN’in herkese açık sayfasından anahtarsız okunur; yalnız IP adresiniz görünür ve ilgili kurumun KVKK Aydınlatma Metni ile Kullanım Şartlarına tabidir (<code>ssyz@ssb.gov.tr</code>).</li>
           <li><strong>e-Devlet Kapısı (<code>turkiye.gov.tr</code>):</strong> Kurulması ve yönetilmesi T.C. Cumhurbaşkanlığı Siber Güvenlik Başkanlığının, geliştirilmesi ve işletilmesi Türksat Uydu Haberleşme Kablo TV ve İşletme A.Ş.’nin görevidir. Giriş kendi tarayıcınızda yapılır.</li>
-          <li><strong>Anthropic, PBC (<code>downloads.claude.ai</code> — ABD):</strong> Kurulumda resmî Claude Code CLI dosyasını indirmek için bağlanılır (KVKK m.9 yurt dışı teknik bağlantı; Anthropic Gizlilik Politikası geçerlidir).</li>
+          <li><strong>Anthropic, PBC (<code>downloads.claude.ai</code>, ABD):</strong> Kurulumda resmî Claude Code CLI dosyasını indirmek için bağlanılır (KVKK m.9 yurt dışı teknik bağlantı; Anthropic Gizlilik Politikası geçerlidir).</li>
           <li><strong>GitHub:</strong> Güncelleme denetimi ve paket indirme için GitHub’a doğrudan bağlanılır. GitHub, IP adresi ve HTTP istek bilgilerini alır.</li>
-          <li><strong>Ağ testi (ipinfo.io, Google, Cloudflare — ABD):</strong> Yalnız Sorun giderme’de <em>Ağı test et</em> düğmesine bastığınızda bağlanılır. İnternet sağlayıcısını, ağ girişi gerekip gerekmediğini, IPv4/IPv6 desteğini ve ağda engel sayfası olup olmadığını (example.com) anlamak için IP adresiniz bu hizmetlere görünür. Anahtarınız gönderilmez, sonuç saklanmaz.</li>
+          <li><strong>Ağ testi (ipinfo.io, Google ve Cloudflare, ABD):</strong> Yalnız Sorun giderme’de <em>Ağı test et</em> düğmesine bastığınızda bağlanılır. İnternet sağlayıcısını, ağ girişi gerekip gerekmediğini, IPv4/IPv6 desteğini ve ağda engel sayfası olup olmadığını (example.com) anlamak için IP adresiniz bu hizmetlere görünür. Anahtarınız gönderilmez, sonuç saklanmaz.</li>
           <li><strong>Microsoft Corporation (<code>winget</code>) / Python Software Foundation:</strong> Uzman moddan eksik kodlama paketi kurmayı kendiniz başlatırsanız ilgili paket deposuna bağlanılır.</li>
-          <li><strong>Codex CLI (OpenAI) ve OpenCode — isteğe bağlı:</strong> TuranX Code bu araçları kurmaz. Kendiniz kurup <em>Kod asistanı</em> olarak seçerseniz istekleriniz yine EVREN’e gider; anahtarınız yalnız açılan terminal penceresinin ortamında tutulur. Araçların kendi güncelleme ve ölçüm bağlantıları kendi gizlilik metinlerine tabidir.</li>
+          <li><strong>İsteğe bağlı araçlar (Codex CLI ve OpenCode):</strong> TuranX Code bu araçları kurmaz. Kendiniz kurup <em>Kod asistanı</em> olarak seçerseniz istekleriniz yine EVREN’e gider; anahtarınız yalnız açılan terminal penceresinin ortamında tutulur. Araçların kendi güncelleme ve ölçüm bağlantıları kendi gizlilik metinlerine tabidir.</li>
         </ul>
       </div>
 
