@@ -43,15 +43,7 @@ async function verifyKey() {
         return;
       }
       if (res.status === "terms_required") {
-        termsPending = true;
-        savedKeyTerms = false;
-        state.termsVersion = res.terms_version || 1;
-        $("termsContentBox").textContent = res.terms_content || "";
-        $("termsAgreeCheck").checked = false;
-        $("btnAcceptTerms").disabled = true;
-        showFeedback("termsFeedback", "");
-        showFeedback("keyFeedback", "");
-        openDrawer("termsDrawer");
+        showInlineTerms(res);
         return;
       }
       onKeySaved(res);
@@ -59,6 +51,58 @@ async function verifyKey() {
       showFeedback("keyFeedback", errorText(err), true);
     }
   });
+}
+
+function showInlineTerms(res) {
+  termsPending = true;
+  savedKeyTerms = false;
+  state.termsVersion = res.terms_version || 1;
+  $("termsInlineContent").textContent = res.terms_content || "";
+  $("termsInlineAgreeCheck").checked = false;
+  $("btnTermsInlineAccept").disabled = true;
+  showFeedback("termsInlineFeedback", "");
+  showFeedback("keyFeedback", "");
+  $("keyEntryPanel").hidden = true;
+  $("keyFooter").hidden = true;
+  $("termsInlineBox").hidden = false;
+  $("termsInlineContent").scrollTop = 0;
+  $("termsInlineTitle").focus({ preventScroll: true });
+}
+
+function hideInlineTerms() {
+  $("termsInlineBox").hidden = true;
+  $("keyEntryPanel").hidden = false;
+  $("keyFooter").hidden = false;
+}
+
+async function acceptTermsInline() {
+  if (!$("termsInlineAgreeCheck").checked) return;
+  const btn = $("btnTermsInlineAccept");
+  btn.disabled = true;
+  try {
+    const res = await api("/api/accept-terms", "POST", { version: state.termsVersion, agreed: true });
+    if (res.status !== "ok") {
+      showFeedback("termsInlineFeedback", res.message || "Onay EVREN’e gönderilemedi. Tekrar deneyin.", true);
+      return;
+    }
+    termsPending = false;
+    savedKeyTerms = false;
+    hideInlineTerms();
+    onKeySaved(res);
+  } catch (err) {
+    showFeedback("termsInlineFeedback", errorText(err), true);
+  } finally {
+    btn.disabled = !$("termsInlineAgreeCheck").checked;
+  }
+}
+
+async function cancelInlineTerms() {
+  termsPending = false;
+  savedKeyTerms = false;
+  hideInlineTerms();
+  await api("/api/cancel-terms", "POST", {}).catch(() => {});
+  showFeedback("keyFeedback", "EVREN’in kullanım şartları onaylanmadığı için anahtar kaydedilmedi.", true);
+  $("apiKeyInput").focus();
 }
 
 async function acceptTerms() {
@@ -266,6 +310,11 @@ export function bindKey() {
     $("apiKeyInput").focus();
   });
 
+  $("termsInlineAgreeCheck").addEventListener("change", (ev) => {
+    $("btnTermsInlineAccept").disabled = !ev.target.checked;
+  });
+  $("btnTermsInlineAccept").addEventListener("click", acceptTermsInline);
+  $("btnTermsInlineCancel").addEventListener("click", cancelInlineTerms);
   $("termsAgreeCheck").addEventListener("change", (ev) => {
     $("btnAcceptTerms").disabled = !ev.target.checked;
   });

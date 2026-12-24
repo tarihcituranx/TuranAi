@@ -285,36 +285,57 @@
             TuranX Code’u EVREN hesabınıza bağlamak için bir API anahtarı oluşturun.
           </p>
 
-          <ol class="guide-steps compact">
-            <li><strong>Anahtar sayfasını aç</strong> düğmesine basıp yeni bir API anahtarı oluşturun.</li>
-            <li><code>evren_llm_</code> ile başlayan kodu kopyalayıp aşağıdaki kutuya yapıştırın.</li>
-          </ol>
+          <div id="keyEntryPanel">
+            <ol class="guide-steps compact">
+              <li><strong>Anahtar sayfasını aç</strong> düğmesine basıp yeni bir API anahtarı oluşturun.</li>
+              <li><code>evren_llm_</code> ile başlayan kodu kopyalayıp aşağıdaki kutuya yapıştırın.</li>
+            </ol>
 
-          <div class="callout callout-warn">
-            EVREN anahtarı yalnız <strong>bir kez</strong> gösterir. Sayfayı anahtarı kopyalamadan kapattıysanız yeni bir anahtar oluşturun.
+            <div class="callout callout-warn">
+              EVREN anahtarı yalnız <strong>bir kez</strong> gösterir. Sayfayı anahtarı kopyalamadan kapattıysanız yeni bir anahtar oluşturun.
+            </div>
+
+            <div class="key-toolbar">
+              <button type="button" class="btn btn-secondary" id="btnOpenKeysPage">Anahtar sayfasını aç</button>
+              <button type="button" class="btn btn-ghost" id="btnPasteKey">Panodan yapıştır</button>
+            </div>
+
+            <label class="field-label" for="apiKeyInput">EVREN API anahtarı</label>
+            <div class="key-input-group">
+              <input type="password" id="apiKeyInput" class="mono-input" placeholder="evren_llm_..." autocomplete="off" spellcheck="false" aria-describedby="keyPrivacy">
+              <button type="button" class="btn btn-ghost btn-small" id="btnToggleKey">Göster</button>
+            </div>
+
+            <p class="callout callout-privacy" id="keyPrivacy">
+              <strong>Anahtarınız yalnız bu bilgisayarda saklanır.</strong>
+              Geliştirici Turan Kaya anahtarınızı görmez ve almaz.
+              TuranX Code, doğrulama için anahtarı yalnız EVREN’e gönderir.
+            </p>
           </div>
-
-          <div class="key-toolbar">
-            <button type="button" class="btn btn-secondary" id="btnOpenKeysPage">Anahtar sayfasını aç</button>
-            <button type="button" class="btn btn-ghost" id="btnPasteKey">Panodan yapıştır</button>
-          </div>
-
-          <label class="field-label" for="apiKeyInput">EVREN API anahtarı</label>
-          <div class="key-input-group">
-            <input type="password" id="apiKeyInput" class="mono-input" placeholder="evren_llm_..." autocomplete="off" spellcheck="false" aria-describedby="keyPrivacy">
-            <button type="button" class="btn btn-ghost btn-small" id="btnToggleKey">Göster</button>
-          </div>
-
-          <p class="callout callout-privacy" id="keyPrivacy">
-            <strong>Anahtarınız yalnız bu bilgisayarda saklanır.</strong>
-            Geliştirici Turan Kaya anahtarınızı görmez ve almaz.
-            TuranX Code, doğrulama için anahtarı yalnız EVREN’e gönderir.
-          </p>
 
           <div class="inline-feedback" id="keyFeedback" hidden></div>
+
+          <section class="terms-inline" id="termsInlineBox" aria-labelledby="termsInlineTitle" hidden>
+            <h2 class="terms-inline-title" id="termsInlineTitle" tabindex="-1">EVREN resmî kullanım şartları onayı gerekiyor</h2>
+            <p class="terms-inline-lead">
+              EVREN, anahtarınızı kullanabilmeniz için kendi resmî kullanım şartlarını onaylamanızı şart koşuyor.
+              Onay EVREN hesabınıza ait; TuranX Code’un bu işte bir tarafı yok ve sizin adınıza onay veremez.
+              Şartları okuyup onayladığınızda istek doğrudan EVREN’in resmî API’sine gider.
+            </p>
+            <div class="terms-scroll" id="termsInlineContent" tabindex="0" aria-label="EVREN kullanım şartları metni"></div>
+            <label class="checkbox-row">
+              <input type="checkbox" id="termsInlineAgreeCheck">
+              <span>EVREN’in resmî kullanım şartlarını okudum, kabul ediyorum.</span>
+            </label>
+            <div class="inline-feedback" id="termsInlineFeedback" hidden></div>
+            <div class="terms-inline-actions">
+              <button type="button" class="btn btn-ghost" id="btnTermsInlineCancel">Vazgeç</button>
+              <button type="button" class="btn btn-primary" id="btnTermsInlineAccept" disabled>Onayla ve EVREN’e gönder</button>
+            </div>
+          </section>
         </div>
 
-        <footer class="panel-footer">
+        <footer class="panel-footer" id="keyFooter">
           <button type="button" class="btn btn-ghost" id="btnBackTo3">Geri</button>
           <button type="button" class="btn btn-primary" id="btnVerifyKey">Anahtarı doğrula ve kaydet</button>
         </footer>
@@ -739,17 +760,21 @@
       <button type="button" class="btn-close" id="btnCloseTerms" aria-label="Kapat">✕</button>
     </header>
     <div class="drawer-body">
-      <p class="drawer-sub">Devam etmek için EVREN’in güncel kullanım şartlarını okuyup onaylayın.</p>
+      <p class="drawer-sub">
+        EVREN, anahtarınızı kullanabilmeniz için kendi resmî kullanım şartlarını onaylamanızı şart koşuyor.
+        Onay EVREN hesabınıza ait; TuranX Code’un bu işte bir tarafı yok ve sizin adınıza onay veremez.
+        Şartları okuyup onayladığınızda istek doğrudan EVREN’in resmî API’sine gider.
+      </p>
       <div class="terms-scroll" id="termsContentBox"></div>
       <label class="checkbox-row">
         <input type="checkbox" id="termsAgreeCheck">
-        <span>EVREN kullanım şartlarını okudum ve kabul ediyorum.</span>
+        <span>EVREN’in resmî kullanım şartlarını okudum, kabul ediyorum.</span>
       </label>
       <div class="inline-feedback" id="termsFeedback" hidden></div>
     </div>
     <footer class="drawer-footer">
       <button type="button" class="btn btn-ghost" id="btnCancelTerms">Vazgeç</button>
-      <button type="button" class="btn btn-primary" id="btnAcceptTerms" disabled>Onayla ve devam et</button>
+      <button type="button" class="btn btn-primary" id="btnAcceptTerms" disabled>Onayla ve EVREN’e gönder</button>
     </footer>
   </aside>
 
