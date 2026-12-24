@@ -21,7 +21,7 @@ def _windows_info(tmp_path: Path) -> pi.PlatformInfo:
     )
 
 
-def test_entrypoint_recognises_versions_downloaded_under_the_old_name(tmp_path):
+def test_entrypoint_uses_only_the_current_exe_name(tmp_path):
     old = tmp_path / "2.8.8"
     old.mkdir()
     (old / "EvrenCode-windows-x64.exe").write_bytes(b"x")
@@ -31,7 +31,7 @@ def test_entrypoint_recognises_versions_downloaded_under_the_old_name(tmp_path):
     empty = tmp_path / "stage"
     empty.mkdir()
 
-    assert updates._entrypoint(old, updates._WINDOWS_ASSET).name == "EvrenCode-windows-x64.exe"
+    assert updates._entrypoint(old, updates._WINDOWS_ASSET).name == "TuranXCode-windows-x64.exe"
     assert updates._entrypoint(new, updates._WINDOWS_ASSET).name == "TuranXCode-windows-x64.exe"
     assert updates._entrypoint(empty, updates._WINDOWS_ASSET).name == "TuranXCode-windows-x64.exe"
     assert updates._prepared_version(tmp_path, updates._WINDOWS_ASSET)[0] == "2.9.0"

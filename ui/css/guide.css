@@ -60,3 +60,15 @@
   gap: 8px;
   margin: 12px 0 0;
 }
+
+/* ---------- Anthropic hesabıyla Claude Code kullananlara öneri ---------- */
+.anthropic-notice p {
+  margin: 6px 0 0;
+}
+
+.anthropic-notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px !important;
+}

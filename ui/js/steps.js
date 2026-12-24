@@ -61,9 +61,29 @@ export function updateRailSkillPill(eco) {
   $("skillCountPill").textContent = count > 0 ? `${count} beceri` : "Hazır";
 }
 
+const ANTHROPIC_NOTICE_TEXT = {
+  subscription: "Açık Anthropic oturumu varken EVREN anahtarıyla Claude Code oturumu birlikte çalışmıyor. Kurulumdan sonra Kod asistanı olarak Codex CLI ya da OpenCode’u seçmeniz daha iyi olur; ikisi de aynı EVREN anahtarıyla çalışır.",
+  api_key: "Claude Code’a Anthropic Console anahtarıyla girmişsiniz. Bu kayıt EVREN anahtarının önüne geçiyor. Kurulumdan sonra Kod asistanı olarak Codex CLI ya da OpenCode’u kullanmanız daha iyi olur; ikisi de aynı EVREN anahtarıyla çalışır.",
+};
+
+export function renderAnthropicNotice() {
+  const kind = state.app?.claude_anthropic_account;
+  const text = ANTHROPIC_NOTICE_TEXT[kind] || "";
+  for (const id of ["welcomeAnthropicNotice", "installAnthropicNotice", "agentAnthropicNotice"]) {
+    const box = $(id);
+    if (!box) continue;
+    box.hidden = !text;
+    if (text) {
+      const p = box.querySelector("[data-anthropic-text]");
+      if (p) p.textContent = text;
+    }
+  }
+}
+
 export function renderWelcome() {
   const a = state.app;
   if (!a) return;
+  renderAnthropicNotice();
   $("welcomeOs").textContent = a.os_label;
   $("welcomeArch").textContent = `${a.native_arch || a.arch} (${a.is_64bit_os ? "64" : "32"} bit)`;
   $("welcomeBuildRow").hidden = !a.system_build;

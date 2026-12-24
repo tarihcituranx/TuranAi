@@ -100,7 +100,13 @@ function bindAgents() {
   const box = $("agentOptions");
   const agents = state.app?.agents?.length ? state.app.agents : [{ id: "claude", label: "Claude Code", maker: "Anthropic", installed: true }];
   const saved = state.app?.prefs?.agent;
-  const wanted = agents.find((agent) => agent.id === saved && agent.installed) ? saved : "claude";
+  const savedAgent = agents.find((agent) => agent.id === saved && agent.installed) ? saved : null;
+  // Anthropic hesabıyla açık Claude Code oturumu varken EVREN oturumu çakışıyor:
+  // kullanıcı kendi seçimini kaydetmediyse kurulu başka bir asistanı öne al.
+  const alternative = state.app?.claude_anthropic_account
+    ? ["codex", "opencode"].find((id) => agents.find((agent) => agent.id === id && agent.installed))
+    : null;
+  const wanted = savedAgent || alternative || "claude";
   box.replaceChildren(...agents.map((agent) => {
     const label = document.createElement("label");
     label.className = "permission-option" + (agent.installed ? "" : " is-unavailable");

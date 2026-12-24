@@ -196,6 +196,24 @@ def test_unix_launch_runs_claude_without_competing_variables(tmp_path):
     assert line.index("env -u") < line.index(shlex.quote(str(claude)))
 
 
+def test_anthropic_account_in_use_detects_console_and_subscription_logins(tmp_path):
+    info = pi.PlatformInfo(key="linux", label="Linux", arch="x86_64", native_arch="x64", is_64bit_os=True,
+                           home=tmp_path, config_dir=tmp_path / "cfg", cache_dir=tmp_path / "cache",
+                           install_dir=tmp_path / "inst", claude_dirs=())
+    with mock.patch.dict("os.environ", {}, clear=False) as env:
+        env.pop("CLAUDE_CONFIG_DIR", None)
+        assert claude_setup.anthropic_account_in_use(info) is None
+        (tmp_path / ".claude.json").write_text(json.dumps({"oauthAccount": {"emailAddress": "x"}}), encoding="utf-8")
+        assert claude_setup.anthropic_account_in_use(info) == "subscription"
+        (tmp_path / ".claude.json").write_text(json.dumps({"primaryApiKey": "sk-ant-gizli"}), encoding="utf-8")
+        assert claude_setup.anthropic_account_in_use(info) == "api_key"
+        (tmp_path / ".claude.json").unlink()
+        cfg = tmp_path / ".claude"
+        cfg.mkdir()
+        (cfg / ".credentials.json").write_text(json.dumps({"claudeAiOauth": {"accessToken": "x"}}), encoding="utf-8")
+        assert claude_setup.anthropic_account_in_use(info) == "subscription"
+
+
 def test_saved_console_api_key_is_reported_but_subscription_login_is_not(tmp_path):
     info = pi.PlatformInfo(key="linux", label="Linux", arch="x86_64", native_arch="x64", is_64bit_os=True,
                            home=tmp_path, config_dir=tmp_path / "cfg", cache_dir=tmp_path / "cache",

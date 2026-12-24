@@ -218,6 +218,7 @@ class EvrenUiServer:
             "claude_installed": claude_bin is not None,
             "claude_version": claude_setup.installed_claude_version(self.info, claude_bin),
             "claude_path": str(claude_bin) if claude_bin else None,
+            "claude_anthropic_account": claude_setup.anthropic_account_in_use(self.info),
             "has_settings": (self.info.config_dir / "settings.json").is_file(),
             "has_key": bool(key),
             "ready": bool(claude_bin and key),

@@ -29,14 +29,11 @@ jobs:
           --name TuranXCode-windows-x64 --icon assets/favicon.ico
           --add-data "assets;assets" --add-data "ui;ui" --add-data "payload;payload" --add-data "VERSION;."
           --hidden-import keyring.backends.Windows --hidden-import pystray._win32 --collect-all webview main.py
-      - name: Eski sürümlerin güncelleyicisi için eski adlı kopya
-        run: Copy-Item dist/TuranXCode-windows-x64.exe dist/EvrenCode-windows-x64.exe
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: TuranXCode-windows
           path: |
             dist/TuranXCode-windows-x64.exe
-            dist/EvrenCode-windows-x64.exe
             release/evren-code-source.zip
   publish-release-assets:
     if: github.event_name == 'release'
@@ -57,7 +54,7 @@ jobs:
         run: |
           set -euo pipefail
           assets="$(gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name')"
-          for package in packages/dist/TuranXCode-windows-x64.exe packages/dist/EvrenCode-windows-x64.exe packages/release/evren-code-source.zip; do
+          for package in packages/dist/TuranXCode-windows-x64.exe packages/release/evren-code-source.zip; do
             if ! grep -Fxq "${package##*/}" <<< "$assets"; then
               gh release upload "$RELEASE_TAG" "$package"
             fi

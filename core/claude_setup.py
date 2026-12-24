@@ -453,6 +453,34 @@ COMPETING_AUTH_VARS = (
 )
 
 
+def anthropic_account_in_use(info: PlatformInfo) -> str | None:
+    """Claude Code Anthropic hesabıyla kullanılıyor mu?
+
+    Claude Code'un `/login` ile kaydettiği oturum bilgisine bakar: Console API anahtarı
+    varsa "api_key", Pro/Max abonelik girişi varsa "subscription" döner. Hiçbiri yoksa None.
+    """
+    config = ai_ecosystem.claude_config_dir(info)
+    for path in (info.home / ".claude.json", config / ".claude.json"):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(data, dict):
+            continue
+        if data.get("primaryApiKey"):
+            return "api_key"
+        if data.get("oauthAccount"):
+            return "subscription"
+    for path in (config / ".credentials.json", info.home / ".claude" / ".credentials.json"):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(data, dict) and data.get("claudeAiOauth"):
+            return "subscription"
+    return None
+
+
 def competing_credentials(info: PlatformInfo) -> list[str]:
     """EVREN oturumunun önüne geçebilecek, TuranX Code'un kendisinin kaldıramadığı kimlik kayıtları.
 

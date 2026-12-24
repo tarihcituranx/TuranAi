@@ -76,14 +76,11 @@ jobs:
           $version = $env:RELEASE_TAG.TrimStart('v')
           $process = Start-Process -FilePath ./dist/TuranXCode-windows-x64.exe -ArgumentList "--update-probe", $version -PassThru -Wait
           if ($process.ExitCode -ne 0) { throw "TuranX Code paket doğrulaması başarısız: $($process.ExitCode)" }
-      - name: Eski sürümlerin güncelleyicisi için eski adlı kopya
-        run: Copy-Item dist/TuranXCode-windows-x64.exe dist/EvrenCode-windows-x64.exe
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: TuranXCode-windows
           path: |
             dist/TuranXCode-windows-x64.exe
-            dist/EvrenCode-windows-x64.exe
             release/evren-code-source.zip
 
   publish:
@@ -106,6 +103,5 @@ jobs:
           set -euo pipefail
           gh release upload "$RELEASE_TAG" \
             "packages/dist/TuranXCode-windows-x64.exe#TuranX Code Windows x64" \
-            "packages/dist/EvrenCode-windows-x64.exe#TuranX Code Windows x64 (eski sürümlerin güncellemesi için)" \
             "packages/release/evren-code-source.zip#TuranX Code kaynak paketi" --clobber
           gh release edit "$RELEASE_TAG" --draft=false
